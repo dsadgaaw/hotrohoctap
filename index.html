@@ -45,20 +45,52 @@
     }
 
     body.dark-glass {
-      --glass-bg: rgba(16, 16, 20, 0.78);
-      --glass-bg-strong: rgba(12, 12, 16, 0.92);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      --input-bg: rgba(24, 24, 30, 0.82);
+      --glass-bg: rgba(14, 16, 23, 0.80);
+      --glass-bg-strong: rgba(10, 12, 18, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --input-bg: rgba(20, 23, 33, 0.86);
       --text: #F8FAFC;
-      --muted: #94A3B8;
+      --muted: #8B97AD;
       --accent: #38BDF8;
-      --accent-ink: #082F49;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --mesh-1: #09090D;
-      --mesh-2: #0D0F18;
-      --mesh-3: #050508;
+      --accent-ink: #04131D;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.32);
+      --mesh-1: #070911;
+      --mesh-2: #0C1020;
+      --mesh-3: #040508;
       --mesh-base: #000000;
+    }
+
+    /* Icon & Status Dot System (Clean Study App UI) */
+    .ico { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-red { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .dot-amber { background: var(--work); box-shadow: 0 0 8px var(--work); }
+    .dot-green { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot-accent { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .nav-btn { position: relative; }
+    .nav-btn.active::before {
+      content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;
+      border-radius: 99px; background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    }
+    .btn-primary {
+      box-shadow: 0 6px 18px -4px var(--accent-glow, rgba(37, 99, 235, 0.38));
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.16s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:active { transform: translateY(0) scale(0.975); }
+    .hp-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .hp-day-card {
+      padding: 10px 12px; border-radius: 14px; background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-day-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .hp-slot-row {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-top: 5px;
+      border-radius: 10px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+      font-size: 12px;
     }
 
     /* Dynamic Mesh Ambience by state */
@@ -511,6 +543,23 @@
   </style>
 </head>
 <body class="dark-glass" data-ambience="study">
+  <!-- SVG ICON SPRITE (CLEAN LINE ICONS) -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="ic-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></symbol>
+    <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="ic-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  </svg>
+
   <div class="mesh-bg" id="mesh-backdrop">
     <div class="aurora-orb orb-1"></div>
     <div class="aurora-orb orb-2"></div>
@@ -522,7 +571,7 @@
     <span class="di-dot"></span>
     <span id="di-phase" style="font-size:12px; font-weight:700;">Hiệp 1/4</span>
     <strong id="di-clock" class="mono" style="font-size:14px;">25:00</strong>
-    <button type="button" id="btn-di-toggle" class="btn-sm" style="min-height:30px; padding:0 9px; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);">⏸</button>
+    <button type="button" id="btn-di-toggle" class="btn-sm" style="min-height:30px; padding:0 9px; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);"></button>
     <button type="button" id="btn-di-jump" class="btn-sm" style="min-height:30px; padding:0 9px; background:var(--accent); color:#fff; border-color:var(--accent);">Mở</button>
   </div>
 
@@ -533,14 +582,14 @@
         <span>AuraStudy</span>
         <span class="pill mono" id="sb-clock">00:00</span>
       </div>
-      <button type="button" class="nav-btn active" data-view="view-vault">📚 Kho Đề &amp; Làm Đề</button>
-      <button type="button" class="nav-btn" data-view="view-ai">🤖 AI Học Tập</button>
-      <button type="button" class="nav-btn" data-view="view-radar">🎯 Radar Lỗi Sai</button>
-      <button type="button" class="nav-btn" data-view="view-finder">🔎 Tìm Đề Google</button>
-      <button type="button" class="nav-btn" data-view="view-timeline">⏱️ Timeline &amp; Tập trung</button>
-      <button type="button" class="nav-btn" data-view="view-settings">✨ Cá nhân &amp; Đồng bộ</button>
+      <button type="button" class="nav-btn active" data-view="view-vault"><svg class="ico"><use href="#ic-book"/></svg>Kho Đề &amp; Làm Đề</button>
+      <button type="button" class="nav-btn" data-view="view-ai"><svg class="ico"><use href="#ic-sparkles"/></svg>AI Học Tập</button>
+      <button type="button" class="nav-btn" data-view="view-radar"><svg class="ico"><use href="#ic-target"/></svg>Radar Lỗi Sai</button>
+      <button type="button" class="nav-btn" data-view="view-finder"><svg class="ico"><use href="#ic-search"/></svg>Tìm Đề Google</button>
+      <button type="button" class="nav-btn" data-view="view-timeline"><svg class="ico"><use href="#ic-clock"/></svg>Thời gian &amp; Lịch AI</button>
+      <button type="button" class="nav-btn" data-view="view-settings"><svg class="ico"><use href="#ic-sliders"/></svg>Cá nhân &amp; Đồng bộ</button>
       <div style="margin-top:auto; padding:10px; border-top:1px solid var(--glass-border);" class="muted">
-        <div>Đồng bộ: <strong id="sb-sync">Local</strong></div>
+        <div><span class="dot dot-accent"></span> Đồng bộ: <strong id="sb-sync">Local</strong></div>
         <div>Ngữ cảnh: <strong id="sb-ambience">Ca Học</strong></div>
       </div>
     </aside>
@@ -556,10 +605,10 @@
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn-sm" data-view="view-radar" id="hdr-radar-btn">🎯 Radar: <span class="mono" id="hdr-radar-count">0</span></button>
+          <button type="button" class="btn-sm" data-view="view-radar" id="hdr-radar-btn" style="display:inline-flex; align-items:center; gap:6px;"><svg class="ico"><use href="#ic-target"/></svg>Radar: <span class="mono" id="hdr-radar-count">0</span></button>
           <span class="pill mono" id="hdr-exam-count">0 đề</span>
-          <button type="button" id="btn-toggle-glass" class="btn-sm">Dark Glass</button>
-          <button type="button" id="btn-notif-perm" class="btn-sm">Thông báo</button>
+          <button type="button" id="btn-toggle-glass" class="btn-sm">Light Glass</button>
+          <button type="button" id="btn-notif-perm" class="btn-sm" style="display:inline-flex; align-items:center; gap:5px;"><svg class="ico"><use href="#ic-bell"/></svg>Thông báo</button>
         </div>
       </header>
 
@@ -591,11 +640,11 @@
       <!-- WIND-DOWN SLEEP GUARD BANNER (30m before bedtime) -->
       <div id="winddown-banner" class="winddown-bar hidden">
         <div>
-          <strong>🌙 Chế độ Hạ nhiệt trước giờ ngủ đang bật</strong>
+          <strong>Chế độ Hạ nhiệt trước giờ ngủ đang bật</strong>
           <div style="font-size:12.5px; opacity:0.88;">Đã khóa tạo đề mới &amp; ca học nặng. Chỉ nên ôn thẻ 5 phút và chọn ca sáng mai.</div>
         </div>
         <div class="row">
-          <button type="button" id="btn-open-winddown" class="btn-primary btn-sm">🃏 Mở Góc Hạ Nhiệt</button>
+          <button type="button" id="btn-open-winddown" class="btn-primary btn-sm">Mở Góc Hạ Nhiệt</button>
         </div>
       </div>
 
@@ -609,10 +658,10 @@
             <h2 style="margin:0;">Thêm Đề Mới &amp; Chụp Ảnh Đề Giấy</h2>
             <div class="row">
               <label class="btn-sm" style="display:inline-flex; align-items:center; padding:0 11px; min-height:36px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:12.5px; font-weight:700;">
-                📷 Chụp / Chọn ảnh đề <input type="file" id="snap-file" accept="image/*" capture="environment" class="hidden">
+                Chụp / Chọn ảnh đề <input type="file" id="snap-file" accept="image/*" capture="environment" class="hidden">
               </label>
-              <button type="button" id="btn-snap-to-vault" class="btn-primary btn-sm hidden">⚡ Bóc tách nạp Kho</button>
-              <button type="button" id="btn-snap-hint" class="btn-sm hidden">💡 Gợi ý từng bước</button>
+              <button type="button" id="btn-snap-to-vault" class="btn-primary btn-sm hidden">Bóc tách nạp Kho</button>
+              <button type="button" id="btn-snap-hint" class="btn-sm hidden">Gợi ý từng bước</button>
             </div>
           </div>
           <div id="snap-status" class="ai-status hidden"></div>
@@ -669,17 +718,17 @@
         <div class="grid-2">
           <!-- 1A: LUYỆN NHANH 5 CÂU -->
           <div class="glass">
-            <h2>⚡ Luyện Nhanh 5 Câu (Quick Drill)</h2>
+            <h2>Luyện Nhanh 5 Câu (Quick Drill)</h2>
             <div class="grid-2">
               <div class="field"><label>Môn học</label><select id="ai-drill-subj"></select></div>
               <div class="field"><label>Chương / Dạng bài</label><input type="text" id="ai-drill-topic" placeholder="VD: Tích phân, Dao động cơ, Thì hiện tại..."></div>
             </div>
-            <button type="button" id="btn-ai-drill" class="btn-primary" style="width:100%;">⚡ AI Sinh 5 Câu Luyện Nhanh</button>
+            <button type="button" id="btn-ai-drill" class="btn-primary" style="width:100%;">AI Sinh 5 Câu Luyện Nhanh</button>
             <div id="ai-drill-status" class="ai-status hidden" style="margin-top:10px;"></div>
             <div id="ai-drill-list" style="margin-top:10px;"></div>
             <div id="ai-drill-actions" class="row hidden" style="margin-top:10px;">
               <button type="button" id="btn-ai-drill-grade" class="btn-primary">✓ Chấm điểm 5 câu</button>
-              <button type="button" id="btn-ai-drill-explain" class="btn-sm hidden">✨ AI Giải thích sâu câu sai</button>
+              <button type="button" id="btn-ai-drill-explain" class="btn-sm hidden">AI Giải thích sâu câu sai</button>
             </div>
             <div id="ai-drill-score" class="ai-status hidden" style="margin-top:10px;"></div>
             <div id="ai-drill-deep-explain" class="ai-box math-box hidden"></div>
@@ -687,7 +736,7 @@
 
           <!-- 1B: TẠO ĐỀ KIỂM TRA CHUẨN CẤU TRÚC -->
           <div class="glass">
-            <h2>📝 Tạo Đề Kiểm Tra AI</h2>
+            <h2>Tạo Đề Kiểm Tra AI</h2>
             <div class="grid-2">
               <div class="field"><label>Môn học</label><select id="ai-gen-subj"></select></div>
               <div class="field"><label>Chương / Chủ đề</label><input type="text" id="ai-gen-topic" placeholder="VD: Khảo sát hàm số, Điện xoay chiều..."></div>
@@ -718,12 +767,12 @@
                 </select>
               </div>
             </div>
-            <button type="button" id="btn-ai-gen" class="btn-primary" style="width:100%;">✨ AI Tạo Đề Kiểm Tra</button>
+            <button type="button" id="btn-ai-gen" class="btn-primary" style="width:100%;">AI Tạo Đề Kiểm Tra</button>
             <div id="ai-gen-status" class="ai-status hidden" style="margin-top:10px;"></div>
             <div id="ai-gen-preview-wrap" class="hidden" style="margin-top:10px;">
               <div class="row" style="margin-bottom:8px;">
-                <button type="button" id="btn-ai-gen-save" class="btn-primary btn-sm">💾 Lưu đề này vào Kho đề</button>
-                <button type="button" id="btn-ai-gen-open" class="btn-sm">📖 Mở làm ngay</button>
+                <button type="button" id="btn-ai-gen-save" class="btn-primary btn-sm">Lưu đề này vào Kho đề</button>
+                <button type="button" id="btn-ai-gen-open" class="btn-sm">Mở làm ngay</button>
               </div>
               <div id="ai-gen-preview" class="ai-box math-box" style="max-height:300px; overflow-y:auto;"></div>
             </div>
@@ -732,7 +781,7 @@
 
         <!-- 3: CHECK & KIỂM TRA ĐÁP ÁN / LỜI GIẢI THÔNG MINH -->
         <div class="glass">
-          <h2>🔍 Kiểm Tra Đáp Án &amp; Lời Giải Thông Minh</h2>
+          <h2>Kiểm Tra Đáp Án &amp; Lời Giải Thông Minh</h2>
           <div class="field">
             <label>Chọn nhanh câu từ phiên Luyện nhanh (tùy chọn)</label>
             <select id="ai-chk-pick"><option value="">-- Tự dán đề bài bên dưới --</option></select>
@@ -747,14 +796,14 @@
               <textarea id="ai-chk-answer" placeholder="VD: $\Delta = 25 - 24 = 1$, suy ra $x_1 = 2, x_2 = -3$..."></textarea>
             </div>
           </div>
-          <button type="button" id="btn-ai-check" class="btn-primary">🤖 AI Kiểm Tra &amp; Chỉ Lỗi Sai</button>
+          <button type="button" id="btn-ai-check" class="btn-primary">AI Kiểm Tra &amp; Chỉ Lỗi Sai</button>
           <div id="ai-chk-status" class="ai-status hidden" style="margin-top:10px;"></div>
           <div id="ai-chk-result" class="ai-box math-box hidden"></div>
         </div>
 
         <!-- 4: KIỂM TRA HIỂU SÂU KIỂU FEYNMAN (ACTIVE RECALL) -->
         <div class="glass">
-          <h2>🧠 Kiểm Tra Hiểu Sâu Kiểu Feynman (Active Recall)</h2>
+          <h2>Kiểm Tra Hiểu Sâu Kiểu Feynman (Active Recall)</h2>
           <div class="grid-2">
             <div class="field">
               <label>Chọn nhanh từ chương yếu (Đỏ/Vàng) hoặc tự nhập bên phải</label>
@@ -769,7 +818,7 @@
             <label>Giải thích ngắn gọn bằng ngôn ngữ của bạn (2–3 câu như đang giảng lại cho người mới)</label>
             <textarea id="feyn-explain" placeholder="Gõ lời giải thích theo cách hiểu của bạn..."></textarea>
           </div>
-          <button type="button" id="btn-feyn-grade" class="btn-primary">🧠 AI Chấm Mức Độ Hiểu Bản Chất (0–100%)</button>
+          <button type="button" id="btn-feyn-grade" class="btn-primary">AI Chấm Mức Độ Hiểu Bản Chất (0–100%)</button>
           <div id="feyn-status" class="ai-status hidden" style="margin-top:10px;"></div>
           <div id="feyn-result" class="ai-box math-box hidden"></div>
         </div>
@@ -780,12 +829,12 @@
         <div class="glass">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
-              <h2 style="margin:0;">🎯 Radar Lỗi Sai &amp; Kiến Thức Chưa Chắc</h2>
-              <div class="muted">Tự động gom câu sai + câu gắn cờ 🚩 Chưa chắc. Làm đúng 2 lần liên tiếp để chuyển sang Đã khắc phục.</div>
+              <h2 style="margin:0;">Radar Lỗi Sai &amp; Kiến Thức Chưa Chắc</h2>
+              <div class="muted">Tự động gom câu sai + câu gắn cờ Chưa chắc. Làm đúng 2 lần liên tiếp để chuyển sang Đã khắc phục.</div>
             </div>
             <div class="row">
-              <button type="button" id="btn-radar-drill-saved" class="btn-primary btn-sm">🎯 Luyện lại đúng phần hổng</button>
-              <button type="button" id="btn-radar-drill-ai" class="btn-sm">✨ AI Sinh biến thể chương Đỏ/Vàng</button>
+              <button type="button" id="btn-radar-drill-saved" class="btn-primary btn-sm">Luyện lại đúng phần hổng</button>
+              <button type="button" id="btn-radar-drill-ai" class="btn-sm">AI Sinh biến thể chương Đỏ/Vàng</button>
             </div>
           </div>
           <div id="radar-status" class="ai-status hidden"></div>
@@ -816,7 +865,7 @@
 
         <!-- BÁO CÁO HIỆU SUẤT: GIỜ HỌC VS. ĐIỂM SỐ (STUDY ROI ANALYTICS) -->
         <div class="glass">
-          <h2>📊 Báo Cáo Hiệu Suất: Giờ Học vs. Điểm Số (Study ROI)</h2>
+          <h2>Báo Cáo Hiệu Suất: Giờ Học vs. Điểm Số (Study ROI)</h2>
           <div id="roi-alerts" style="margin-bottom:10px;"></div>
           <div id="roi-svg-wrap" class="roi-svg-box"></div>
         </div>
@@ -824,10 +873,10 @@
         <!-- BỘ 10 TÍNH NĂNG HỌC TẬP CHUYÊN SÂU (#1 - #10) -->
         <div class="glass">
           <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">🧠 Học Tập Chuyên Sâu (#1–#10)</h2>
+            <h2 style="margin:0;">Học Tập Chuyên Sâu (#1–#10)</h2>
             <div class="row">
-              <button type="button" id="btn-ds-interleave" class="btn-primary btn-sm">🔀 #1 Luyện xen kẽ 3–4 chương</button>
-              <button type="button" id="btn-ds-due-review" class="btn-sm">📅 #6 Ôn đến hạn (<span class="mono" id="ds-due-cnt">0</span>)</button>
+              <button type="button" id="btn-ds-interleave" class="btn-primary btn-sm">#1 Luyện xen kẽ 3–4 chương</button>
+              <button type="button" id="btn-ds-due-review" class="btn-sm">#6 Ôn đến hạn (<span class="mono" id="ds-due-cnt">0</span>)</button>
             </div>
           </div>
           <div id="ds-status" class="ai-status hidden"></div>
@@ -856,10 +905,10 @@
               <h3 style="margin:0 0 6px;">#3 Bẫy Điều kiện biên &amp; #4 Vá kiến thức gốc</h3>
               <div class="row" style="margin-bottom:8px;">
                 <input type="text" id="ds-edge-topic" placeholder="Chủ đề (VD: Hàm phân thức, Logarit)..." style="flex:1;">
-                <button type="button" id="btn-ds-edge" class="btn-primary btn-sm">⚡ #3 Sinh bẫy biên</button>
+                <button type="button" id="btn-ds-edge" class="btn-primary btn-sm">#3 Sinh bẫy biên</button>
               </div>
               <div id="ds-root-graph" class="muted" style="margin-bottom:6px;"></div>
-              <button type="button" id="btn-ds-patch3m" class="btn-sm">🩺 #4 Test nhanh 3 phút vá gốc</button>
+              <button type="button" id="btn-ds-patch3m" class="btn-sm">#4 Test nhanh 3 phút vá gốc</button>
             </div>
           </div>
 
@@ -880,7 +929,7 @@
               <h3 style="margin:0 0 6px;">#7 Thang điểm Tự luận 0.25đ</h3>
               <div class="row" style="margin-bottom:6px;">
                 <input type="text" id="ds-rubric-prompt" placeholder="Dán đề tự luận / Ngữ văn..." style="flex:1;">
-                <button type="button" id="btn-ds-rubric" class="btn-primary btn-sm">📝 Xuất 0.25đ</button>
+                <button type="button" id="btn-ds-rubric" class="btn-primary btn-sm">Xuất 0.25đ</button>
               </div>
               <div id="ds-rubric-list" style="margin-bottom:10px;"></div>
 
@@ -961,31 +1010,74 @@
             </div>
           </div>
           <div class="row" style="margin-bottom:12px;">
-            <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-pdf" checked style="width:20px; min-height:20px;"> Chỉ tìm file PDF (<code>filetype:pdf</code>)</label>
-            <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-ans" checked style="width:20px; min-height:20px;"> Có đáp án &amp; lời giải</label>
+            <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-pdf" checked style="width:20px; min-height:20px;">Chỉ tìm file PDF (<code>filetype:pdf</code>)</label>
+            <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-ans" checked style="width:20px; min-height:20px;">Có đáp án &amp; lời giải</label>
           </div>
           <div class="field">
             <label>Cú pháp tìm kiếm Google nâng cao</label>
             <input type="text" id="fnd-preview" class="mono" readonly>
           </div>
-          <button type="button" id="btn-google-search" class="btn-primary" style="width:100%;">🔎 Mở Tìm Kiếm Đề Trên Google</button>
+          <button type="button" id="btn-google-search" class="btn-primary" style="width:100%;">Mở Tìm Kiếm Đề Trên Google</button>
         </div>
       </section>
 
       <!-- TAB 3: TIMELINE HỌC TẬP & TẬP TRUNG -->
       <section id="view-timeline" class="view">
+        <!-- AI LẬP LỊCH TỰ HỌC TẠI NHÀ THEO THỜI GIAN RẢNH TỪNG NGÀY -->
+        <div class="glass">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0; display:flex; align-items:center; gap:8px;"><svg class="ico"><use href="#ic-calendar"/></svg>AI Lập Lịch Tự Học Tại Nhà Theo Giờ Rảnh</h2>
+              <div class="muted">Nhập khung giờ rảnh từng ngày trong tuần (T2–CN), AI tự phân bổ môn học xen kẽ &amp; ưu tiên chương yếu không đè lịch cố định.</div>
+            </div>
+            <div class="row">
+              <button type="button" id="btn-hp-generate" class="btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;"><svg class="ico"><use href="#ic-sparkles"/></svg>AI Lập Lịch 7 Ngày</button>
+              <button type="button" id="btn-hp-apply" class="btn-sm hidden">Áp dụng lên Timeline 7 ngày</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field" style="margin:0;"><label>Mục tiêu tự học tuần này</label><input type="text" id="hp-goal" placeholder="VD: Ôn chắc Toán 11 HK1 + Vật lí Dao động"></div>
+            <div class="field" style="margin:0;">
+              <label>Thời lượng mỗi ca tự học</label>
+              <select id="hp-slot-len">
+                <option value="30">30 phút / ca</option>
+                <option value="45" selected>45 phút / ca</option>
+                <option value="60">60 phút / ca</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Khoảng nghỉ giữa các ca</label>
+              <select id="hp-break-len">
+                <option value="10">10 phút</option>
+                <option value="15" selected>15 phút</option>
+              </select>
+            </div>
+          </div>
+          <div class="hp-day-grid" id="hp-free-grid">
+            <div class="field" style="margin:0;"><label>Thứ 2 (giờ rảnh)</label><input type="text" id="hp-free-1" value="14:30-16:30, 19:30-21:45"></div>
+            <div class="field" style="margin:0;"><label>Thứ 3 (giờ rảnh)</label><input type="text" id="hp-free-2" value="14:30-16:30, 19:30-21:45"></div>
+            <div class="field" style="margin:0;"><label>Thứ 4 (giờ rảnh)</label><input type="text" id="hp-free-3" value="14:30-16:30, 19:30-21:45"></div>
+            <div class="field" style="margin:0;"><label>Thứ 5 (giờ rảnh)</label><input type="text" id="hp-free-4" value="14:30-16:30, 19:30-21:45"></div>
+            <div class="field" style="margin:0;"><label>Thứ 6 (giờ rảnh)</label><input type="text" id="hp-free-5" value="14:30-16:30, 19:30-21:45"></div>
+            <div class="field" style="margin:0;"><label>Thứ 7 (giờ rảnh)</label><input type="text" id="hp-free-6" value="08:30-11:00, 14:30-17:00, 19:30-21:30"></div>
+            <div class="field" style="margin:0;"><label>Chủ nhật (giờ rảnh)</label><input type="text" id="hp-free-0" value="09:00-11:00, 15:00-17:00"></div>
+          </div>
+          <div id="hp-status" class="ai-status hidden"></div>
+          <div id="hp-preview" class="hp-day-grid"></div>
+        </div>
+
         <!-- ĐỘNG CƠ POMODORO TRUNG TÂM (GLOWING LIQUID RING + CHECKLIST + 3-CH MIXER + PIP) -->
         <div class="glass">
           <div class="row-between" style="margin-bottom:12px;">
             <div class="row">
-              <h2 style="margin:0;">🫧 Động Cơ Pomodoro Trung Tâm</h2>
+              <h2 style="margin:0;">Động Cơ Pomodoro Trung Tâm</h2>
               <select id="pomo-preset" style="width:auto; min-height:38px;">
                 <option value="25-5-20">Chuẩn 25p / Nghỉ 5p (Dài 20p)</option>
                 <option value="50-10-25">Sâu 50p / Nghỉ 10p (Dài 25p)</option>
               </select>
             </div>
             <div class="row">
-              <button type="button" id="btn-pomo-pip" class="btn-sm">🪟 Đồng hồ nổi (PiP)</button>
+              <button type="button" id="btn-pomo-pip" class="btn-sm">Đồng hồ nổi (PiP)</button>
             </div>
           </div>
 
@@ -1003,19 +1095,19 @@
                 </div>
               </div>
               <div class="row" style="justify-content:center; margin-top:10px;">
-                <button type="button" id="btn-pomo-toggle" class="btn-primary">▶ Bắt đầu</button>
+                <button type="button" id="btn-pomo-toggle" class="btn-primary">Bắt đầu</button>
                 <button type="button" id="btn-pomo-reset" class="btn-sm">↺ Đặt lại</button>
               </div>
-              <button type="button" id="btn-pomo-urge" class="btn-sm" style="width:100%; margin-top:8px;">🛡️ Suýt xao nhãng (+1) • Đã thắng: <span class="mono" id="pomo-urge-count">0</span></button>
+              <button type="button" id="btn-pomo-urge" class="btn-sm" style="width:100%; margin-top:8px;">Suýt xao nhãng (+1) • Đã thắng: <span class="mono" id="pomo-urge-count">0</span></button>
             </div>
 
             <div>
               <!-- FLOW-EXTEND & BREAK RECOVERY -->
               <div id="pomo-finish-bar" class="ai-status hidden" style="margin-bottom:10px;">
-                <span id="pomo-finish-msg">🎉 Hoàn thành hiệp học!</span>
+                <span id="pomo-finish-msg">Hoàn thành hiệp học!</span>
                 <div class="row">
-                  <button type="button" id="btn-pomo-extend" class="btn-primary btn-sm">🔥 +10p Đang vào guồng</button>
-                  <button type="button" id="btn-pomo-break" class="btn-sm">🌿 Vào giờ nghỉ</button>
+                  <button type="button" id="btn-pomo-extend" class="btn-primary btn-sm">+10p Đang vào guồng</button>
+                  <button type="button" id="btn-pomo-break" class="btn-sm">Vào giờ nghỉ</button>
                 </div>
               </div>
               <div id="pomo-recovery-card" class="ai-box hidden" style="margin-top:0; margin-bottom:10px; border-color:var(--play);"></div>
@@ -1023,7 +1115,7 @@
               <!-- BÃI ĐỖ SUY NGHĨ (BRAIN DUMP - KHÔNG DỪNG ĐỒNG HỒ) -->
               <div id="pomo-dump-box" class="ai-box hidden" style="margin-top:0; margin-bottom:10px;">
                 <div class="row-between" style="margin-bottom:6px;">
-                  <strong>🧠 Bãi đỗ suy nghĩ (Ghi nhanh, không dừng đồng hồ)</strong>
+                  <strong>Bãi đỗ suy nghĩ (Ghi nhanh, không dừng đồng hồ)</strong>
                   <button type="button" id="btn-pomo-dump-close" class="btn-sm">Ẩn</button>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
@@ -1034,7 +1126,7 @@
               </div>
 
               <!-- SESSION CHECKLIST (2-4 MỤC TIÊU NHỎ) -->
-              <h3 style="margin:0 0 6px;">✅ Mục tiêu nhỏ phiên này (Session Checklist)</h3>
+              <h3 style="margin:0 0 6px;">Mục tiêu nhỏ phiên này (Session Checklist)</h3>
               <div class="row" style="margin-bottom:8px;">
                 <input type="text" id="pomo-task-input" placeholder="Thêm mục tiêu nhỏ (VD: Xong 5 câu tích phân)..." style="flex:1;">
                 <button type="button" id="btn-pomo-task-add" class="btn-primary btn-sm">+</button>
@@ -1042,10 +1134,10 @@
               <div id="pomo-task-list" style="margin-bottom:12px;"></div>
 
               <!-- BỘ TRỘN ÂM THANH 3 KÊNH (WEB AUDIO API THUẦN) -->
-              <h3 style="margin:0 0 6px;">🎧 Bộ trộn Âm thanh Tập trung (Web Audio thuần)</h3>
-              <div class="mixer-row"><span>🌧️ Mưa rơi</span><input type="range" id="mix-rain" min="0" max="100" value="0"><span class="mono" id="mix-rain-v">0%</span></div>
-              <div class="mixer-row"><span>🌊 Ồn nâu</span><input type="range" id="mix-brown" min="0" max="100" value="0"><span class="mono" id="mix-brown-v">0%</span></div>
-              <div class="mixer-row"><span>⏱️ Tích tắc</span><input type="range" id="mix-tick" min="0" max="100" value="0"><span class="mono" id="mix-tick-v">0%</span></div>
+              <h3 style="margin:0 0 6px;">Bộ trộn Âm thanh Tập trung (Web Audio thuần)</h3>
+              <div class="mixer-row"><span>Mưa rơi</span><input type="range" id="mix-rain" min="0" max="100" value="0"><span class="mono" id="mix-rain-v">0%</span></div>
+              <div class="mixer-row"><span>Ồn nâu</span><input type="range" id="mix-brown" min="0" max="100" value="0"><span class="mono" id="mix-brown-v">0%</span></div>
+              <div class="mixer-row"><span>Tích tắc</span><input type="range" id="mix-tick" min="0" max="100" value="0"><span class="mono" id="mix-tick-v">0%</span></div>
             </div>
           </div>
         </div>
@@ -1055,8 +1147,8 @@
           <div class="grid-2">
             <div>
               <div class="row-between" style="margin-bottom:8px;">
-                <h2 style="margin:0;">🌅 Báo Thức Dậy Buổi Sáng</h2>
-                <label class="row" style="cursor:pointer; font-weight:700;"><input type="checkbox" id="ma-enabled" checked style="width:20px; min-height:20px;"> Bật</label>
+                <h2 style="margin:0;">Báo Thức Dậy Buổi Sáng</h2>
+                <label class="row" style="cursor:pointer; font-weight:700;"><input type="checkbox" id="ma-enabled" checked style="width:20px; min-height:20px;">Bật</label>
               </div>
               <div class="grid-2">
                 <div class="field"><label>Giờ dậy (giờ nội địa)</label><input type="time" id="ma-time" value="06:00"></div>
@@ -1091,16 +1183,16 @@
                 <div class="field"><label>Câu mục tiêu buổi sáng</label><input type="text" id="ma-phrase" value="Hôm nay tôi dậy sớm làm chủ thời gian"></div>
               </div>
               <div class="row">
-                <button type="button" id="btn-ma-save" class="btn-primary btn-sm">💾 Lưu báo thức</button>
-                <button type="button" id="btn-ma-nightstand" class="btn-sm">🌙 Chờ qua đêm</button>
-                <button type="button" id="btn-ma-ics" class="btn-sm">📅 Lịch iPhone (.ics)</button>
-                <button type="button" id="btn-ma-test" class="btn-sm">🔔 Thử chuông</button>
+                <button type="button" id="btn-ma-save" class="btn-primary btn-sm">Lưu báo thức</button>
+                <button type="button" id="btn-ma-nightstand" class="btn-sm">Chờ qua đêm</button>
+                <button type="button" id="btn-ma-ics" class="btn-sm">Lịch iPhone (.ics)</button>
+                <button type="button" id="btn-ma-test" class="btn-sm">Thử chuông</button>
               </div>
               <div id="ma-status" class="muted" style="margin-top:6px;"></div>
             </div>
 
             <div>
-              <h2 style="margin:0 0 8px;">📌 Lịch Cố Định Hàng Tuần (Khóa cứng trên Timeline)</h2>
+              <h2 style="margin:0 0 8px;">Lịch Cố Định Hàng Tuần (Khóa cứng trên Timeline)</h2>
               <form id="form-add-shift">
                 <div class="grid-3">
                   <div class="field"><label>Bắt đầu</label><input type="time" id="fs-start" value="14:00" required></div>
@@ -1142,15 +1234,15 @@
         <!-- TỔNG QUAN QUỸ GIỜ THỰC TẾ + MẠCH 2-DAY RULE + CỨU MẠCH 20P -->
         <div class="glass">
           <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">⏳ Quỹ Giờ Thực Tế &amp; Kỷ Luật 2-Day Rule</h2>
-            <button type="button" id="btn-preview-winddown" class="btn-sm">🌙 Góc Hạ Nhiệt</button>
+            <h2 style="margin:0;">Quỹ Giờ Thực Tế &amp; Kỷ Luật 2-Day Rule</h2>
+            <button type="button" id="btn-preview-winddown" class="btn-sm">Góc Hạ Nhiệt</button>
           </div>
           <div id="tl-rescue-banner" class="rescue-banner hidden">
             <div>
-              <strong>⚠️ Quy tắc Không đứt mạch 2 ngày: Hôm qua chưa có ca học hoàn thành!</strong>
+              <strong>Quy tắc Không đứt mạch 2 ngày: Hôm qua chưa có ca học hoàn thành!</strong>
               <div class="muted">Hoàn thành phiên cứu mạch tối thiểu 20 phút hôm nay để không bị đứt mạch kỷ luật.</div>
             </div>
-            <button type="button" id="btn-rescue-20m" class="btn-primary btn-sm">🔥 Vào phiên cứu mạch 20p</button>
+            <button type="button" id="btn-rescue-20m" class="btn-primary btn-sm">Vào phiên cứu mạch 20p</button>
           </div>
           <div class="opp-grid">
             <div class="opp-stat">
@@ -1179,10 +1271,10 @@
         <!-- BỘ CHIA NHỎ ĐỀ CƯƠNG TỰ ĐỘNG ĐẾN NGÀY THI (EXAM COUNTDOWN SLICER) -->
         <div class="glass">
           <div class="row-between" style="margin-bottom:8px;">
-            <h2 style="margin:0;">✂️ Chia Nhỏ Đề Cương Đến Ngày Thi (Rollover)</h2>
+            <h2 style="margin:0;">Chia Nhỏ Đề Cương Đến Ngày Thi (Rollover)</h2>
             <div class="row">
-              <button type="button" id="btn-sl-load-ctx" class="btn-sm">📥 Nạp chương Lớp &amp; HK đang chọn</button>
-              <button type="button" id="btn-rollover-plan" class="btn-sm">🔄 Rollover phần chưa xong</button>
+              <button type="button" id="btn-sl-load-ctx" class="btn-sm">Nạp chương Lớp &amp; HK đang chọn</button>
+              <button type="button" id="btn-rollover-plan" class="btn-sm">Rollover phần chưa xong</button>
             </div>
           </div>
           <form id="form-exam-slicer">
@@ -1195,7 +1287,7 @@
               <label>Danh sách chương / chuyên đề cần ôn (mỗi dòng 1 chương — tự chừa 2 ngày cuối tổng ôn lỗi sai)</label>
               <textarea id="sl-chapters" placeholder="Chương 1: Khảo sát hàm số&#10;Chương 2: Mũ &amp; Logarit&#10;Chương 3: Nguyên hàm &amp; Tích phân"></textarea>
             </div>
-            <button type="submit" id="btn-slice-plan" class="btn-primary btn-sm">✂️ Tự động chia đề cương lên Timeline</button>
+            <button type="submit" id="btn-slice-plan" class="btn-primary btn-sm">Tự động chia đề cương lên Timeline</button>
           </form>
           <div id="sl-status" class="ai-status hidden" style="margin-top:10px;"></div>
           <div id="sl-plans-list" style="margin-top:8px;"></div>
@@ -1204,16 +1296,16 @@
         <!-- QUẢN LÝ THỜI GIAN & NĂNG LƯỢNG CHUYÊN SÂU (#11 - #20) -->
         <div class="glass">
           <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">⚡ Phân Tích Năng Lượng &amp; Tối Ưu Lịch (#11–#20)</h2>
+            <h2 style="margin:0;">Phân Tích Năng Lượng &amp; Tối Ưu Lịch (#11–#20)</h2>
             <div class="row">
-              <button type="button" id="btn-te-optimize" class="btn-primary btn-sm">✨ Tự tối ưu (Mệt mỏi + Tải)</button>
-              <button type="button" id="btn-lock-recovery" class="btn-sm">🛡️ Khóa giờ ăn/nghỉ</button>
-              <button type="button" id="btn-emergency-freeze" class="btn-sm">❄️ Đóng Băng Khẩn Cấp</button>
-              <button type="button" id="btn-open-eod" class="btn-sm">📋 Chốt sổ 60s</button>
+              <button type="button" id="btn-te-optimize" class="btn-primary btn-sm">Tự tối ưu (Mệt mỏi + Tải)</button>
+              <button type="button" id="btn-lock-recovery" class="btn-sm">Khóa giờ ăn/nghỉ</button>
+              <button type="button" id="btn-emergency-freeze" class="btn-sm">Đóng Băng Khẩn Cấp</button>
+              <button type="button" id="btn-open-eod" class="btn-sm">Chốt sổ 60s</button>
             </div>
           </div>
           <div id="te-freeze-banner" class="rescue-banner hidden" style="border-color:var(--accent); background:var(--accent-soft);">
-            <strong>❄️ CHẾ ĐỘ ĐÓNG BĂNG KHẨN CẤP ĐANG BẬT</strong> — Chuỗi 2-Day Rule được bảo toàn, báo thức tạm tắt. Bấm lại nút Đóng Băng khi bạn sẵn sàng quay lại.
+            <strong>CHẾ ĐỘ ĐÓNG BĂNG KHẨN CẤP ĐANG BẬT</strong> — Chuỗi 2-Day Rule được bảo toàn, báo thức tạm tắt. Bấm lại nút Đóng Băng khi bạn sẵn sàng quay lại.
           </div>
           <div id="te-status" class="ai-status hidden"></div>
 
@@ -1265,19 +1357,19 @@
             </div>
             <div class="row">
               <input type="date" id="tl-exam-date" title="Ngày thi gần nhất (tùy chọn)" style="width:auto; min-height:38px;">
-              <button type="button" id="btn-tl-auto-schedule" class="btn-sm">⚡ Tự xếp lịch học hôm nay</button>
-              <button type="button" id="btn-tl-batch" class="btn-sm">📦 Gom việc vặt (30p)</button>
-              <button type="button" id="btn-tl-ics" class="btn-sm">📅 Xuất .ics</button>
-              <button type="button" id="btn-quick-focus" class="btn-primary btn-sm">🔒 Khóa Tập Trung</button>
+              <button type="button" id="btn-tl-auto-schedule" class="btn-sm">Tự xếp lịch học hôm nay</button>
+              <button type="button" id="btn-tl-batch" class="btn-sm">Gom việc vặt (30p)</button>
+              <button type="button" id="btn-tl-ics" class="btn-sm">Xuất .ics</button>
+              <button type="button" id="btn-quick-focus" class="btn-primary btn-sm">Khóa Tập Trung</button>
             </div>
           </div>
 
           <div class="row" style="margin-bottom:10px;">
             <span class="muted" style="font-weight:700;">Kịch bản 1 chạm:</span>
-            <button type="button" class="btn-sm tl-tpl" data-tpl="school">🏫 Ngày đi học</button>
-            <button type="button" class="btn-sm tl-tpl" data-tpl="sprint">🚀 Tự học tăng tốc</button>
-            <button type="button" class="btn-sm tl-tpl" data-tpl="busy">💼 Bận việc</button>
-            <button type="button" class="btn-sm tl-tpl" data-tpl="weekend">🌿 Cuối tuần</button>
+            <button type="button" class="btn-sm tl-tpl" data-tpl="school">Ngày đi học</button>
+            <button type="button" class="btn-sm tl-tpl" data-tpl="sprint">Tự học tăng tốc</button>
+            <button type="button" class="btn-sm tl-tpl" data-tpl="busy">Bận việc</button>
+            <button type="button" class="btn-sm tl-tpl" data-tpl="weekend">Cuối tuần</button>
           </div>
 
           <form id="form-add-block" class="grid-4" style="margin-bottom:12px; align-items:end;">
@@ -1308,7 +1400,7 @@
               </select>
             </div>
             <div class="field" style="margin:0;"><label>Link bài học (tùy chọn)</label><input type="url" id="blk-url" placeholder="https://..."></div>
-            <div class="field" style="margin:0;"><label class="row" style="cursor:pointer; min-height:44px;"><input type="checkbox" id="blk-fixed" style="width:20px; min-height:20px;"> 🔒 Cố định/Phục hồi</label></div>
+            <div class="field" style="margin:0;"><label class="row" style="cursor:pointer; min-height:44px;"><input type="checkbox" id="blk-fixed" style="width:20px; min-height:20px;">Cố định/Phục hồi</label></div>
             <div class="field" style="margin:0; grid-column:1 / -1;">
               <div class="row">
                 <input type="text" id="blk-title" placeholder="Tên ca học / việc cần làm..." required style="flex:1;">
@@ -1351,7 +1443,7 @@
                 <label>Âm thanh báo thức riêng (MP3/WAV nhỏ &lt;180KB, tùy chọn)</label>
                 <div class="row">
                   <input type="file" id="p-alarm-audio" accept="audio/*" style="flex:1;">
-                  <button type="button" id="btn-test-alarm-audio" class="btn-sm">🔊 Nghe thử</button>
+                  <button type="button" id="btn-test-alarm-audio" class="btn-sm">Nghe thử</button>
                   <button type="button" id="btn-clear-alarm-audio" class="btn-sm">Mặc định</button>
                 </div>
               </div>
@@ -1363,7 +1455,7 @@
 
             <h3 style="margin-top:16px;">Môn học với Icon/Emoji &amp; Màu riêng</h3>
             <form id="form-add-subj" class="row" style="margin-bottom:8px;">
-              <input type="text" id="sub-emoji" value="📐" style="width:58px; text-align:center;" required>
+              <input type="text" id="sub-emoji" value="TO" style="width:58px; text-align:center;" required>
               <input type="text" id="sub-name" placeholder="Tên môn..." required style="flex:1;">
               <input type="color" id="sub-color" value="#2563EB" style="width:48px;">
               <button type="submit" class="btn-primary btn-sm">+</button>
@@ -1379,7 +1471,7 @@
               <div class="field"><label>Gemini API Key (Tùy chọn, lưu localStorage)</label><input type="password" id="set-gemini-key" placeholder="Nhập khóa API..." autocomplete="off"></div>
               <div class="row">
                 <button type="submit" class="btn-primary">Lưu cấu hình</button>
-                <button type="button" id="btn-fb-test-sync" class="btn-sm">🔄 Đồng bộ ngay / Kiểm tra kết nối</button>
+                <button type="button" id="btn-fb-test-sync" class="btn-sm">Đồng bộ ngay / Kiểm tra kết nối</button>
                 <button type="button" id="btn-fb-push" class="btn-sm">Đẩy Cloud</button>
                 <button type="button" id="btn-fb-pull" class="btn-sm">Tải Cloud</button>
               </div>
@@ -1400,11 +1492,11 @@
   <!-- MOBILE GLASS BOTTOM TAB BAR (MORPHING PILL) -->
   <nav class="bottom-bar" id="mobile-bottom-bar">
     <div class="morph-pill" id="mobile-morph-pill"></div>
-    <button type="button" class="active" data-view="view-vault" data-tab-idx="0">📚<span>Kho Đề</span></button>
-    <button type="button" data-view="view-ai" data-tab-idx="1">🤖<span>AI Học</span></button>
-    <button type="button" data-view="view-finder" data-tab-idx="2">🔎<span>Tìm Đề</span></button>
-    <button type="button" data-view="view-timeline" data-tab-idx="3">⏱️<span>Timeline</span></button>
-    <button type="button" data-view="view-settings" data-tab-idx="4">✨<span>Cá nhân</span></button>
+    <button type="button" class="active" data-view="view-vault" data-tab-idx="0"><svg class="ico"><use href="#ic-book"/></svg><span>Kho Đề</span></button>
+    <button type="button" data-view="view-ai" data-tab-idx="1"><svg class="ico"><use href="#ic-sparkles"/></svg><span>AI Học</span></button>
+    <button type="button" data-view="view-finder" data-tab-idx="2"><svg class="ico"><use href="#ic-search"/></svg><span>Tìm Đề</span></button>
+    <button type="button" data-view="view-timeline" data-tab-idx="3"><svg class="ico"><use href="#ic-clock"/></svg><span>Lịch AI</span></button>
+    <button type="button" data-view="view-settings" data-tab-idx="4"><svg class="ico"><use href="#ic-sliders"/></svg><span>Cá nhân</span></button>
   </nav>
 
   <!-- OVERLAY 1: TRÌNH ĐỌC & LÀM ĐỀ + PHIẾU TÔ OMR TỰ CHẤM -->
@@ -1417,16 +1509,16 @@
         </div>
         <div class="row">
           <span class="pill mono" id="rd-timer" style="font-size:15px;">45:00</span>
-          <button type="button" id="btn-rd-pitfalls" class="btn-sm">⚠️ Quét 5 bẫy</button>
-          <button type="button" id="btn-rd-scratch" class="btn-sm">✏️ Bảng nháp</button>
-          <a id="rd-pdf-link" href="#" target="_blank" rel="noopener" class="pill hidden" style="text-decoration:none; color:var(--accent);">📄 Mở PDF/Drive</a>
+          <button type="button" id="btn-rd-pitfalls" class="btn-sm">Quét 5 bẫy</button>
+          <button type="button" id="btn-rd-scratch" class="btn-sm">Bảng nháp</button>
+          <a id="rd-pdf-link" href="#" target="_blank" rel="noopener" class="pill hidden" style="text-decoration:none; color:var(--accent);">Mở PDF/Drive</a>
           <button type="button" id="btn-rd-close" class="btn-sm">Đóng</button>
         </div>
       </div>
 
       <div id="rd-pitfalls-panel" class="ai-box hidden" style="margin-top:0; margin-bottom:12px; border-color:var(--work);">
         <div class="row-between" style="margin-bottom:8px;">
-          <strong>⚠️ 5 Cái Bẫy Kinh Điển Cần Tránh Trước Khi Làm Bài</strong>
+          <strong>5 Cái Bẫy Kinh Điển Cần Tránh Trước Khi Làm Bài</strong>
           <button type="button" id="btn-rd-pitfalls-done" class="btn-primary btn-sm">✓ Đã nắm — Vào làm bài</button>
         </div>
         <div id="rd-pitfalls-list"></div>
@@ -1434,7 +1526,7 @@
 
       <div id="rd-scratch-panel" class="scratch-drawer hidden">
         <div class="row-between" style="margin-bottom:6px;">
-          <strong style="font-size:12.5px;">✏️ Bảng nháp kính mờ (Cảm ứng / Chuột)</strong>
+          <strong style="font-size:12.5px;">Bảng nháp kính mờ (Cảm ứng / Chuột)</strong>
           <div class="row" style="gap:6px;">
             <button type="button" class="btn-sm scratch-col" data-scol="#2563EB" style="color:#2563EB;">Xanh</button>
             <button type="button" class="btn-sm scratch-col" data-scol="#E11D48" style="color:#E11D48;">Đỏ</button>
@@ -1450,8 +1542,8 @@
       <div class="row-between" style="margin-bottom:8px;">
         <h3 style="margin:0;">Phiếu tô đáp án điện tử (3 Phần chuẩn mới)</h3>
         <div class="row">
-          <button type="button" id="btn-rd-cluster" class="btn-sm hidden">🧩 #8 Gom nguyên nhân sai</button>
-          <button type="button" id="btn-rd-ai-explain" class="btn-sm hidden">✨ AI Giải thích câu sai</button>
+          <button type="button" id="btn-rd-cluster" class="btn-sm hidden">#8 Gom nguyên nhân sai</button>
+          <button type="button" id="btn-rd-ai-explain" class="btn-sm hidden">AI Giải thích câu sai</button>
           <button type="button" id="btn-rd-grade" class="btn-primary btn-sm">✓ Nộp bài &amp; Chấm ngay</button>
         </div>
       </div>
@@ -1472,7 +1564,7 @@
   <!-- OVERLAY 2: BÁO THỨC ĐẾN GIỜ (BOTTOM SHEET 3 NÚT) -->
   <div id="alarm-overlay" class="overlay hidden">
     <div class="sheet" style="max-width:440px; text-align:center;">
-      <span class="pill" style="color:var(--accent); border-color:var(--accent);">⏰ ĐẾN GIỜ TRONG TIMELINE</span>
+      <span class="pill" style="color:var(--accent); border-color:var(--accent);">ĐẾN GIỜ TRONG TIMELINE</span>
       <h2 id="al-title" style="margin:10px 0 4px;">Tên ca học</h2>
       <div id="al-meta" class="muted" style="margin-bottom:8px;"></div>
       <div id="al-opp-warn" class="ai-status" style="border-color:var(--work); text-align:left; font-size:12.5px;"></div>
@@ -1486,13 +1578,13 @@
         </select>
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" id="btn-al-focus" class="btn-primary">🔒 Vào học ngay (Khóa tập trung)</button>
+        <button type="button" id="btn-al-focus" class="btn-primary">Vào học ngay (Khóa tập trung)</button>
         <div class="row" style="justify-content:center;">
           <button type="button" class="btn-sm al-snooze" data-min="15" style="flex:1;">+15p</button>
           <button type="button" class="btn-sm al-snooze" data-min="30" style="flex:1;">+30p</button>
           <button type="button" class="btn-sm al-snooze" data-min="60" style="flex:1;">+60p</button>
         </div>
-        <button type="button" id="btn-al-tomorrow">📅 Lùi sang ngày mai (Smart Rollover)</button>
+        <button type="button" id="btn-al-tomorrow">Lùi sang ngày mai (Smart Rollover)</button>
       </div>
     </div>
   </div>
@@ -1502,12 +1594,12 @@
     <div id="fl-bg-layer" class="focus-bg-layer"></div>
     <div id="fl-dim-layer" class="focus-dim-layer"></div>
     <div class="sheet" style="max-width:460px; text-align:center;">
-      <span class="pill" style="color:var(--danger); border-color:var(--danger);">🔒 ĐANG TẬP TRUNG SÂU</span>
+      <span class="pill" style="color:var(--danger); border-color:var(--danger);">ĐANG TẬP TRUNG SÂU</span>
       <h2 id="fl-goal" style="margin:10px 0 4px;">Mục tiêu tập trung</h2>
       <div class="clock-huge" id="fl-clock">25:00</div>
       <div id="fl-warn-msg" class="muted" style="margin-bottom:10px;">Rời tab quá 15 giây sẽ phát chuông cảnh báo.</div>
       <div id="fl-hard-wrap" class="hidden" style="text-align:left; margin-bottom:12px;">
-        <div class="muted" style="margin-bottom:4px;">🔒 KHÓA CỨNG: Gõ đúng chuỗi 20 ký tự để thoát sớm:</div>
+        <div class="muted" style="margin-bottom:4px;">KHÓA CỨNG: Gõ đúng chuỗi 20 ký tự để thoát sớm:</div>
         <div id="fl-hard-code" class="pill mono" style="margin-bottom:6px; user-select:none; color:var(--danger); border-color:var(--danger);"></div>
         <input type="text" id="fl-hard-input" placeholder="Nhập đúng 20 ký tự ở trên..." autocomplete="off">
       </div>
@@ -1522,23 +1614,23 @@
   <div id="winddown-overlay" class="overlay hidden">
     <div class="sheet" style="max-width:520px;">
       <div class="row-between" style="margin-bottom:8px;">
-        <span class="pill" style="color:#818CF8; border-color:#818CF8;">🌙 CHẾ ĐỘ HẠ NHIỆT TRƯỚC GIỜ NGỦ</span>
+        <span class="pill" style="color:#818CF8; border-color:#818CF8;">CHẾ ĐỘ HẠ NHIỆT TRƯỚC GIỜ NGỦ</span>
         <button type="button" id="btn-wd-close" class="btn-sm">Đóng</button>
       </div>
       <p class="muted" style="margin:4px 0 10px;">Không tạo đề mới hay nạp bài nặng vào giờ này. Chỉ lướt thẻ ôn nhẹ 5 phút và chọn sẵn ca mở đầu sáng mai.</p>
 
       <div class="row-between">
-        <strong>🃏 Thẻ ôn nhanh 5 phút (Sổ tay lỗi sai)</strong>
+        <strong>Thẻ ôn nhanh 5 phút (Sổ tay lỗi sai)</strong>
         <span class="pill mono" id="wd-timer">05:00</span>
       </div>
       <div id="wd-flash-card" class="flash-card math-box">Chưa có câu lỗi sai tồn đọng — bạn có thể đi ngủ sớm!</div>
       <div class="row" style="margin-bottom:14px;">
-        <button type="button" id="btn-wd-reveal" class="btn-sm">👁️ Xem đáp án</button>
+        <button type="button" id="btn-wd-reveal" class="btn-sm">Xem đáp án</button>
         <button type="button" id="btn-wd-next" class="btn-primary btn-sm">Thẻ tiếp theo →</button>
       </div>
 
       <div style="border-top:1px solid var(--glass-border); padding-top:12px;">
-        <strong style="display:block; margin-bottom:6px;">🌅 Chọn sẵn ca học mở đầu sáng ngày mai</strong>
+        <strong style="display:block; margin-bottom:6px;">Chọn sẵn ca học mở đầu sáng ngày mai</strong>
         <div class="grid-2">
           <div class="field" style="margin:0;"><label>Giờ bắt đầu sáng mai</label><input type="time" id="wd-tmr-time" value="07:00"></div>
           <div class="field" style="margin:0;"><label>Môn / Ca mở đầu</label><input type="text" id="wd-tmr-title" placeholder="VD: Ôn nhanh chương yếu 30p"></div>
@@ -1553,27 +1645,27 @@
   <div id="dual-sol-overlay" class="overlay hidden">
     <div class="sheet" style="max-width:860px;">
       <div class="row-between" style="margin-bottom:8px;">
-        <strong>📖 Kho Lưu Song Song 2 Cách Giải (KaTeX)</strong>
+        <strong>Kho Lưu Song Song 2 Cách Giải (KaTeX)</strong>
         <div class="row">
-          <button type="button" id="btn-dual-ai" class="btn-sm">✨ AI Viết cả 2 cách</button>
-          <button type="button" id="btn-dual-save" class="btn-primary btn-sm">💾 Lưu 2 cách giải</button>
+          <button type="button" id="btn-dual-ai" class="btn-sm">AI Viết cả 2 cách</button>
+          <button type="button" id="btn-dual-save" class="btn-primary btn-sm">Lưu 2 cách giải</button>
           <button type="button" id="btn-dual-close" class="btn-sm">Đóng</button>
         </div>
       </div>
       <div id="dual-question-box" class="ai-box math-box" style="margin-top:0; margin-bottom:10px;"></div>
       <div id="dual-status" class="ai-status hidden"></div>
       <div class="dual-tabs">
-        <button type="button" id="btn-dual-tab-std" class="active">📐 Tự luận chuẩn</button>
-        <button type="button" id="btn-dual-tab-fast">⚡ Mẹo giải nhanh</button>
+        <button type="button" id="btn-dual-tab-std" class="active">Tự luận chuẩn</button>
+        <button type="button" id="btn-dual-tab-fast">Mẹo giải nhanh</button>
       </div>
       <div class="dual-cols">
         <div id="dual-pane-std" class="dual-pane">
-          <h3 style="margin:0 0 6px;">📐 Cách giải tự luận chuẩn</h3>
+          <h3 style="margin:0 0 6px;">Cách giải tự luận chuẩn</h3>
           <div id="dual-std-view" class="math-box" style="min-height:60px; margin-bottom:8px; font-size:13.5px;"></div>
           <textarea id="dual-std-input" placeholder="Nhập các bước giải tự luận chuẩn (hỗ trợ $...$ LaTeX)..."></textarea>
         </div>
         <div id="dual-pane-fast" class="dual-pane mob-hide">
-          <h3 style="margin:0 0 6px;">⚡ Mẹo giải nhanh / Quy trình tốc độ</h3>
+          <h3 style="margin:0 0 6px;">Mẹo giải nhanh / Quy trình tốc độ</h3>
           <div id="dual-fast-view" class="math-box" style="min-height:60px; margin-bottom:8px; font-size:13.5px;"></div>
           <textarea id="dual-fast-input" placeholder="Nhập công thức giải nhanh, kỹ thuật loại trừ đáp án ($...$)..."></textarea>
         </div>
@@ -1585,7 +1677,7 @@
   <div id="eod-overlay" class="overlay hidden">
     <div class="sheet" style="max-width:560px;">
       <div class="row-between" style="margin-bottom:8px;">
-        <span class="pill" style="color:var(--accent); border-color:var(--accent);">📋 CHỐT SỔ CUỐI NGÀY 60 GIÂY (#20)</span>
+        <span class="pill" style="color:var(--accent); border-color:var(--accent);">CHỐT SỔ CUỐI NGÀY 60 GIÂY (#20)</span>
         <div class="row">
           <span class="pill mono" id="eod-timer">01:00</span>
           <button type="button" id="btn-eod-close" class="btn-sm">Đóng</button>
@@ -1597,7 +1689,7 @@
       </div>
       <div style="margin-bottom:10px; border-top:1px solid var(--glass-border); padding-top:10px;">
         <h3 style="margin:0 0 6px;">Bước 2: Chuyển ca dở sang ngày mai</h3>
-        <label class="row" style="cursor:pointer;"><input type="checkbox" id="eod-move-unfinished" checked style="width:20px; min-height:20px;"> Tự động đẩy toàn bộ ca chưa xong hôm nay sang khung trống ngày mai</label>
+        <label class="row" style="cursor:pointer;"><input type="checkbox" id="eod-move-unfinished" checked style="width:20px; min-height:20px;">Tự động đẩy toàn bộ ca chưa xong hôm nay sang khung trống ngày mai</label>
       </div>
       <div style="border-top:1px solid var(--glass-border); padding-top:10px;">
         <h3 style="margin:0 0 6px;">Bước 3: Khóa ca mở đầu sáng mai</h3>
@@ -1613,7 +1705,7 @@
   <!-- OVERLAY 7: BÁO THỨC SÁNG CHỐNG NGỦ NƯỚNG (ANTI-SNOOZE FULLSCREEN CHALLENGE) -->
   <div id="morning-alarm-overlay" class="overlay hidden" style="z-index:10008;">
     <div class="sheet" style="max-width:480px; text-align:center;">
-      <span class="pill" style="color:var(--danger); border-color:var(--danger);">⏰ BÁO THỨC DẬY BUỔI SÁNG — KHÔNG CÓ NÚT TẮT NHANH</span>
+      <span class="pill" style="color:var(--danger); border-color:var(--danger);">BÁO THỨC DẬY BUỔI SÁNG — KHÔNG CÓ NÚT TẮT NHANH</span>
       <div class="clock-huge" id="ma-ring-clock">06:00</div>
       <div id="ma-challenge-math">
         <div class="muted" style="margin-bottom:8px;">Giải đúng cả 2 phép tính nhẩm sau để tắt chuông:</div>
@@ -1634,7 +1726,7 @@
 
   <!-- OVERLAY 8: CHẾ ĐỘ CHỜ QUA ĐÊM (BEDSIDE NIGHTSTAND MODE) -->
   <div id="nightstand-overlay" class="nightstand-overlay hidden">
-    <span class="pill" style="background:rgba(56,189,248,0.14); color:#38BDF8; border-color:rgba(56,189,248,0.4);">🌙 CHẾ ĐỘ CHỜ QUA ĐÊM (WAKE LOCK + KEEP-ALIVE AUDIO)</span>
+    <span class="pill" style="background:rgba(56,189,248,0.14); color:#38BDF8; border-color:rgba(56,189,248,0.4);">CHẾ ĐỘ CHỜ QUA ĐÊM (WAKE LOCK + KEEP-ALIVE AUDIO)</span>
     <div id="ns-clock" class="nightstand-clock">00:00</div>
     <div id="ns-next-alarm" style="font-size:15px; opacity:0.8; margin-bottom:24px;">Báo thức sáng: 06:00</div>
     <button type="button" id="btn-ns-exit" class="btn-sm" style="background:rgba(255,255,255,0.1); color:#F8FAFC; border-color:rgba(255,255,255,0.2);">Thoát chế độ đêm</button>
@@ -1772,10 +1864,10 @@
           updatedAt: Date.now(),
           profile: { name: 'Học viên AuraStudy', slogan: '', darkGlass: true, avatar: '', wallpaper: '', goalBanner: '', focusBg: '', focusBlur: 8, focusDim: 55, alarmAudio: '', examDate: '', sleepHours: 8, schoolHours: 6, sleepTime: '23:00', frozenMode: false, maxHighBlocks: 3 },
           subjects: [
-            { id: 'sub_math', emoji: '📐', name: 'Toán', color: '#2563EB' },
-            { id: 'sub_phys', emoji: '⚡', name: 'Vật lí', color: '#7C3AED' },
-            { id: 'sub_eng', emoji: '🌍', name: 'Tiếng Anh', color: '#059669' },
-            { id: 'sub_lit', emoji: '✍️', name: 'Ngữ văn', color: '#D97706' }
+            { id: 'sub_math', emoji: 'TO', name: 'Toán', color: '#38BDF8' },
+            { id: 'sub_phys', emoji: 'VL', name: 'Vật lí', color: '#818CF8' },
+            { id: 'sub_eng', emoji: 'TA', name: 'Tiếng Anh', color: '#34D399' },
+            { id: 'sub_lit', emoji: 'NV', name: 'Ngữ văn', color: '#F59E0B' }
           ],
             exams: [
             {
@@ -1828,9 +1920,24 @@
               tone: 'gradual'
             },
             shifts: [
-              { id: 'fs_1', days: [1, 2, 3, 4, 5, 6], start: '14:00', end: '17:00', title: '💼 Xử lý công việc cố định', cat: 'work', lockMode: 'soft', studyUrl: '' },
-              { id: 'fs_2', days: [1, 2, 3, 4, 5, 6, 0], start: '19:30', end: '22:00', title: '📘 Ca học chính buổi tối', cat: 'study', lockMode: 'hard', studyUrl: '' }
+              { id: 'fs_1', days: [1, 2, 3, 4, 5, 6], start: '14:00', end: '17:00', title: 'Xử lý công việc cố định', cat: 'work', lockMode: 'soft', studyUrl: '' },
+              { id: 'fs_2', days: [1, 2, 3, 4, 5, 6, 0], start: '19:30', end: '22:00', title: 'Ca học chính buổi tối', cat: 'study', lockMode: 'hard', studyUrl: '' }
             ]
+          },
+          homePlanner: {
+            goal: '',
+            slotLen: 45,
+            breakLen: 15,
+            freeWindows: {
+              '1': '14:30-16:30, 19:30-21:45',
+              '2': '14:30-16:30, 19:30-21:45',
+              '3': '14:30-16:30, 19:30-21:45',
+              '4': '14:30-16:30, 19:30-21:45',
+              '5': '14:30-16:30, 19:30-21:45',
+              '6': '08:30-11:00, 14:30-17:00, 19:30-21:30',
+              '0': '09:00-11:00, 15:00-17:00'
+            },
+            lastPlan: null
           }
         };
       }
@@ -2112,7 +2219,10 @@
             fixedSchedule: {
               morning: Object.assign({}, def.fixedSchedule.morning, (inc.fixedSchedule && inc.fixedSchedule.morning) || {}),
               shifts: (inc.fixedSchedule && Array.isArray(inc.fixedSchedule.shifts)) ? inc.fixedSchedule.shifts : def.fixedSchedule.shifts
-            }
+            },
+            homePlanner: Object.assign({}, def.homePlanner, inc.homePlanner || {}, {
+              freeWindows: Object.assign({}, def.homePlanner.freeWindows, (inc.homePlanner && inc.homePlanner.freeWindows) || {})
+            })
           });
           window.AppState.studyContext = window.AppState.data.studyContext;
           window.AppState.fixedSchedule = window.AppState.data.fixedSchedule;
@@ -2156,36 +2266,36 @@
             const r = await this.requestWithFallback({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             window.AppState.runtime.syncLabel = 'Cloud OK';
-            if (showMsg) document.getElementById('sync-msg').textContent = customSuccessMsg || ('✅ Kết nối & đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN'));
+            if (showMsg) document.getElementById('sync-msg').textContent = customSuccessMsg || ('Kết nối & đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN'));
             window.AppModules.Personalization.render();
           } catch (e) {
             window.AppState.runtime.syncLabel = 'Offline';
-            if (showMsg) document.getElementById('sync-msg').textContent = '⚠️ Lỗi kết nối/đồng bộ: ' + e.message;
+            if (showMsg) document.getElementById('sync-msg').textContent = 'Lỗi kết nối/đồng bộ: ' + e.message;
           }
         },
         testAndSyncNow: async function () {
           const msgEl = document.getElementById('sync-msg');
           if (!this.endpoint()) { if (msgEl) msgEl.textContent = 'Chưa nhập Firebase URL & Sync ID.'; return; }
-          if (msgEl) msgEl.textContent = '🔄 Đang kiểm tra kết nối & đồng bộ Firebase REST...';
+          if (msgEl) msgEl.textContent = 'Đang kiểm tra kết nối & đồng bộ Firebase REST...';
           try {
             const r = await this.requestWithFallback({ method: 'GET' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const remote = await r.json();
             if (remote === null || typeof remote !== 'object') {
-              await this.pushNow(true, '✅ Kết nối thành công (Cloud đang trống — đã tự động đẩy dữ liệu lên lúc ' + new Date().toLocaleTimeString('vi-VN') + ')');
+              await this.pushNow(true, 'Kết nối thành công (Cloud đang trống — đã tự động đẩy dữ liệu lên lúc ' + new Date().toLocaleTimeString('vi-VN') + ')');
               return;
             }
             if (remote.updatedAt && remote.updatedAt > (window.AppState.data.updatedAt || 0)) {
               this.merge(remote); this.saveLocal();
               window.AppState.runtime.syncLabel = 'Cloud OK';
               window.AppModules.Core.renderAll();
-              if (msgEl) msgEl.textContent = '✅ Kết nối thành công — đã tải bản mới hơn từ Cloud lúc ' + new Date().toLocaleTimeString('vi-VN');
+              if (msgEl) msgEl.textContent = 'Kết nối thành công — đã tải bản mới hơn từ Cloud lúc ' + new Date().toLocaleTimeString('vi-VN');
             } else {
               await this.pushNow(true);
             }
           } catch (e) {
             window.AppState.runtime.syncLabel = 'Offline';
-            if (msgEl) msgEl.textContent = '⚠️ Lỗi kết nối/đồng bộ: ' + e.message;
+            if (msgEl) msgEl.textContent = 'Lỗi kết nối/đồng bộ: ' + e.message;
           }
         },
         pullNow: async function (showMsg) {
@@ -2196,7 +2306,7 @@
             const remote = await r.json();
             window.AppState.runtime.syncLabel = 'Cloud OK';
             if (remote === null) {
-              if (showMsg) await this.pushNow(true, '✅ Cloud đang trống — đã tự động đẩy dữ liệu hiện tại lên!');
+              if (showMsg) await this.pushNow(true, 'Cloud đang trống — đã tự động đẩy dữ liệu hiện tại lên!');
               return;
             }
             if (remote && remote.updatedAt && remote.updatedAt > (window.AppState.data.updatedAt || 0)) {
@@ -2503,7 +2613,7 @@
           const canvas = document.getElementById('rd-scratch-canvas');
           if (!canvas || !canvas.getBoundingClientRect) return;
           const rect = canvas.getBoundingClientRect();
-          if (rect.width > 0 && (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height))) {
+          if (rect.width >0 && (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height))) {
             canvas.width = Math.round(rect.width);
             canvas.height = Math.round(rect.height || 220);
           }
@@ -2580,7 +2690,7 @@
               return '<button type="button" class="omr-opt' + (chosen === o ? ' selected' : '') + '" data-q="' + q + '" data-opt="' + o + '">' + o + '</button>';
             }).join('');
             const flagCls = self.flags[q] ? 'flag-btn flagged' : 'flag-btn';
-            const flagBtn = '<button type="button" class="' + flagCls + '" data-flag-q="' + q + '" title="Gắn cờ Chưa chắc / Khoanh bừa">🚩</button>';
+            const flagBtn = '<button type="button" class="' + flagCls + '" data-flag-q="' + q + '" title="Gắn cờ Chưa chắc / Khoanh bừa">Cờ</button>';
             return '<div class="' + rowCls + '"><strong class="mono">C' + q + '</strong><div class="row" style="gap:4px;">' + btns + flagBtn + '</div>' + (self.graded ? '<span class="mono" style="font-size:11px;">' + correct + '</span>' : '') + '</div>';
           }).join('');
 
@@ -2600,7 +2710,7 @@
                 '<button type="button" class="tf-btn' + (ch === 'D' ? ' selected' : '') + '" data-tf-q="' + q + '" data-tf-sub="' + idx + '" data-tf-val="D">Đ</button>' +
                 '<button type="button" class="tf-btn' + (ch === 'S' ? ' selected' : '') + '" data-tf-q="' + q + '" data-tf-sub="' + idx + '" data-tf-val="S">S</button>' + badge + '</div></div>';
             }).join('');
-            return '<div class="tf-card"><div class="row-between" style="margin-bottom:4px;"><strong class="mono">Phần II • Câu ' + q + '</strong><button type="button" class="' + flgCls + '" data-tf-flag="' + q + '">🚩</button></div>' + rows + '</div>';
+            return '<div class="tf-card"><div class="row-between" style="margin-bottom:4px;"><strong class="mono">Phần II • Câu ' + q + '</strong><button type="button" class="' + flgCls + '" data-tf-flag="' + q + '">Cờ</button></div>' + rows + '</div>';
           }).join('');
 
           const shMap = window.AppModules.Utils.parseShortKey(this.activeExam.shortKey);
@@ -2614,7 +2724,7 @@
             const flgCls = self.shortFlags[q] ? 'flag-btn flagged' : 'flag-btn';
             return '<div class="' + cls + '"><strong class="mono">C' + q + '</strong>' +
               '<input type="text" inputmode="decimal" data-sh-q="' + q + '" value="' + esc(val) + '"' + (self.graded ? ' disabled' : '') + ' placeholder="Nhập số..." style="min-height:38px; flex:1;">' +
-              '<button type="button" class="' + flgCls + '" data-sh-flag="' + q + '">🚩</button>' +
+              '<button type="button" class="' + flgCls + '" data-sh-flag="' + q + '">Cờ</button>' +
               (self.graded ? '<span class="mono" style="font-size:11px;">' + esc(cor) + '</span>' : '') + '</div>';
           }).join('');
         },
@@ -2651,7 +2761,7 @@
           });
           shNums.forEach(function (q) { if (self.isShortMatch(self.shortAnswers[q], shMap[q])) right3++; });
 
-          const hasMulti = tfNums.length > 0 || shNums.length > 0;
+          const hasMulti = tfNums.length >0 || shNums.length >0;
           let scoreStr = '0.00', summaryText = '';
           let hasMistake = (right1 < qNums.length) || (tfFullRight < tfNums.length) || (right3 < shNums.length);
 
@@ -2726,7 +2836,7 @@
                 '<div class="muted">' + (ex.chapter ? esc(ex.chapter) + ' • ' : '') + qCnt + ' câu • ' + (ex.mins || 45) + ' phút</div></div>' +
               '<div class="row">' +
                 '<button type="button" class="btn-primary btn-sm" data-ex-act="open" data-id="' + ex.id + '">Mở Đọc &amp; Làm Đề</button>' +
-                '<button type="button" class="btn-sm" data-ex-act="clone" data-id="' + ex.id + '">✨ Tạo đề tương tự</button>' +
+                '<button type="button" class="btn-sm" data-ex-act="clone" data-id="' + ex.id + '">Tạo đề tương tự</button>' +
                 '<button type="button" class="btn-danger btn-sm" data-ex-act="del" data-id="' + ex.id + '">Xóa</button>' +
               '</div></div>';
           }).join('');
@@ -2860,16 +2970,16 @@
           document.getElementById('snap-file').addEventListener('change', function () {
             const f = this.files && this.files[0];
             if (!f) return;
-            self.setStatus('snap-status', '📷 Đang nén ảnh tối ưu (tối đa 1024px, JPEG 0.75)...', false);
+            self.setStatus('snap-status', 'Đang nén ảnh tối ưu (tối đa 1024px, JPEG 0.75)...', false);
             window.AppModules.Utils.compressForVision(f, 1024, 0.75).then(function (imgObj) {
               self.snapImage = imgObj;
               self.snapHintStep = 0;
               document.getElementById('btn-snap-to-vault').classList.remove('hidden');
               document.getElementById('btn-snap-hint').classList.remove('hidden');
               document.getElementById('snap-hint-box').classList.add('hidden');
-              self.setStatus('snap-status', '✅ Đã sẵn sàng ảnh đề giấy (' + Math.round(imgObj.base64.length * 0.75 / 1024) + 'KB). Chọn Bóc tách nạp Kho hoặc Hỏi gợi ý từng bước.', false);
+              self.setStatus('snap-status', 'Đã sẵn sàng ảnh đề giấy (' + Math.round(imgObj.base64.length * 0.75 / 1024) + 'KB). Chọn Bóc tách nạp Kho hoặc Hỏi gợi ý từng bước.', false);
             }).catch(function (err) {
-              self.setStatus('snap-status', '⚠️ ' + err.message, true);
+              self.setStatus('snap-status', '' + err.message, true);
             });
             this.value = '';
           });
@@ -2881,7 +2991,7 @@
           if (!this.snapImage) return;
           const btn = document.getElementById('btn-snap-to-vault');
           btn.disabled = true;
-          this.setStatus('snap-status', '🤖 AI Vision đang đọc ảnh đề giấy và chuyển công thức sang KaTeX...', false);
+          this.setStatus('snap-status', 'AI Vision đang đọc ảnh đề giấy và chuyển công thức sang KaTeX...', false);
           try {
             const prompt = 'Đọc kỹ ảnh đề thi/bài tập này và bóc tách toàn bộ câu hỏi bằng tiếng Việt. ' +
               'Mọi công thức Toán/Lý/Hóa PHẢI chuyển sang chuẩn LaTeX bọc trong $...$. ' +
@@ -2906,12 +3016,12 @@
             window.AppState.update(function (d) { d.exams.unshift(newExam); });
             const st = document.getElementById('snap-status');
             st.classList.remove('hidden'); st.style.borderColor = 'var(--ok)';
-            st.innerHTML = '<span>✅ Đã bóc tách &amp; nạp vào Kho Đề: <strong>' + esc(newExam.title) + '</strong></span>' +
+            st.innerHTML = '<span>Đã bóc tách &amp; nạp vào Kho Đề: <strong>' + esc(newExam.title) + '</strong></span>' +
               '<button type="button" class="btn-primary btn-sm" id="btn-open-snap-exam">Mở làm ngay</button>';
             const ob = document.getElementById('btn-open-snap-exam');
             if (ob) ob.addEventListener('click', function () { window.AppModules.ExamVault.openReader(newExam); });
           } catch (e) {
-            this.setStatus('snap-status', '⚠️ ' + e.message, true);
+            this.setStatus('snap-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -2925,25 +3035,25 @@
           const box = document.getElementById('snap-hint-box');
           btn.disabled = true;
           box.classList.remove('hidden');
-          box.textContent = '💡 AI đang soạn Gợi ý bước ' + step + '/3 cho ảnh đề giấy...';
+          box.textContent = 'AI đang soạn Gợi ý bước ' + step + '/3 cho ảnh đề giấy...';
           try {
             const prompt = step < 3
               ? ('Nhìn ảnh bài tập này và CHỈ đưa ra GỢI Ý BƯỚC ' + step + '/3 (hướng tư duy & công thức cần dùng, TUYỆT ĐỐI chưa lộ đáp án cuối cùng). Dùng LaTeX $...$ cho công thức.')
               : ('Nhìn ảnh bài tập này và đưa ra BƯỚC 3/3: Hoàn thiện phép tính và chốt đáp án cuối cùng ngắn gọn. Dùng LaTeX $...$ cho công thức.');
             const txt = await this.callGemini(prompt, false, this.snapImage);
-            box.textContent = '💡 GỢI Ý BƯỚC ' + step + '/3:\n' + txt;
+            box.textContent = 'GỢI Ý BƯỚC ' + step + '/3:\n' + txt;
             window.AppModules.Utils.renderMath(box);
-            btn.textContent = step < 3 ? ('💡 Xem gợi ý bước ' + (step + 1) + '/3') : '💡 Xem lại từ bước 1';
+            btn.textContent = step < 3 ? ('Xem gợi ý bước ' + (step + 1) + '/3') : 'Xem lại từ bước 1';
             if (step >= 3) this.snapHintStep = 0;
           } catch (e) {
-            box.textContent = '⚠️ ' + e.message;
+            box.textContent = '' + e.message;
           } finally {
             btn.disabled = false;
           }
         },
 
         createReverseTrap: async function (mistake) {
-          this.setStatus('radar-status', '🔄 AI đang tạo câu bẫy ngược kiểm tra bản chất (chống học vẹt)...', false);
+          this.setStatus('radar-status', 'AI đang tạo câu bẫy ngược kiểm tra bản chất (chống học vẹt)...', false);
           try {
             const prompt = 'Học sinh từng làm sai hoặc chưa chắc câu sau:\n' + mistake.question + '\nĐáp án cũ: ' + mistake.correctAnswer + '\n' +
               'Hãy tạo 1 câu trắc nghiệm BẪY NGƯỢC (đổi điều kiện, đảo giả thiết/kết luận hoặc đổi số liệu để kiểm tra hiểu bản chất thật sự, chống học vẹt). ' +
@@ -2956,9 +3066,9 @@
             list[0].chapter = mistake.chapter;
             this.setStatus('radar-status', '', false);
             window.AppModules.Core.switchView('view-ai');
-            this.loadCustomDrill(list, '🔄 Câu bẫy ngược chống học vẹt — Chương: ' + mistake.chapter, { subjectId: mistake.subjectId, chapter: mistake.chapter });
+            this.loadCustomDrill(list, 'Câu bẫy ngược chống học vẹt — Chương: ' + mistake.chapter, { subjectId: mistake.subjectId, chapter: mistake.chapter });
           } catch (e) {
-            this.setStatus('radar-status', '⚠️ ' + e.message, true);
+            this.setStatus('radar-status', '' + e.message, true);
           }
         },
 
@@ -2966,13 +3076,13 @@
           const concept = document.getElementById('feyn-concept').value.trim();
           const explain = document.getElementById('feyn-explain').value.trim();
           if (!concept || !explain) {
-            this.setStatus('feyn-status', '⚠️ Vui lòng nhập Định lý/Khái niệm và lời giải thích của bạn (2–3 câu).', true);
+            this.setStatus('feyn-status', 'Vui lòng nhập Định lý/Khái niệm và lời giải thích của bạn (2–3 câu).', true);
             return;
           }
           const btn = document.getElementById('btn-feyn-grade');
           const resEl = document.getElementById('feyn-result');
           btn.disabled = true;
-          this.setStatus('feyn-status', '🧠 AI đang chấm mức độ hiểu bản chất theo phương pháp Feynman...', false);
+          this.setStatus('feyn-status', 'AI đang chấm mức độ hiểu bản chất theo phương pháp Feynman...', false);
           resEl.classList.add('hidden');
           try {
             const ctx = window.AppModules.Curriculum.getContext();
@@ -2991,7 +3101,7 @@
             resEl.classList.remove('hidden');
             window.AppModules.Utils.renderMath(resEl);
           } catch (e) {
-            this.setStatus('feyn-status', '⚠️ ' + e.message, true);
+            this.setStatus('feyn-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -3007,7 +3117,7 @@
           const btn = document.getElementById('btn-rd-pitfalls');
           btn.disabled = true;
           panel.classList.remove('hidden');
-          listEl.innerHTML = '<div class="muted">⚠️ AI đang quét 5 cái bẫy kinh điển cho môn ' + esc(subj) + ' — ' + esc(chapter) + '...</div>';
+          listEl.innerHTML = '<div class="muted">AI đang quét 5 cái bẫy kinh điển cho môn ' + esc(subj) + ' — ' + esc(chapter) + '...</div>';
           try {
             const ctx = window.AppModules.Curriculum.getContext();
             const prompt = 'Liệt kê ĐÚNG 5 lỗi bẫy kinh điển phổ biến nhất mà học sinh hay mắc phải khi làm bài môn ' + subj + ' Lớp ' + (exam.grade || ctx.grade) + ' (' + (exam.semester || ctx.semLabel) + '), chuyên đề: "' + chapter + '" (ví dụ: quên điều kiện xác định, đổi đơn vị, nhầm dấu, bỏ sót nghiệm, trường hợp đặc biệt...). ' + ctx.strictRule + ' ' +
@@ -3022,14 +3132,14 @@
             }).join('');
             window.AppModules.Utils.renderMath(listEl);
           } catch (e) {
-            listEl.innerHTML = '<div class="muted">⚠️ ' + esc(e.message) + '</div>';
+            listEl.innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
           } finally {
             btn.disabled = false;
           }
         },
 
         generateDualSolution: async function (mistake) {
-          this.setStatus('dual-status', '✨ AI đang viết song song Cách giải tự luận chuẩn & Mẹo giải nhanh...', false);
+          this.setStatus('dual-status', 'AI đang viết song song Cách giải tự luận chuẩn & Mẹo giải nhanh...', false);
           try {
             const prompt = 'Cho câu hỏi sau:\n' + mistake.question + '\nĐáp án chuẩn: ' + mistake.correctAnswer + '\n' +
               'Hãy viết song song 2 cách giải bằng tiếng Việt (mọi công thức bọc trong LaTeX $...$):\n' +
@@ -3038,9 +3148,9 @@
             document.getElementById('dual-std-input').value = (res && res.standardSol) || '';
             document.getElementById('dual-fast-input').value = (res && res.fastSol) || '';
             window.AppModules.Radar.refreshDualPreview();
-            this.setStatus('dual-status', '✅ Đã tạo xong cả 2 cách giải! Bấm "Lưu 2 cách giải" để ghi vào Sổ tay.', false);
+            this.setStatus('dual-status', 'Đã tạo xong cả 2 cách giải! Bấm "Lưu 2 cách giải" để ghi vào Sổ tay.', false);
           } catch (e) {
-            this.setStatus('dual-status', '⚠️ ' + e.message, true);
+            this.setStatus('dual-status', '' + e.message, true);
           }
         },
 
@@ -3051,7 +3161,7 @@
           const topic = document.getElementById('ai-drill-topic').value.trim() || ctx.chapter || 'Kiến thức trọng tâm';
           const btn = document.getElementById('btn-ai-drill');
           btn.disabled = true;
-          this.setStatus('ai-drill-status', '🤖 AI đang sinh 5 câu ' + subj + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ' — ' + topic + ')...', false);
+          this.setStatus('ai-drill-status', 'AI đang sinh 5 câu ' + subj + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ' — ' + topic + ')...', false);
           document.getElementById('ai-drill-score').classList.add('hidden');
           document.getElementById('ai-drill-deep-explain').classList.add('hidden');
           try {
@@ -3070,7 +3180,7 @@
             this.renderDrill();
             this.syncCheckPicker();
           } catch (e) {
-            this.setStatus('ai-drill-status', '⚠️ ' + e.message, true);
+            this.setStatus('ai-drill-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -3100,7 +3210,7 @@
               ? '<div class="drill-explain"><strong>Đáp án ' + correct + ':</strong> ' + esc(it.explain || 'Xem lời giải chuẩn.') + '</div>'
               : '';
             const flgCls = self.drillFlags[idx] ? 'flag-btn flagged' : 'flag-btn';
-            const flgBtn = '<button type="button" class="' + flgCls + '" data-dflag="' + idx + '" title="Đánh dấu Chưa chắc / Khoanh bừa">🚩 ' + (self.drillFlags[idx] ? 'Chưa chắc' : 'Gắn cờ') + '</button>';
+            const flgBtn = '<button type="button" class="' + flgCls + '" data-dflag="' + idx + '" title="Đánh dấu Chưa chắc / Khoanh bừa">' + (self.drillFlags[idx] ? 'Chưa chắc' : 'Gắn cờ') + '</button>';
             return '<div class="drill-card"><div class="row-between" style="margin-bottom:6px;"><strong>Câu ' + (idx + 1) + (it.chapter ? ' • ' + esc(it.chapter) : '') + '</strong>' + flgBtn + '</div><div class="math-box">' + esc(it.q || '') + '</div><div class="drill-opts">' + optsHtml + '</div>' + expHtml + '</div>';
           }).join('');
           window.AppModules.Utils.renderMath(wrap);
@@ -3122,7 +3232,7 @@
         startTargetedVariantDrill: async function (weakChapters, sampleMistakes) {
           const btn = document.getElementById('btn-radar-drill-ai');
           btn.disabled = true;
-          this.setStatus('radar-status', '🤖 AI đang sinh 5 biến thể mới đánh thẳng vào các chương Đỏ/Vàng...', false);
+          this.setStatus('radar-status', 'AI đang sinh 5 biến thể mới đánh thẳng vào các chương Đỏ/Vàng...', false);
           try {
             const chList = weakChapters.slice(0, 3).map(function (c) { return c.subjectName + ' - ' + c.chapter + ' (' + c.accuracy + '%)'; }).join('; ');
             const sampleTxt = (sampleMistakes || []).slice(0, 3).map(function (m) { return '- ' + m.question; }).join('\n');
@@ -3137,9 +3247,9 @@
             list.forEach(function (it) { it.subjectId = primary.subjectId; it.chapter = primary.chapter; });
             this.setStatus('radar-status', '', false);
             window.AppModules.Core.switchView('view-ai');
-            this.loadCustomDrill(list, '🎯 Bộ 5 câu AI biến thể đánh thẳng vào: ' + chList, { subjectId: primary.subjectId, chapter: primary.chapter });
+            this.loadCustomDrill(list, 'Bộ 5 câu AI biến thể đánh thẳng vào: ' + chList, { subjectId: primary.subjectId, chapter: primary.chapter });
           } catch (e) {
-            this.setStatus('radar-status', '⚠️ ' + e.message, true);
+            this.setStatus('radar-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -3179,14 +3289,14 @@
           if (!wrongs.length) return;
           const box = document.getElementById('ai-drill-deep-explain');
           box.classList.remove('hidden');
-          box.textContent = '🤖 AI đang giải thích chi tiết các câu sai...';
+          box.textContent = 'AI đang giải thích chi tiết các câu sai...';
           try {
             const prompt = 'Giải thích chi tiết từng bước bằng tiếng Việt cho các câu trắc nghiệm học sinh làm sai sau đây. Chỉ rõ bẫy sai thường gặp và dùng LaTeX $...$ cho công thức:\n\n' + wrongs.join('\n\n');
             const txt = await this.callGemini(prompt, false);
             box.textContent = txt;
             window.AppModules.Utils.renderMath(box);
           } catch (e) {
-            box.textContent = '⚠️ ' + e.message;
+            box.textContent = '' + e.message;
           }
         },
 
@@ -3208,7 +3318,7 @@
           const fmtMode = document.getElementById('ai-gen-format').value;
           const btn = document.getElementById('btn-ai-gen');
           btn.disabled = true;
-          this.setStatus('ai-gen-status', '🤖 AI đang soạn đề ' + subj + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ')...', false);
+          this.setStatus('ai-gen-status', 'AI đang soạn đề ' + subj + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ')...', false);
           try {
             if (fmtMode === '3parts') {
               const p1Cnt = Math.min(12, count);
@@ -3260,7 +3370,7 @@
                 content: fmt.content, lastScore: null
               };
             }
-            this.setStatus('ai-gen-status', '✅ Đã tạo xong đề! Bấm nút bên dưới để lưu vào Kho đề.', false);
+            this.setStatus('ai-gen-status', 'Đã tạo xong đề! Bấm nút bên dưới để lưu vào Kho đề.', false);
             const prevEl = document.getElementById('ai-gen-preview');
             prevEl.textContent = this.lastGeneratedExam.title + '\n\n' + this.lastGeneratedExam.content +
               '\n\nĐáp án PI: ' + (this.lastGeneratedExam.answerKey || '-') +
@@ -3269,7 +3379,7 @@
             document.getElementById('ai-gen-preview-wrap').classList.remove('hidden');
             window.AppModules.Utils.renderMath(prevEl);
           } catch (e) {
-            this.setStatus('ai-gen-status', '⚠️ ' + e.message, true);
+            this.setStatus('ai-gen-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -3279,18 +3389,18 @@
           if (!this.lastGeneratedExam) return;
           const newExam = Object.assign({ id: uid('ex') }, this.lastGeneratedExam);
           window.AppState.update(function (d) { d.exams.unshift(newExam); });
-          this.setStatus('ai-gen-status', '💾 Đã lưu "' + newExam.title + '" vào Kho Đề!', false);
+          this.setStatus('ai-gen-status', 'Đã lưu "' + newExam.title + '" vào Kho Đề!', false);
           if (openAfter) window.AppModules.ExamVault.openReader(newExam);
         },
 
         cloneExam: async function (origExam) {
           const subj = this.subjectNameById(origExam.subjectId);
-          this.setStatus('vault-ai-status', '🤖 AI đang phân tích ma trận đề "' + origExam.title + '" và tạo đề tương tự...', false);
+          this.setStatus('vault-ai-status', 'AI đang phân tích ma trận đề "' + origExam.title + '" và tạo đề tương tự...', false);
           try {
             const origKeys = Object.keys(window.AppModules.Utils.parseAnswerKey(origExam.answerKey));
             const origTf = Object.keys(window.AppModules.Utils.parseTfKey(origExam.tfKey));
             const origSh = Object.keys(window.AppModules.Utils.parseShortKey(origExam.shortKey));
-            const has3Parts = origTf.length > 0 || origSh.length > 0;
+            const has3Parts = origTf.length >0 || origSh.length >0;
             const targetCount = Math.max(3, Math.min(20, origKeys.length || 5));
             const srcText = (origExam.content || ('Tiêu đề: ' + origExam.title + ', Chương: ' + (origExam.chapter || subj))).slice(0, 6000);
             const prompt = has3Parts
@@ -3346,23 +3456,23 @@
             const st = document.getElementById('vault-ai-status');
             st.classList.remove('hidden');
             st.style.borderColor = 'var(--ok)';
-            st.innerHTML = '<span>✅ Đã tạo đề tương tự: <strong>' + esc(cloned.title) + '</strong></span>' +
+            st.innerHTML = '<span>Đã tạo đề tương tự: <strong>' + esc(cloned.title) + '</strong></span>' +
               '<button type="button" class="btn-primary btn-sm" id="btn-open-cloned-ai">Mở làm ngay</button>';
             const openBtn = document.getElementById('btn-open-cloned-ai');
             if (openBtn) openBtn.addEventListener('click', function () { window.AppModules.ExamVault.openReader(cloned); });
           } catch (e) {
-            this.setStatus('vault-ai-status', '⚠️ Không thể tạo đề tương tự: ' + e.message, true);
+            this.setStatus('vault-ai-status', 'Không thể tạo đề tương tự: ' + e.message, true);
           }
         },
 
         runSolutionCheck: async function () {
           const q = document.getElementById('ai-chk-question').value.trim();
           const ans = document.getElementById('ai-chk-answer').value.trim();
-          if (!q || !ans) { this.setStatus('ai-chk-status', '⚠️ Vui lòng nhập cả Đề bài và Đáp án/Lời giải của bạn.', true); return; }
+          if (!q || !ans) { this.setStatus('ai-chk-status', 'Vui lòng nhập cả Đề bài và Đáp án/Lời giải của bạn.', true); return; }
           const btn = document.getElementById('btn-ai-check');
           const resBox = document.getElementById('ai-chk-result');
           btn.disabled = true;
-          this.setStatus('ai-chk-status', '🤖 AI đang chấm bài và rà lỗi sai công thức / dấu / điều kiện...', false);
+          this.setStatus('ai-chk-status', 'AI đang chấm bài và rà lỗi sai công thức / dấu / điều kiện...', false);
           resBox.classList.add('hidden');
           try {
             const prompt = 'Đóng vai gia sư chấm bài nghiêm túc bằng tiếng Việt.\n' +
@@ -3377,7 +3487,7 @@
             resBox.classList.remove('hidden');
             window.AppModules.Utils.renderMath(resBox);
           } catch (e) {
-            this.setStatus('ai-chk-status', '⚠️ ' + e.message, true);
+            this.setStatus('ai-chk-status', '' + e.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -3409,7 +3519,7 @@
           const box = document.getElementById('rd-ai-explain-box');
           btn.disabled = true;
           box.classList.remove('hidden');
-          box.textContent = '🤖 AI đang phân tích và giải thích ' + wrongList.length + ' câu làm sai...';
+          box.textContent = 'AI đang phân tích và giải thích ' + wrongList.length + ' câu làm sai...';
           try {
             const prompt = 'Học sinh vừa làm đề "' + ev.activeExam.title + '". Dưới đây là nội dung đề (nếu có) và danh sách các câu làm sai.\n' +
               'NỘI DUNG ĐỀ:\n' + (ev.activeExam.content || '(Đề dạng PDF, chỉ có danh sách số câu và đáp án)').slice(0, 6500) + '\n\n' +
@@ -3419,7 +3529,7 @@
             box.textContent = txt;
             window.AppModules.Utils.renderMath(box);
           } catch (e) {
-            box.textContent = '⚠️ ' + e.message;
+            box.textContent = '' + e.message;
           } finally {
             btn.disabled = false;
           }
@@ -3437,7 +3547,7 @@
           document.getElementById('btn-radar-drill-ai').addEventListener('click', function () {
             const weak = self.getChapterSummary().filter(function (c) { return c.level === 'red' || c.level === 'yellow'; });
             if (!weak.length) {
-              window.AppModules.AI.setStatus('radar-status', 'Chưa có chương Đỏ/Vàng nào — hãy làm đề hoặc gắn cờ 🚩 câu chưa chắc trước.', true);
+              window.AppModules.AI.setStatus('radar-status', 'Chưa có chương Đỏ/Vàng nào — hãy làm đề hoặc gắn cờ câu chưa chắc trước.', true);
               return;
             }
             const pending = (window.AppState.data.mistakes || []).filter(function (m) { return !m.resolved; });
@@ -3512,7 +3622,7 @@
             const mk = (d.mistakes || []).find(function (x) { return x.id === id; });
             if (mk) { mk.standardSol = stdVal; mk.fastSol = fastVal; }
           });
-          window.AppModules.AI.setStatus('dual-status', '💾 Đã lưu song song 2 cách giải vào Sổ tay Lỗi sai!', false);
+          window.AppModules.AI.setStatus('dual-status', 'Đã lưu song song 2 cách giải vào Sổ tay Lỗi sai!', false);
         },
 
         computeStudyRoi: function () {
@@ -3549,7 +3659,7 @@
           const lowRows = rows.filter(function (r) { return r.lowRoi; });
           alertsEl.innerHTML = lowRows.length
             ? lowRows.map(function (r) {
-                return '<div class="ai-status" style="border-color:var(--danger); margin-bottom:6px;">⚠️ Cảnh báo ROI thấp: <strong>' + esc(r.emoji + ' ' + r.name) + '</strong> đã học ' + r.hours + 'h nhưng điểm TB mới ' + r.avgScore + '/10 — Gợi ý quay lại ôn kiến thức nền &amp; Luyện Feynman!</div>';
+                return '<div class="ai-status" style="border-color:var(--danger); margin-bottom:6px;">Cảnh báo ROI thấp: <strong>' + esc(r.emoji + ' ' + r.name) + '</strong>đã học ' + r.hours + 'h nhưng điểm TB mới ' + r.avgScore + '/10 — Gợi ý quay lại ôn kiến thức nền &amp; Luyện Feynman!</div>';
               }).join('')
             : '<div class="muted">So sánh trực quan tổng giờ học trên Timeline (thanh màu môn) với điểm TB các đề đã chấm (thanh xanh lá).</div>';
 
@@ -3628,11 +3738,11 @@
                 resolved: false,
                 updatedAt: Date.now()
               });
-              if (d.mistakes.length > 120) d.mistakes.length = 120;
+              if (d.mistakes.length >120) d.mistakes.length = 120;
             }
           } else if (existing && !existing.resolved) {
             existing.streakRight = (existing.streakRight || 0) + 1;
-            existing.nextReviewDate = addDays(existing.streakRight >= 2 ? 7 : ((existing.thinkSecs || 45) > 60 ? 2 : 3));
+            existing.nextReviewDate = addDays(existing.streakRight >= 2 ? 7 : ((existing.thinkSecs || 45) >60 ? 2 : 3));
             existing.updatedAt = Date.now();
             if (existing.streakRight >= 2) existing.resolved = true;
           }
@@ -3713,14 +3823,14 @@
           return Object.keys(map).map(function (k) {
             const c = map[k];
             const sub = findSub(c.subjectId);
-            const acc = c.total > 0 ? Math.round((c.correct / c.total) * 100) : 0;
-            let level = 'green', label = '🟢 Đã vững';
-            if (c.pending >= 2 || (c.total > 0 && acc < 60)) { level = 'red'; label = '🔴 Yếu / Chưa chắc'; }
-            else if (c.pending === 1 || (c.total > 0 && acc < 85)) { level = 'yellow'; label = '🟡 Cần ôn thêm'; }
+            const acc = c.total >0 ? Math.round((c.correct / c.total) * 100) : 0;
+            let level = 'green', label = 'Đã vững';
+            if (c.pending >= 2 || (c.total >0 && acc < 60)) { level = 'red'; label = 'Yếu / Chưa chắc'; }
+            else if (c.pending === 1 || (c.total >0 && acc < 85)) { level = 'yellow'; label = 'Cần ôn thêm'; }
             return Object.assign({}, c, {
               accuracy: acc, level: level, label: label,
               subjectName: sub ? sub.name : 'Chung',
-              subjectEmoji: sub ? sub.emoji : '📘',
+              subjectEmoji: sub ? sub.emoji : 'MH',
               subjectColor: sub ? sub.color : '#2563EB'
             });
           }).sort(function (a, b) {
@@ -3755,7 +3865,7 @@
             };
           });
           window.AppModules.Core.switchView('view-ai');
-          window.AppModules.AI.loadCustomDrill(drillItems, '🎯 Đang luyện lại ' + drillItems.length + ' câu trong Sổ tay lỗi sai (Đúng 2 lần liên tiếp để khắc phục).', { subjectId: sorted[0].subjectId, chapter: sorted[0].chapter });
+          window.AppModules.AI.loadCustomDrill(drillItems, 'Đang luyện lại ' + drillItems.length + ' câu trong Sổ tay lỗi sai (Đúng 2 lần liên tiếp để khắc phục).', { subjectId: sorted[0].subjectId, chapter: sorted[0].chapter });
         },
 
         render: function () {
@@ -3769,12 +3879,13 @@
             ? '<tr><td colspan="5" class="muted">Chưa có dữ liệu. Hãy làm đề hoặc Luyện nhanh 5 câu để Radar tự phân tích.</td></tr>'
             : summary.map(function (c) {
                 const lvlCls = c.level === 'red' ? 'pill lvl-red' : c.level === 'yellow' ? 'pill lvl-yellow' : 'pill lvl-green';
+                const dotCls = c.level === 'red' ? 'dot dot-red' : c.level === 'yellow' ? 'dot dot-amber' : 'dot dot-green';
                 return '<tr>' +
                   '<td><span class="pill" style="border-color:' + c.subjectColor + '; color:' + c.subjectColor + ';">' + esc(c.subjectEmoji) + ' ' + esc(c.subjectName) + ' ' + esc(c.grade || '11') + ' • ' + esc(c.semester || 'HK1') + '</span></td>' +
                   '<td><strong>' + esc(c.chapter) + '</strong></td>' +
                   '<td class="mono">' + c.accuracy + '% (' + c.correct + '/' + c.total + ')</td>' +
                   '<td class="mono">' + c.pending + ' câu</td>' +
-                  '<td><span class="' + lvlCls + '">' + c.label + '</span></td></tr>';
+                  '<td><span class="' + lvlCls + '"><span class="' + dotCls + '"></span>' + c.label + '</span></td></tr>';
               }).join('');
 
           const fSt = document.getElementById('radar-filter-status').value;
@@ -3795,9 +3906,9 @@
           listEl.innerHTML = filtered.map(function (m) {
             const sub = findSub(m.subjectId);
             const tag = m.resolved
-              ? '<span class="pill lvl-green">✅ Đã khắc phục (2/2)</span>'
+              ? '<span class="pill lvl-green">Đã khắc phục (2/2)</span>'
               : (m.reason === 'unsure'
-                  ? '<span class="pill lvl-yellow">🚩 Đúng nhưng Chưa chắc (' + (m.streakRight || 0) + '/2)</span>'
+                  ? '<span class="pill lvl-yellow">Đúng nhưng Chưa chắc (' + (m.streakRight || 0) + '/2)</span>'
                   : '<span class="pill lvl-red">✕ Làm sai (' + (m.streakRight || 0) + '/2)</span>');
             return '<div class="exam-item">' +
               '<div style="flex:1; min-width:220px;">' +
@@ -3809,8 +3920,8 @@
                 '<div class="muted" style="margin-top:4px;">Đáp án chuẩn: <strong class="mono">' + esc(m.correctAnswer) + '</strong>' + (m.userAnswer ? ' • Bạn chọn: <span class="mono">' + esc(m.userAnswer) + '</span>' : '') + '</div>' +
               '</div>' +
               '<div class="row">' +
-                '<button type="button" class="btn-sm" data-dual-id="' + m.id + '">📖 2 Cách giải</button>' +
-                '<button type="button" class="btn-sm" data-trap-id="' + m.id + '">🔄 Tạo câu bẫy ngược</button>' +
+                '<button type="button" class="btn-sm" data-dual-id="' + m.id + '">2 Cách giải</button>' +
+                '<button type="button" class="btn-sm" data-trap-id="' + m.id + '">Tạo câu bẫy ngược</button>' +
                 '<button type="button" class="btn-danger btn-sm" data-rm-id="' + m.id + '">Xóa</button>' +
               '</div></div>';
           }).join('');
@@ -3861,11 +3972,11 @@
               picked.push({ mistakeId: m.id, subjectId: m.subjectId, chapter: m.chapter, q: m.question, options: m.options || ['A', 'B', 'C', 'D'], answer: m.correctAnswer, explain: m.explain || '' });
             });
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(picked, '🔀 #1 Luyện xen kẽ ' + picked.length + ' chuyên đề khác nhau để rèn phản xạ nhận diện dạng bài!', { subjectId: picked[0].subjectId, chapter: 'Xen kẽ đa chuyên đề' });
+            window.AppModules.AI.loadCustomDrill(picked, '#1 Luyện xen kẽ ' + picked.length + ' chuyên đề khác nhau để rèn phản xạ nhận diện dạng bài!', { subjectId: picked[0].subjectId, chapter: 'Xen kẽ đa chuyên đề' });
             return;
           }
           const targetChs = checkedChs.length ? checkedChs : window.AppModules.Curriculum.getChapters(ctx.grade, ctx.subjectId, ctx.semester).slice(0, 4);
-          window.AppModules.AI.setStatus('ds-status', '🔀 AI đang trộn ngẫu nhiên 5 câu từ ' + targetChs.length + ' chương đã chọn (' + ctx.subjectName + ' ' + ctx.grade + ' — ' + ctx.semLabel + ')...', false);
+          window.AppModules.AI.setStatus('ds-status', 'AI đang trộn ngẫu nhiên 5 câu từ ' + targetChs.length + ' chương đã chọn (' + ctx.subjectName + ' ' + ctx.grade + ' — ' + ctx.semLabel + ')...', false);
           try {
             const prompt = 'Tạo đúng 5 câu trắc nghiệm XEN KẼ trộn ngẫu nhiên từ các chương sau của môn ' + ctx.subjectName + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + '): ' + targetChs.join(' | ') + '. ' + ctx.strictRule + ' Dùng LaTeX $...$. Trả về JSON: {"questions":[{"chapter":"Tên chương","q":"Câu hỏi","options":["A","B","C","D"],"answer":"A","explain":"Giải thích ngắn"}]}';
             const res = await window.AppModules.AI.callGemini(prompt, true);
@@ -3873,35 +3984,35 @@
             if (!list.length) throw new Error('Không sinh được đề xen kẽ.');
             window.AppModules.AI.setStatus('ds-status', '', false);
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(list, '🔀 #1 Phiên Luyện Xen Kẽ ' + targetChs.length + ' chương (' + ctx.subjectName + ' ' + ctx.grade + ')', { subjectId: ctx.subjectId, chapter: 'Xen kẽ đa chuyên đề' });
+            window.AppModules.AI.loadCustomDrill(list, '#1 Phiên Luyện Xen Kẽ ' + targetChs.length + ' chương (' + ctx.subjectName + ' ' + ctx.grade + ')', { subjectId: ctx.subjectId, chapter: 'Xen kẽ đa chuyên đề' });
           } catch (e) {
-            window.AppModules.AI.setStatus('ds-status', '⚠️ ' + e.message, true);
+            window.AppModules.AI.setStatus('ds-status', '' + e.message, true);
           }
         },
 
         generateEdgeCaseDrill: async function () {
           const topic = document.getElementById('ds-edge-topic').value.trim() || 'Hàm phân thức & Logarit';
           const fallback = [
-            { chapter: topic, q: 'Điều kiện xác định của $y = \\frac{\\sqrt{x-1}}{x-2}$ là?', options: ['$x \\ge 1, x \\neq 2$', '$x > 1$', '$x \\neq 2$', '$x \\ge 1$'], answer: 'A', explain: 'Cần đồng thời biểu thức trong căn $\\ge 0$ và mẫu số $\\neq 0$.' },
+            { chapter: topic, q: 'Điều kiện xác định của $y = \\frac{\\sqrt{x-1}}{x-2}$ là?', options: ['$x \\ge 1, x \\neq 2$', '$x >1$', '$x \\neq 2$', '$x \\ge 1$'], answer: 'A', explain: 'Cần đồng thời biểu thức trong căn $\\ge 0$ và mẫu số $\\neq 0$.' },
             { chapter: topic, q: 'Phương trình $\\frac{x^2 - 4}{x - 2} = 0$ có bao nhiêu nghiệm?', options: ['$2$', '$1$', '$0$', 'Vô số'], answer: 'B', explain: 'Điều kiện $x \\neq 2$ loại nghiệm ngoại lai $x = 2$, chỉ còn $x = -2$.' },
-            { chapter: topic, q: 'Tập xác định của $\\log_2(x^2 - 1)$ là?', options: ['$(-\\infty;-1) \\cup (1;+\\infty)$', '$[-1;1]$', '$(1;+\\infty)$', '$\\mathbb{R}\\setminus\\{\\pm 1\\}$'], answer: 'A', explain: 'Cần $x^2 - 1 > 0$ (không lấy dấu bằng tại biên $\\pm 1$).' }
+            { chapter: topic, q: 'Tập xác định của $\\log_2(x^2 - 1)$ là?', options: ['$(-\\infty;-1) \\cup (1;+\\infty)$', '$[-1;1]$', '$(1;+\\infty)$', '$\\mathbb{R}\\setminus\\{\\pm 1\\}$'], answer: 'A', explain: 'Cần $x^2 - 1 >0$ (không lấy dấu bằng tại biên $\\pm 1$).' }
           ];
           if (!(window.AppState.settings.geminiApiKey || '').trim()) {
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(fallback, '⚡ #3 Bộ câu bẫy Điều kiện biên (Offline): ' + topic, { subjectId: 'sub_math', chapter: topic });
+            window.AppModules.AI.loadCustomDrill(fallback, '#3 Bộ câu bẫy Điều kiện biên (Offline): ' + topic, { subjectId: 'sub_math', chapter: topic });
             return;
           }
-          window.AppModules.AI.setStatus('ds-status', '⚡ #3 AI đang sinh 5 câu xoáy vào Điều kiện biên & Trường hợp đặc biệt...', false);
+          window.AppModules.AI.setStatus('ds-status', '#3 AI đang sinh 5 câu xoáy vào Điều kiện biên & Trường hợp đặc biệt...', false);
           try {
             const prompt = 'Tạo đúng 5 câu trắc nghiệm xoáy thẳng vào ĐIỀU KIỆN BIÊN & TRƯỜNG HỢP ĐẶC BIỆT (mẫu số bằng 0, nghiệm ngoại lai, vị trí biên, điều kiện xác định) cho chủ đề: "' + topic + '". Dùng LaTeX $...$. Trả về JSON: {"questions":[{"q":"...","options":["A","B","C","D"],"answer":"A","explain":"..."}]}';
             const res = await window.AppModules.AI.callGemini(prompt, true);
             const list = Array.isArray(res && res.questions) ? res.questions.slice(0, 5) : fallback;
             window.AppModules.AI.setStatus('ds-status', '', false);
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(list, '⚡ #3 Bẫy Điều kiện biên: ' + topic, { subjectId: 'sub_math', chapter: topic });
+            window.AppModules.AI.loadCustomDrill(list, '#3 Bẫy Điều kiện biên: ' + topic, { subjectId: 'sub_math', chapter: topic });
           } catch (e) {
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(fallback, '⚡ #3 Bộ câu bẫy Điều kiện biên (Dự phòng Offline): ' + topic, { subjectId: 'sub_math', chapter: topic });
+            window.AppModules.AI.loadCustomDrill(fallback, '#3 Bộ câu bẫy Điều kiện biên (Dự phòng Offline): ' + topic, { subjectId: 'sub_math', chapter: topic });
           }
         },
 
@@ -3920,25 +4031,25 @@
           const rootTopic = chain[0];
           const fallback = [
             { chapter: rootTopic, q: 'Kiểm tra gốc (' + rootTopic + '): Đạo hàm của $x^3$ là?', options: ['$3x^2$', '$x^2$', '$3x$', '$x^3$'], answer: 'A', explain: '$(x^n)\' = n x^{n-1}$.' },
-            { chapter: rootTopic, q: 'Giải bất phương trình $2x - 4 > 0$:', options: ['$x > 2$', '$x < 2$', '$x \\ge 2$', '$x > -2$'], answer: 'A', explain: '$2x > 4 \\Leftrightarrow x > 2$.' },
-            { chapter: rootTopic, q: 'Với $a > 0$, $\\sqrt{a^2}$ bằng:', options: ['$a$', '$-a$', '$a^2$', '$0$'], answer: 'A', explain: '$\\sqrt{a^2} = |a| = a$ khi $a > 0$.' }
+            { chapter: rootTopic, q: 'Giải bất phương trình $2x - 4 >0$:', options: ['$x >2$', '$x < 2$', '$x \\ge 2$', '$x > -2$'], answer: 'A', explain: '$2x >4 \\Leftrightarrow x >2$.' },
+            { chapter: rootTopic, q: 'Với $a >0$, $\\sqrt{a^2}$ bằng:', options: ['$a$', '$-a$', '$a^2$', '$0$'], answer: 'A', explain: '$\\sqrt{a^2} = |a| = a$ khi $a >0$.' }
           ];
           if (!(window.AppState.settings.geminiApiKey || '').trim()) {
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(fallback, '🩺 #4 Test nhanh 3 phút vá kiến thức gốc: ' + rootTopic, { subjectId: target.subjectId, chapter: rootTopic });
+            window.AppModules.AI.loadCustomDrill(fallback, '#4 Test nhanh 3 phút vá kiến thức gốc: ' + rootTopic, { subjectId: target.subjectId, chapter: rootTopic });
             return;
           }
-          window.AppModules.AI.setStatus('ds-status', '🩺 #4 AI đang tạo bài test nhanh 3 phút vá gốc "' + rootTopic + '"...', false);
+          window.AppModules.AI.setStatus('ds-status', '#4 AI đang tạo bài test nhanh 3 phút vá gốc "' + rootTopic + '"...', false);
           try {
             const prompt = 'Tạo đúng 3 câu hỏi cơ bản cực nhanh (test 3 phút) để vá kiến thức nền tảng gốc "' + rootTopic + '" phục vụ cho chương đang yếu "' + target.chapter + '". Dùng LaTeX $...$. Trả về JSON: {"questions":[{"q":"...","options":["A","B","C","D"],"answer":"A","explain":"..."}]}';
             const res = await window.AppModules.AI.callGemini(prompt, true);
             const list = Array.isArray(res && res.questions) ? res.questions.slice(0, 3) : fallback;
             window.AppModules.AI.setStatus('ds-status', '', false);
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(list, '🩺 #4 Test nhanh 3 phút vá gốc: ' + chain.join(' → '), { subjectId: target.subjectId, chapter: rootTopic });
+            window.AppModules.AI.loadCustomDrill(list, '#4 Test nhanh 3 phút vá gốc: ' + chain.join(' → '), { subjectId: target.subjectId, chapter: rootTopic });
           } catch (e) {
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(fallback, '🩺 #4 Test nhanh 3 phút vá gốc: ' + rootTopic, { subjectId: target.subjectId, chapter: rootTopic });
+            window.AppModules.AI.loadCustomDrill(fallback, '#4 Test nhanh 3 phút vá gốc: ' + rootTopic, { subjectId: target.subjectId, chapter: rootTopic });
           }
         },
 
@@ -3955,7 +4066,7 @@
             this.renderRubric();
             return;
           }
-          window.AppModules.AI.setStatus('ds-status', '📝 #7 AI đang xuất thang điểm chi tiết từng ý 0.25đ...', false);
+          window.AppModules.AI.setStatus('ds-status', '#7 AI đang xuất thang điểm chi tiết từng ý 0.25đ...', false);
           try {
             const prompt = 'Xuất thang điểm tự chấm chi tiết từng ý (mỗi ý 0.25đ) cho đề tự luận: "' + promptTxt + '". Trả về JSON: {"items":[{"text":"Ý cần có trong bài","pts":0.25}]}';
             const res = await window.AppModules.AI.callGemini(prompt, true);
@@ -3995,20 +4106,20 @@
             if (ev.flags[q]) unsureQs.push('Câu ' + q);
           });
           if (!(window.AppState.settings.geminiApiKey || '').trim()) {
-            box.textContent = '🧩 #8 GOM NHÓM NGUYÊN NHÂN SAI (Cục bộ):\n' +
+            box.textContent = '#8 GOM NHÓM NGUYÊN NHÂN SAI (Cục bộ):\n' +
               '• Nhóm Sai trực tiếp (' + wrongQs.length + ' câu): ' + (wrongQs.join(', ') || 'Không có') + ' → Kiểm tra lại điều kiện xác định, dấu và công thức gốc.\n' +
               '• Nhóm Khoanh bừa / Chưa chắc (' + unsureQs.length + ' câu): ' + (unsureQs.join(', ') || 'Không có') + ' → Đã tự đẩy vào Sổ tay Lỗi sai để ôn lặp lại.\n' +
-              '👉 Hành động ngay: Bấm "Luyện lại đúng phần hổng" ở tab Radar để vá trước khi làm đề mới.';
+              'Hành động ngay: Bấm "Luyện lại đúng phần hổng" ở tab Radar để vá trước khi làm đề mới.';
             return;
           }
-          box.textContent = '🧩 #8 AI đang gom nhóm các câu sai theo nguyên nhân bản chất...';
+          box.textContent = '#8 AI đang gom nhóm các câu sai theo nguyên nhân bản chất...';
           try {
             const prompt = 'Phân tích các câu học sinh làm sai (' + wrongQs.join(', ') + ') và gắn cờ chưa chắc (' + unsureQs.join(', ') + ') trong đề "' + ev.activeExam.title + '".\nNội dung đề:\n' + (ev.activeExam.content || '').slice(0, 5000) + '\nHãy gom nhóm các câu sai theo NGUYÊN NHÂN BẢN CHẤT (quên đổi đơn vị, nhầm dấu, thiếu điều kiện, hổng công thức...) và chốt 1 KẾT LUẬN HÀNH ĐỘNG CHUNG ngắn gọn.';
             const txt = await window.AppModules.AI.callGemini(prompt, false);
-            box.textContent = '🧩 #8 GOM NHÓM NGUYÊN NHÂN SAI:\n' + txt;
+            box.textContent = '#8 GOM NHÓM NGUYÊN NHÂN SAI:\n' + txt;
             window.AppModules.Utils.renderMath(box);
           } catch (e) {
-            box.textContent = '⚠️ ' + e.message;
+            box.textContent = '' + e.message;
           }
         },
 
@@ -4027,7 +4138,7 @@
           if (!this.clauses.length) { box.classList.add('hidden'); nextBtn.classList.add('hidden'); return; }
           box.classList.remove('hidden');
           const shown = this.clauses.slice(0, this.clauseIdx).map(function (c, i) { return 'Vế ' + (i + 1) + ': ' + c; }).join('\n');
-          box.textContent = shown + (this.clauseIdx < this.clauses.length ? ('\n\n🔒 Còn ' + (this.clauses.length - this.clauseIdx) + ' vế đang ẩn — xác nhận giả thiết/công thức vế trên trước khi mở tiếp.') : '\n\n✅ Đã mở toàn bộ dữ kiện đề bài!');
+          box.textContent = shown + (this.clauseIdx < this.clauses.length ? ('\n\nCòn ' + (this.clauses.length - this.clauseIdx) + ' vế đang ẩn — xác nhận giả thiết/công thức vế trên trước khi mở tiếp.') : '\n\nĐã mở toàn bộ dữ kiện đề bài!');
           window.AppModules.Utils.renderMath(box);
           nextBtn.classList.toggle('hidden', this.clauseIdx >= this.clauses.length);
         },
@@ -4037,12 +4148,12 @@
           document.getElementById('btn-ds-interleave').addEventListener('click', function () { self.startInterleavedDrill(); });
           document.getElementById('btn-ds-due-review').addEventListener('click', function () {
             const due = self.getDueMistakes().slice(0, 5);
-            if (!due.length) { window.AppModules.AI.setStatus('ds-status', '📅 Hôm nay không có câu lỗi sai nào đến hạn ôn tập!', false); return; }
+            if (!due.length) { window.AppModules.AI.setStatus('ds-status', 'Hôm nay không có câu lỗi sai nào đến hạn ôn tập!', false); return; }
             const items = due.map(function (m) {
               return { mistakeId: m.id, subjectId: m.subjectId, chapter: m.chapter, q: m.question, options: m.options || ['A', 'B', 'C', 'D'], answer: m.correctAnswer, explain: m.explain || '' };
             });
             window.AppModules.Core.switchView('view-ai');
-            window.AppModules.AI.loadCustomDrill(items, '📅 #6 Ôn tập thích ứng ' + items.length + ' câu đến hạn hôm nay!', { subjectId: due[0].subjectId, chapter: due[0].chapter });
+            window.AppModules.AI.loadCustomDrill(items, '#6 Ôn tập thích ứng ' + items.length + ' câu đến hạn hôm nay!', { subjectId: due[0].subjectId, chapter: due[0].chapter });
           });
 
           document.getElementById('ds-bp-btns').addEventListener('click', function (e) {
@@ -4121,7 +4232,7 @@
           const maxBp = Math.max.apply(null, bps);
           const self = this;
           document.getElementById('ds-bp-stats').innerHTML = bps.map(function (c, i) {
-            const hot = maxBp > 0 && c === maxBp;
+            const hot = maxBp >0 && c === maxBp;
             return '<span class="pill' + (hot ? ' lvl-red' : '') + '" style="margin:2px;">' + self.bpNames[i] + ': <strong class="mono">' + c + '</strong></span>';
           }).join('');
 
@@ -4296,7 +4407,7 @@
           const remTxt = st.hasExam
             ? ('Quỹ tự học thực tế còn lại trước "' + st.examName + '": ' + st.realHours + ' giờ (' + st.daysLeft + ' ngày).')
             : 'Hãy nhập ngày thi để theo dõi chính xác quỹ giờ thực tế còn lại.';
-          el.textContent = '⚠️ Chi phí cơ hội (' + actionLabel + '): Bạn vừa tiêu tốn ' + lostMins + ' phút quỹ tự học! ' + remTxt;
+          el.textContent = 'Chi phí cơ hội (' + actionLabel + '): Bạn vừa tiêu tốn ' + lostMins + ' phút quỹ tự học! ' + remTxt;
         },
 
         isWindDownActive: function (customNowMin) {
@@ -4307,7 +4418,7 @@
           const now = new Date();
           const curMin = typeof customNowMin === 'number' ? customNowMin : (now.getHours() * 60 + now.getMinutes());
           const endMin = 4 * 60; // until 04:00
-          if (startMin > endMin) return curMin >= startMin || curMin < endMin;
+          if (startMin >endMin) return curMin >= startMin || curMin < endMin;
           return curMin >= startMin && curMin < endMin;
         },
 
@@ -4362,7 +4473,7 @@
           }
           const item = pending[this.wdIdx % pending.length];
           box.textContent = '[' + (item.chapter || 'Ôn nhanh') + ' — Thẻ ' + ((this.wdIdx % pending.length) + 1) + '/' + pending.length + ']\n' +
-            item.question + (this.wdRevealed ? ('\n\n✅ Đáp án chuẩn: ' + item.correctAnswer + (item.explain ? ('\n💡 ' + item.explain) : '')) : '\n\n(Bấm "Xem đáp án" để kiểm tra nhanh)');
+            item.question + (this.wdRevealed ? ('\n\nĐáp án chuẩn: ' + item.correctAnswer + (item.explain ? ('\n' + item.explain) : '')) : '\n\n(Bấm "Xem đáp án" để kiểm tra nhanh)');
           window.AppModules.Utils.renderMath(box);
         },
 
@@ -4387,9 +4498,9 @@
             if (!d.blocksByDate[targetDate]) d.blocksByDate[targetDate] = [];
             const list = d.blocksByDate[targetDate];
             let slot = (dayOffset === 0) ? Math.max(8 * 60, Math.ceil((new Date().getHours() * 60 + new Date().getMinutes() + 10) / 15) * 15) : 19 * 60;
-            const hasOverlap = function (s, e) { return list.some(function (b) { return s < hmToMin(b.end) + 10 && e + 10 > hmToMin(b.start); }); };
+            const hasOverlap = function (s, e) { return list.some(function (b) { return s < hmToMin(b.end) + 10 && e + 10 >hmToMin(b.start); }); };
             while (slot + 45 <= curfewMin && hasOverlap(slot, slot + 45)) slot += 15;
-            if (slot + 45 > curfewMin) slot = 8 * 60;
+            if (slot + 45 >curfewMin) slot = 8 * 60;
             list.push({
               id: uid('b'), planId: plan.id, chapterTitle: ch.title,
               start: minToHm(slot), end: minToHm(slot + 45),
@@ -4409,7 +4520,7 @@
                 d.blocksByDate[revDate].push({
                   id: uid('b'), planId: plan.id, isFinalReview: true,
                   start: '19:30', end: '20:30',
-                  title: '🎯 Tổng ôn lỗi sai (2 ngày cuối) — ' + plan.name,
+                  title: 'Tổng ôn lỗi sai (2 ngày cuối) — ' + plan.name,
                   cat: 'study', subjectId: plan.subjectId || '', done: false
                 });
                 d.blocksByDate[revDate].sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
@@ -4433,7 +4544,7 @@
             });
           });
           if (showStatus) {
-            window.AppModules.AI.setStatus('sl-status', movedCount ? ('🔄 Đã Rollover và chia lại ' + movedCount + ' chương chưa xong vào các ngày trống trước kỳ thi!') : 'Tất cả chương đề cương đã hoàn thành hoặc chưa có kỳ thi nào.', false);
+            window.AppModules.AI.setStatus('sl-status', movedCount ? ('Đã Rollover và chia lại ' + movedCount + ' chương chưa xong vào các ngày trống trước kỳ thi!') : 'Tất cả chương đề cương đã hoàn thành hoặc chưa có kỳ thi nào.', false);
           }
           return movedCount;
         },
@@ -4461,10 +4572,10 @@
               if (!d.blocksByDate[today]) d.blocksByDate[today] = [];
               d.blocksByDate[today].unshift({
                 id: uid('b'), start: minToHm(sMin), end: minToHm(Math.min(1439, sMin + 20)),
-                title: '🔥 Phiên cứu mạch 20p (2-Day Rule)', cat: 'study', subjectId: '', done: false, isRescue: true
+                title: 'Phiên cứu mạch 20p (2-Day Rule)', cat: 'study', subjectId: '', done: false, isRescue: true
               });
             });
-            window.AppModules.TimelineFocus.startFocusLock('🔥 Phiên cứu mạch tối thiểu 20 phút', 20, 'study', true);
+            window.AppModules.TimelineFocus.startFocusLock('Phiên cứu mạch tối thiểu 20 phút', 20, 'study', true);
           });
 
           document.getElementById('form-exam-slicer').addEventListener('submit', function (e) {
@@ -4474,7 +4585,7 @@
             const examDate = document.getElementById('sl-date').value;
             const rawLines = document.getElementById('sl-chapters').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
             if (!name || !examDate || !rawLines.length) {
-              window.AppModules.AI.setStatus('sl-status', '⚠️ Vui lòng nhập Tên kỳ thi, Ngày thi và ít nhất 1 chương cần ôn.', true);
+              window.AppModules.AI.setStatus('sl-status', 'Vui lòng nhập Tên kỳ thi, Ngày thi và ít nhất 1 chương cần ôn.', true);
               return;
             }
             const plan = {
@@ -4489,7 +4600,7 @@
             });
             document.getElementById('sl-name').value = '';
             document.getElementById('sl-chapters').value = '';
-            window.AppModules.AI.setStatus('sl-status', '✂️ Đã chia ' + rawLines.length + ' chương của "' + name + '" lên Timeline (chừa 2 ngày cuối tổng ôn lỗi sai)!', false);
+            window.AppModules.AI.setStatus('sl-status', 'Đã chia ' + rawLines.length + ' chương của "' + name + '" lên Timeline (chừa 2 ngày cuối tổng ôn lỗi sai)!', false);
           });
 
           document.getElementById('btn-sl-load-ctx').addEventListener('click', function () {
@@ -4498,7 +4609,7 @@
             document.getElementById('sl-subj').value = ctx.subjectId;
             document.getElementById('sl-name').value = 'Ôn thi ' + ctx.subjectName + ' ' + ctx.grade + ' — ' + ctx.semLabel;
             document.getElementById('sl-chapters').value = chs.join('\n');
-            window.AppModules.AI.setStatus('sl-status', '📥 Đã nạp ' + chs.length + ' chương của ' + ctx.subjectName + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ')!', false);
+            window.AppModules.AI.setStatus('sl-status', 'Đã nạp ' + chs.length + ' chương của ' + ctx.subjectName + ' Lớp ' + ctx.grade + ' (' + ctx.semLabel + ')!', false);
           });
           document.getElementById('btn-rollover-plan').addEventListener('click', function () { self.rolloverUnfinishedPlans(true); });
           document.getElementById('sl-plans-list').addEventListener('click', function (e) {
@@ -4528,10 +4639,10 @@
             const eMin = Math.min(1439, hmToMin(st) + 30);
             window.AppState.update(function (d) {
               if (!d.blocksByDate[tmr]) d.blocksByDate[tmr] = [];
-              d.blocksByDate[tmr].push({ id: uid('b'), start: st, end: minToHm(eMin), title: '🌅 ' + title, cat: 'study', subjectId: '', done: false });
+              d.blocksByDate[tmr].push({ id: uid('b'), start: st, end: minToHm(eMin), title: '' + title, cat: 'study', subjectId: '', done: false });
               d.blocksByDate[tmr].sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
             });
-            document.getElementById('wd-tmr-msg').textContent = '✅ Đã chốt ca mở đầu lúc ' + st + ' ngày mai (' + tmr + '). Chúc bạn ngủ ngon!';
+            document.getElementById('wd-tmr-msg').textContent = 'Đã chốt ca mở đầu lúc ' + st + ' ngày mai (' + tmr + '). Chúc bạn ngủ ngon!';
           });
 
           // Auto-rollover any overdue chapters on boot
@@ -4592,10 +4703,10 @@
         audioNodes: null,
         mix: { rain: 0, brown: 0, tick: 0 },
         recoveryTips: [
-          '👀 Quy tắc 20-20-20: Nhìn ra xa 6m trong 20 giây để thư giãn cơ điều tiết mắt.',
-          '🧘 Xoay nhẹ cổ, thả lỏng vai gáy và đứng dậy đi lại 2 phút để bơm máu lên não.',
-          '💧 Uống 1 ngụm nước lọc và hít thở sâu 4 nhịp (4s hít vào — 4s thở ra).',
-          '🌿 Tránh lướt mạng xã hội trong giờ nghỉ để não củng cố trí nhớ dài hạn.'
+          'Quy tắc 20-20-20: Nhìn ra xa 6m trong 20 giây để thư giãn cơ điều tiết mắt.',
+          'Xoay nhẹ cổ, thả lỏng vai gáy và đứng dậy đi lại 2 phút để bơm máu lên não.',
+          'Uống 1 ngụm nước lọc và hít thở sâu 4 nhịp (4s hít vào — 4s thở ra).',
+          'Tránh lướt mạng xã hội trong giờ nghỉ để não củng cố trí nhớ dài hạn.'
         ],
 
         getPresetMins: function () {
@@ -4648,7 +4759,7 @@
         },
 
         updateAudioMix: function () {
-          if (this.mix.rain > 0 || this.mix.brown > 0) this.ensureAudioGraph();
+          if (this.mix.rain >0 || this.mix.brown >0) this.ensureAudioGraph();
           if (this.audioNodes) {
             const now = this.audioNodes.ctx.currentTime;
             const activeMult = this.running ? 1 : 0.35;
@@ -4694,7 +4805,7 @@
 
         syncTickLoop: function () {
           if (this.tickAudioId) { clearInterval(this.tickAudioId); this.tickAudioId = null; }
-          if (this.running && this.mix.tick > 0) {
+          if (this.running && this.mix.tick >0) {
             const self = this;
             this.tickAudioId = setInterval(function () { self.playSoftTick(); }, 1000);
           }
@@ -4767,8 +4878,8 @@
             window.AppState.update(function (d) { window.AppModules.Discipline.markTodayStudiedInState(d); });
             window.AppModules.Utils.notify('Hoàn thành Hiệp ' + round + '/4!', 'Chọn +10p Đang vào guồng hoặc vào giờ nghỉ phục hồi.');
             const isLong = round >= 4;
-            document.getElementById('pomo-finish-msg').textContent = '🎉 Xong Hiệp ' + round + '/4! Chọn nối tiếp hay ' + (isLong ? ('Nghỉ dài ' + pm.longB + 'p') : ('Nghỉ ngắn ' + pm.shortB + 'p')) + ':';
-            document.getElementById('btn-pomo-break').textContent = isLong ? ('🌴 Nghỉ dài ' + pm.longB + 'p') : ('🌿 Nghỉ ngắn ' + pm.shortB + 'p');
+            document.getElementById('pomo-finish-msg').textContent = 'Xong Hiệp ' + round + '/4! Chọn nối tiếp hay ' + (isLong ? ('Nghỉ dài ' + pm.longB + 'p') : ('Nghỉ ngắn ' + pm.shortB + 'p')) + ':';
+            document.getElementById('btn-pomo-break').textContent = isLong ? ('Nghỉ dài ' + pm.longB + 'p') : ('Nghỉ ngắn ' + pm.shortB + 'p');
             document.getElementById('pomo-finish-bar').classList.remove('hidden');
           } else {
             window.AppModules.Utils.notify('Hết giờ nghỉ!', 'Sẵn sàng vào hiệp học tiếp theo.');
@@ -4803,7 +4914,7 @@
           });
           const tip = this.recoveryTips[Math.floor(Math.random() * this.recoveryTips.length)];
           const recEl = document.getElementById('pomo-recovery-card');
-          recEl.textContent = (isLong ? '🌴 NGHỈ DÀI PHỤC HỒI: ' : '🌿 NGHỈ NGẮN PHỤC HỒI: ') + tip;
+          recEl.textContent = (isLong ? 'NGHỈ DÀI PHỤC HỒI: ' : 'NGHỈ NGẮN PHỤC HỒI: ') + tip;
           recEl.classList.remove('hidden');
           document.getElementById('pomo-finish-bar').classList.add('hidden');
           this.start();
@@ -4840,19 +4951,19 @@
           const phaseLbl = this.phase === 'study' ? ('Hiệp ' + round + '/4') : (this.phase === 'longBreak' ? 'Nghỉ dài' : 'Nghỉ ngắn');
           document.getElementById('di-phase').textContent = phaseLbl;
           document.getElementById('di-clock').textContent = fmtClock(this.remainingSec);
-          document.getElementById('btn-di-toggle').textContent = this.running ? '⏸' : '▶';
+          document.getElementById('btn-di-toggle').textContent = this.running ? '' : '';
         },
 
         renderClock: function () {
           const round = (window.AppState.data.pomodoro && window.AppState.data.pomodoro.round) || 1;
-          const phaseTxt = this.phase === 'study' ? ('Hiệp ' + round + '/4 • Học') : (this.phase === 'longBreak' ? '🌴 Nghỉ dài' : '🌿 Nghỉ ngắn');
+          const phaseTxt = this.phase === 'study' ? ('Hiệp ' + round + '/4 • Học') : (this.phase === 'longBreak' ? 'Nghỉ dài' : 'Nghỉ ngắn');
           document.getElementById('pomo-round-badge').textContent = phaseTxt;
           document.getElementById('pomo-clock').textContent = fmtClock(this.remainingSec);
           document.getElementById('pomo-sub-label').textContent = this.running
-            ? (this.phase === 'study' && this.remainingSec <= 300 ? '🔥 Sắp hết giờ — Tăng tốc!' : 'Đang đếm giờ chuẩn Date.now()')
+            ? (this.phase === 'study' && this.remainingSec <= 300 ? 'Sắp hết giờ — Tăng tốc!' : 'Đang đếm giờ chuẩn Date.now()')
             : 'Đã tạm dừng / Sẵn sàng';
-          document.getElementById('btn-pomo-toggle').textContent = this.running ? '⏸ Tạm dừng' : '▶ Bắt đầu';
-          const frac = this.totalSec > 0 ? Math.max(0, Math.min(1, this.remainingSec / this.totalSec)) : 0;
+          document.getElementById('btn-pomo-toggle').textContent = this.running ? 'Tạm dừng' : 'Bắt đầu';
+          const frac = this.totalSec >0 ? Math.max(0, Math.min(1, this.remainingSec / this.totalSec)) : 0;
           const offset = (this.CIRC * (1 - frac)).toFixed(2);
           document.getElementById('pomo-ring-fg').setAttribute('stroke-dashoffset', offset);
           this.updateDynamicIsland();
@@ -4860,7 +4971,7 @@
             try {
               this.pipWin.document.getElementById('pip-phase').textContent = phaseTxt;
               this.pipWin.document.getElementById('pip-clock').textContent = fmtClock(this.remainingSec);
-              this.pipWin.document.getElementById('pip-toggle').textContent = this.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+              this.pipWin.document.getElementById('pip-toggle').textContent = this.running ? 'Tạm dừng' : 'Tiếp tục';
             } catch (e) {}
           }
         },
@@ -4898,7 +5009,7 @@
               if (!d.pomodoro) d.pomodoro = { round: 1, urgesResisted: 0, tasks: [], dumps: [] };
               if (!Array.isArray(d.pomodoro.dumps)) d.pomodoro.dumps = [];
               d.pomodoro.dumps.unshift(val);
-              if (d.pomodoro.dumps.length > 20) d.pomodoro.dumps.length = 20;
+              if (d.pomodoro.dumps.length >20) d.pomodoro.dumps.length = 20;
             });
             inp.value = '';
           });
@@ -5003,7 +5114,7 @@
             total += d;
             if (d >= 45) deep += d;
           });
-          return total > 0 ? Math.round((deep / total) * 100) : 0;
+          return total >0 ? Math.round((deep / total) * 100) : 0;
         },
 
         findMicroGaps: function (blocks) {
@@ -5019,9 +5130,9 @@
         lockRecoveryBlocks: function () {
           const ds = window.AppModules.TimelineFocus.activeDate();
           const presets = [
-            { start: '12:00', end: '13:00', title: '🍽️ Nghỉ trưa & Ăn trưa (Phục hồi)', cat: 'play', fixed: true, diff: 'low' },
-            { start: '17:15', end: '18:00', title: '🏃 Vận động / Thể dục (Phục hồi)', cat: 'play', fixed: true, diff: 'low' },
-            { start: '18:15', end: '19:00', title: '🍲 Ăn tối cùng gia đình (Phục hồi)', cat: 'play', fixed: true, diff: 'low' }
+            { start: '12:00', end: '13:00', title: 'Nghỉ trưa & Ăn trưa (Phục hồi)', cat: 'play', fixed: true, diff: 'low' },
+            { start: '17:15', end: '18:00', title: 'Vận động / Thể dục (Phục hồi)', cat: 'play', fixed: true, diff: 'low' },
+            { start: '18:15', end: '19:00', title: 'Ăn tối cùng gia đình (Phục hồi)', cat: 'play', fixed: true, diff: 'low' }
           ];
           window.AppState.update(function (d) {
             if (!d.blocksByDate[ds]) d.blocksByDate[ds] = [];
@@ -5031,7 +5142,7 @@
             });
             d.blocksByDate[ds].sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
           });
-          window.AppModules.AI.setStatus('te-status', '🛡️ Đã khóa cứng 3 khung giờ phục hồi (Trưa, Vận động, Tối) — thuật toán tối ưu tuyệt đối không cắt xén!', false);
+          window.AppModules.AI.setStatus('te-status', 'Đã khóa cứng 3 khung giờ phục hồi (Trưa, Vận động, Tối) — thuật toán tối ưu tuyệt đối không cắt xén!', false);
         },
 
         toggleEmergencyFreeze: function () {
@@ -5044,8 +5155,8 @@
             }
           });
           window.AppModules.AI.setStatus('te-status', isNowFrozen
-            ? '❄️ Đã bật Đóng Băng Khẩn Cấp: chuỗi 2-Day Rule được bảo vệ, báo thức tạm tắt!'
-            : '☀️ Đã mở lại lịch học bình thường và tự nén lại định mức các ngày còn lại trước kỳ thi!', false);
+            ? 'Đã bật Đóng Băng Khẩn Cấp: chuỗi 2-Day Rule được bảo vệ, báo thức tạm tắt!'
+            : 'Đã mở lại lịch học bình thường và tự nén lại định mức các ngày còn lại trước kỳ thi!', false);
         },
 
         optimizeFatigueAndCognitiveCap: function () {
@@ -5060,22 +5171,22 @@
               if (b.fixed || b.cat === 'play') return;
               if (b.diff === 'high') {
                 highSeen++;
-                if (highSeen > maxHigh) {
+                if (highSeen >maxHigh) {
                   b.diff = 'low';
                   if (b.title.indexOf('[Ôn nhẹ]') === -1) b.title = '[Ôn nhẹ] ' + b.title;
                   capped++;
                 }
               }
               const s = hmToMin(b.start), e = hmToMin(b.end);
-              if (s >= 20 * 60 + 30 && (e - s) > 35) {
+              if (s >= 20 * 60 + 30 && (e - s) >35) {
                 const newEnd = s + 35;
-                const hitsFixed = fixedBlks.some(function (f) { return s < hmToMin(f.end) && newEnd > hmToMin(f.start); });
+                const hitsFixed = fixedBlks.some(function (f) { return s < hmToMin(f.end) && newEnd >hmToMin(f.start); });
                 if (!hitsFixed) { b.end = minToHm(newEnd); shortened++; }
               }
             });
             d.blocksByDate[ds] = list;
           });
-          window.AppModules.AI.setStatus('te-status', '✨ Đã tối ưu xong: co ' + shortened + ' ca tối muộn xuống 35p (#18), chuyển ' + capped + ' ca vượt trần tải nhận thức sang Ôn nhẹ (#19), giữ nguyên 100% khung phục hồi cố định (#13)!', false);
+          window.AppModules.AI.setStatus('te-status', 'Đã tối ưu xong: co ' + shortened + ' ca tối muộn xuống 35p (#18), chuyển ' + capped + ' ca vượt trần tải nhận thức sang Ôn nhẹ (#19), giữ nguyên 100% khung phục hồi cố định (#13)!', false);
         },
 
         openEodRitual: function () {
@@ -5124,13 +5235,13 @@
             d.blocksByDate[today] = stay;
             d.blocksByDate[tmr].push({
               id: uid('b'), start: tmrStart, end: minToHm(Math.min(1439, hmToMin(tmrStart) + 45)),
-              title: '🌅 ' + tmrTitle, cat: 'study', subjectId: '', done: false, fixed: true, diff: 'high'
+              title: '' + tmrTitle, cat: 'study', subjectId: '', done: false, fixed: true, diff: 'high'
             });
             d.blocksByDate[tmr].sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
           });
           if (this.eodTimerId) { clearInterval(this.eodTimerId); this.eodTimerId = null; }
           document.getElementById('eod-overlay').classList.add('hidden');
-          window.AppModules.AI.setStatus('te-status', '📋 Đã hoàn tất Chốt sổ 60s! Ca dở đã chuyển sang ngày mai và khóa ca mở đầu lúc ' + tmrStart + '.', false);
+          window.AppModules.AI.setStatus('te-status', 'Đã hoàn tất Chốt sổ 60s! Ca dở đã chuyển sang ngày mai và khóa ca mở đầu lúc ' + tmrStart + '.', false);
         },
 
         renderWeeklyAudit: function () {
@@ -5164,7 +5275,7 @@
               const aw = Math.max(6, Math.round((r.actual / maxM) * 200));
               return '<text x="2" y="' + (y + 10) + '" font-size="10" fill="currentColor">' + esc(r.title.slice(0, 14)) + '</text>' +
                 '<rect x="105" y="' + y + '" width="' + pw + '" height="10" rx="4" fill="#3B82F6" opacity="0.7"></rect>' +
-                '<rect x="105" y="' + (y + 13) + '" width="' + aw + '" height="10" rx="4" fill="' + (r.overrun > 0 ? '#E11D48' : '#16A34A') + '" opacity="0.85"></rect>' +
+                '<rect x="105" y="' + (y + 13) + '" width="' + aw + '" height="10" rx="4" fill="' + (r.overrun >0 ? '#E11D48' : '#16A34A') + '" opacity="0.85"></rect>' +
                 '<text x="' + (110 + Math.max(pw, aw)) + '" y="' + (y + 16) + '" font-size="9.5" font-family="JetBrains Mono, monospace" fill="currentColor">' + r.planned + '/' + r.actual + 'p</text>';
             }).join('') + '</svg>';
         },
@@ -5189,7 +5300,7 @@
               if (!d.blocksByDate[ds]) d.blocksByDate[ds] = [];
               d.blocksByDate[ds].push({
                 id: uid('b'), start: minToHm(s), end: minToHm(s + Math.min(dur, 15)),
-                title: '⚡ Micro-Gap: Ôn 5 thẻ lỗi sai', cat: 'study', subjectId: '', done: false, diff: 'low'
+                title: 'Micro-Gap: Ôn 5 thẻ lỗi sai', cat: 'study', subjectId: '', done: false, diff: 'low'
               });
               d.blocksByDate[ds].sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
             });
@@ -5208,11 +5319,11 @@
 
           document.getElementById('te-freeze-banner').classList.toggle('hidden', !window.AppState.data.profile.frozenMode);
           document.getElementById('te-switch-val').textContent = sw.switches + ' lần';
-          document.getElementById('te-switch-note').textContent = (sw.fragmented ? '⚠️ Xé vụn! ' : '') + 'Hao hụt: ' + sw.lostMins + 'p';
+          document.getElementById('te-switch-note').textContent = (sw.fragmented ? 'Xé vụn! ' : '') + 'Hao hụt: ' + sw.lostMins + 'p';
           document.getElementById('te-forecast-val').textContent = fc.forecastEnd;
-          document.getElementById('te-forecast-note').textContent = 'Kế hoạch: ' + fc.plannedEnd + (fc.overrunPct > 0 ? (' (+' + fc.overrunPct + '%)') : '');
+          document.getElementById('te-forecast-note').textContent = 'Kế hoạch: ' + fc.plannedEnd + (fc.overrunPct >0 ? (' (+' + fc.overrunPct + '%)') : '');
           document.getElementById('te-deep-ratio').textContent = deep + '%';
-          document.getElementById('te-cog-note').textContent = '#19 Tải Cao: ' + highCnt + '/' + maxH + (highCnt > maxH ? ' ⚠️ Vượt trần!' : ' ca');
+          document.getElementById('te-cog-note').textContent = '#19 Tải Cao: ' + highCnt + '/' + maxH + (highCnt >maxH ? ' Vượt trần!' : ' ca');
           document.getElementById('te-play-fund').textContent = (ts.playFundMins || 0) + 'p';
           document.getElementById('te-saved-mins').textContent = 'Tiết kiệm: ' + (ts.savedMins || 0) + 'p';
 
@@ -5328,7 +5439,7 @@
           const cfg = window.AppState.data.fixedSchedule.morning;
           this.exitNightstand();
           this.startMorningRing();
-          window.AppModules.Utils.notify('⏰ Báo thức dậy buổi sáng!', 'Giải thử thách để tắt chuông và bắt đầu ngày mới.');
+          window.AppModules.Utils.notify('Báo thức dậy buổi sáng!', 'Giải thử thách để tắt chuông và bắt đầu ngày mới.');
           document.getElementById('ma-ring-clock').textContent = cfg.time || '06:00';
           document.getElementById('ma-ring-err').textContent = '';
 
@@ -5357,14 +5468,14 @@
             const target = (cfg.phrase || 'Hôm nay tôi dậy sớm làm chủ thời gian').trim();
             const typed = document.getElementById('ma-phrase-input').value.trim();
             if (typed !== target) {
-              document.getElementById('ma-ring-err').textContent = '⚠️ Chưa khớp chính xác câu mục tiêu buổi sáng!';
+              document.getElementById('ma-ring-err').textContent = 'Chưa khớp chính xác câu mục tiêu buổi sáng!';
               return false;
             }
           } else {
             const v1 = parseInt(document.getElementById('ma-a1').value, 10);
             const v2 = parseInt(document.getElementById('ma-a2').value, 10);
             if (v1 !== this.mathExpected[0] || v2 !== this.mathExpected[1]) {
-              document.getElementById('ma-ring-err').textContent = '⚠️ Sai đáp án! Phải giải đúng cả 2 phép tính nhẩm để tắt chuông.';
+              document.getElementById('ma-ring-err').textContent = 'Sai đáp án! Phải giải đúng cả 2 phép tính nhẩm để tắt chuông.';
               return false;
             }
           }
@@ -5439,7 +5550,7 @@
           };
           if (fs.morning && fs.morning.enabled) {
             const sMin = hmToMin(fs.morning.time || '06:00');
-            pushEvent('morning_wakeup', fs.morning.time || '06:00', minToHm(Math.min(1439, sMin + 15)), fs.morning.days, '⏰ Dậy buổi sáng — AuraStudy');
+            pushEvent('morning_wakeup', fs.morning.time || '06:00', minToHm(Math.min(1439, sMin + 15)), fs.morning.days, 'Dậy buổi sáng — AuraStudy');
           }
           (fs.shifts || []).forEach(function (sh) {
             pushEvent('shift_' + sh.id, sh.start, sh.end, sh.days, sh.title);
@@ -5453,7 +5564,7 @@
           const url = URL.createObjectURL(new Blob([icsText], { type: 'text/calendar;charset=utf-8' }));
           const a = document.createElement('a'); a.href = url; a.download = 'aurastudy_iphone_alarms.ics';
           document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-          document.getElementById('ma-status').textContent = '📅 Đã xuất file .ics (TRIGGER:PT0M) — mở file trên iPhone để thêm vào Lịch hệ thống!';
+          document.getElementById('ma-status').textContent = 'Đã xuất file .ics (TRIGGER:PT0M) — mở file trên iPhone để thêm vào Lịch hệ thống!';
         },
 
         checkMorningTick: function (now, nowMs) {
@@ -5494,7 +5605,7 @@
                 tone: document.getElementById('ma-tone').value || 'gradual'
               };
             });
-            document.getElementById('ma-status').textContent = '✅ Đã lưu & đồng bộ báo thức sáng lúc ' + window.AppState.data.fixedSchedule.morning.time + '!';
+            document.getElementById('ma-status').textContent = 'Đã lưu & đồng bộ báo thức sáng lúc ' + window.AppState.data.fixedSchedule.morning.time + '!';
           });
 
           document.getElementById('btn-ma-nightstand').addEventListener('click', function () { self.enterNightstand(); });
@@ -5560,9 +5671,185 @@
                 const dTxt = (sh.days || []).map(function (d) { return self.dayLabels[d] || ''; }).join(',');
                 return '<div class="exam-item" style="padding:8px 10px;">' +
                   '<div><strong class="mono">' + esc(sh.start) + '–' + esc(sh.end) + '</strong> <strong>' + esc(sh.title) + '</strong> ' +
-                  '<span class="pill">🔒 ' + esc(dTxt) + '</span>' + (sh.lockMode === 'hard' ? ' <span class="pill lvl-red">Khóa Cứng</span>' : '') + '</div>' +
+                  '<span class="pill">' + esc(dTxt) + '</span>' + (sh.lockMode === 'hard' ? ' <span class="pill lvl-red">Khóa Cứng</span>' : '') + '</div>' +
                   '<button type="button" class="btn-danger btn-sm" data-del-shift="' + sh.id + '">✕</button></div>';
               }).join('');
+        }
+      };
+
+      /* 4.98 AI HOME STUDY PLANNER BY DAILY FREE TIME (7 DAYS) */
+      window.AppModules.AIHomePlanner = {
+        dayOrder: [1, 2, 3, 4, 5, 6, 0],
+        dayNames: { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 0: 'Chủ nhật' },
+
+        parseWindows: function (raw) {
+          const out = [];
+          String(raw || '').split(/[,;]+/).forEach(function (part) {
+            const m = part.trim().match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+            if (!m) return;
+            const s = hmToMin(m[1]), e = hmToMin(m[2]);
+            if (e >s + 15) out.push({ start: s, end: e });
+          });
+          return out.sort(function (a, b) { return a.start - b.start; });
+        },
+
+        readFormToState: function () {
+          const fw = {};
+          this.dayOrder.forEach(function (d) {
+            const el = document.getElementById('hp-free-' + d);
+            fw[String(d)] = el ? el.value.trim() : '';
+          });
+          const goal = document.getElementById('hp-goal').value.trim();
+          const slotLen = Math.max(20, Math.min(90, parseInt(document.getElementById('hp-slot-len').value, 10) || 45));
+          const breakLen = Math.max(5, Math.min(30, parseInt(document.getElementById('hp-break-len').value, 10) || 15));
+          window.AppState.update(function (d) {
+            d.homePlanner = Object.assign({}, d.homePlanner || {}, { goal: goal, slotLen: slotLen, breakLen: breakLen, freeWindows: fw });
+          });
+          return { goal: goal, slotLen: slotLen, breakLen: breakLen, freeWindows: fw };
+        },
+
+        buildLocalPlan: function (cfg) {
+          const subjs = window.AppState.data.subjects || [];
+          const ctx = window.AppModules.Curriculum.getContext();
+          const weak = window.AppModules.Radar.getChapterSummary().filter(function (c) { return c.level === 'red' || c.level === 'yellow'; });
+          const queue = [];
+          weak.forEach(function (w) { queue.push({ subjectId: w.subjectId, subjectName: w.subjectName, title: 'Tự học ưu tiên: ' + w.subjectName + ' — ' + w.chapter }); });
+          subjs.forEach(function (s) {
+            const chs = window.AppModules.Curriculum.getChapters(ctx.grade, s.id, ctx.semester);
+            queue.push({ subjectId: s.id, subjectName: s.name, title: 'Tự học ' + s.name + ' ' + ctx.grade + (chs[0] ? (' — ' + chs[0]) : '') });
+          });
+          if (!queue.length) queue.push({ subjectId: 'sub_math', subjectName: 'Toán', title: 'Tự học trọng tâm tại nhà' });
+
+          const daysPlan = {};
+          const self = this;
+          let qIdx = 0;
+          const fixedShifts = (window.AppState.data.fixedSchedule && window.AppState.data.fixedSchedule.shifts) || [];
+          this.dayOrder.forEach(function (dow) {
+            const wins = self.parseWindows(cfg.freeWindows[String(dow)]);
+            const dayFixed = fixedShifts.filter(function (sh) { return Array.isArray(sh.days) && sh.days.indexOf(dow) !== -1; });
+            const slots = [];
+            wins.forEach(function (w) {
+              let cur = w.start;
+              while (cur + cfg.slotLen <= w.end && slots.length < 4) {
+                const end = cur + cfg.slotLen;
+                const clash = dayFixed.some(function (f) { return cur < hmToMin(f.end) && end >hmToMin(f.start); });
+                if (!clash) {
+                  const pick = queue[qIdx % queue.length];
+                  qIdx++;
+                  slots.push({ start: minToHm(cur), end: minToHm(end), subjectId: pick.subjectId, title: pick.title });
+                  cur = end + cfg.breakLen;
+                } else {
+                  cur += 15;
+                }
+              }
+            });
+            daysPlan[String(dow)] = slots;
+          });
+          return {
+            note: 'Lịch tự học 7 ngày tạo theo khung giờ rảnh (xen kẽ môn & ưu tiên chương yếu, tránh trùng lịch cố định).',
+            days: daysPlan
+          };
+        },
+
+        generatePlan: async function () {
+          const cfg = this.readFormToState();
+          const btn = document.getElementById('btn-hp-generate');
+          btn.disabled = true;
+          window.AppModules.AI.setStatus('hp-status', 'Đang phân tích khung giờ rảnh từng ngày và lập lịch tự học tại nhà...', false);
+          try {
+            let plan = null;
+            if ((window.AppState.settings.geminiApiKey || '').trim()) {
+              const ctx = window.AppModules.Curriculum.getContext();
+              const weak = window.AppModules.Radar.getChapterSummary().filter(function (c) { return c.level === 'red' || c.level === 'yellow'; });
+              const subjs = (window.AppState.data.subjects || []).map(function (s) { return s.id + ':' + s.name; }).join(', ');
+              const freeDesc = this.dayOrder.map(function (d) { return window.AppModules.AIHomePlanner.dayNames[d] + ' (key="' + d + '"): ' + (cfg.freeWindows[String(d)] || 'Nghỉ'); }).join('\n');
+              const prompt = 'Bạn là cố vấn học tập. Hãy lập lịch TỰ HỌC TẠI NHÀ 7 ngày cho học sinh ' + ctx.scopeText + '.\n' +
+                'Mục tiêu tuần: ' + (cfg.goal || 'Cân bằng các môn và vá chương yếu') + '\n' +
+                'Thời lượng 1 ca: ' + cfg.slotLen + ' phút, nghỉ giữa ca ' + cfg.breakLen + ' phút.\n' +
+                'Danh sách môn (id:tên): ' + subjs + '\n' +
+                'Chương yếu cần ưu tiên: ' + (weak.map(function (w) { return w.subjectName + ' - ' + w.chapter; }).join('; ') || 'Cân bằng theo học kỳ') + '\n' +
+                'KHUNG GIỜ RẢNH TỪNG NGÀY (chỉ xếp ca nằm gọn trong khung rảnh, xen kẽ môn tính toán với môn ghi nhớ):\n' + freeDesc + '\n' +
+                'Trả về JSON chuẩn: {"note":"Nhận xét chiến lược ngắn 1 câu","days":{"1":[{"start":"14:30","end":"15:15","subjectId":"sub_math","title":"Tên ca cụ thể"}],"2":[],"3":[],"4":[],"5":[],"6":[],"0":[]}}';
+              try {
+                const res = await window.AppModules.AI.callGemini(prompt, true);
+                if (res && res.days && typeof res.days === 'object') plan = res;
+              } catch (aiErr) {}
+            }
+            if (!plan) plan = this.buildLocalPlan(cfg);
+            window.AppState.update(function (d) { d.homePlanner.lastPlan = plan; });
+            window.AppModules.AI.setStatus('hp-status', plan.note || 'Đã lập xong lịch tự học 7 ngày!', false);
+          } finally {
+            btn.disabled = false;
+          }
+        },
+
+        applyPlanToNext7Days: function () {
+          const plan = window.AppState.data.homePlanner && window.AppState.data.homePlanner.lastPlan;
+          if (!plan || !plan.days) return;
+          let addedCount = 0;
+          window.AppState.update(function (d) {
+            if (!d.blocksByDate) d.blocksByDate = {};
+            for (let offset = 0; offset < 7; offset++) {
+              const ds = addDays(offset);
+              const dow = String(window.AppModules.FixedAlarms.dayOfDateStr(ds));
+              const slots = Array.isArray(plan.days[dow]) ? plan.days[dow] : [];
+              if (!Array.isArray(d.blocksByDate[ds])) d.blocksByDate[ds] = [];
+              // Replace previous AI home-study blocks for that day while keeping fixed & manual blocks
+              d.blocksByDate[ds] = d.blocksByDate[ds].filter(function (b) { return !b.fromHomePlanner; });
+              const existing = d.blocksByDate[ds];
+              slots.forEach(function (sl) {
+                if (!sl.start || !sl.end || hmToMin(sl.end) <= hmToMin(sl.start)) return;
+                const s = hmToMin(sl.start), e = hmToMin(sl.end);
+                const hitsFixed = existing.some(function (b) { return b.fixed && s < hmToMin(b.end) && e >hmToMin(b.start); });
+                if (hitsFixed) return;
+                existing.push({
+                  id: uid('b'), fromHomePlanner: true, start: sl.start, end: sl.end,
+                  title: sl.title || 'Tự học tại nhà', cat: 'study', subjectId: sl.subjectId || '',
+                  diff: 'med', lockMode: 'soft', studyUrl: '', fixed: false, done: false, deferCount: 0
+                });
+                addedCount++;
+              });
+              existing.sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
+            }
+          });
+          window.AppModules.AI.setStatus('hp-status', 'Đã áp dụng ' + addedCount + ' ca tự học tại nhà lên Timeline 7 ngày tới (bảo toàn 100% lịch cố định)!', false);
+        },
+
+        init: function () {
+          const self = this;
+          document.getElementById('btn-hp-generate').addEventListener('click', function () { self.generatePlan(); });
+          document.getElementById('btn-hp-apply').addEventListener('click', function () { self.applyPlanToNext7Days(); });
+        },
+
+        render: function () {
+          const hp = window.AppState.data.homePlanner || {};
+          document.getElementById('hp-goal').value = hp.goal || '';
+          document.getElementById('hp-slot-len').value = String(hp.slotLen || 45);
+          document.getElementById('hp-break-len').value = String(hp.breakLen || 15);
+          const fw = hp.freeWindows || {};
+          this.dayOrder.forEach(function (d) {
+            const el = document.getElementById('hp-free-' + d);
+            if (el && fw[String(d)] != null) el.value = fw[String(d)];
+          });
+
+          const plan = hp.lastPlan;
+          document.getElementById('btn-hp-apply').classList.toggle('hidden', !(plan && plan.days));
+          const prev = document.getElementById('hp-preview');
+          if (!plan || !plan.days) { prev.innerHTML = ''; return; }
+          const subjs = window.AppState.data.subjects || [];
+          const findSub = function (id) { return subjs.find(function (s) { return s.id === id; }); };
+          const self = this;
+          prev.innerHTML = this.dayOrder.map(function (dow) {
+            const slots = Array.isArray(plan.days[String(dow)]) ? plan.days[String(dow)] : [];
+            const rows = !slots.length
+              ? '<div class="muted" style="margin-top:4px;">Ngày nghỉ / không có ca</div>'
+              : slots.map(function (sl) {
+                  const sub = findSub(sl.subjectId);
+                  const col = sub ? sub.color : 'var(--accent)';
+                  return '<div class="hp-slot-row"><span class="dot" style="background:' + col + ';"></span><strong class="mono">' + esc(sl.start) + '–' + esc(sl.end) + '</strong><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(sl.title) + '</span></div>';
+                }).join('');
+            return '<div class="hp-day-card"><strong>' + self.dayNames[dow] + '</strong>' + rows + '</div>';
+          }).join('');
         }
       };
 
@@ -5591,26 +5878,26 @@
           const ds = this.activeDate();
           const tpls = {
             school: [
-              { start: '07:00', end: '11:30', title: '🏫 Học trên trường', cat: 'study', diff: 'med', fixed: true },
-              { start: '14:30', end: '16:00', title: '📘 Tự học & Làm bài tập', cat: 'study', diff: 'high' },
-              { start: '19:30', end: '20:30', title: '📝 Luyện đề trọng tâm', cat: 'study', diff: 'high' },
-              { start: '21:00', end: '21:45', title: '🎮 Quỹ giải trí / Thư giãn', cat: 'play', diff: 'low' }
+              { start: '07:00', end: '11:30', title: 'Học trên trường', cat: 'study', diff: 'med', fixed: true },
+              { start: '14:30', end: '16:00', title: 'Tự học & Làm bài tập', cat: 'study', diff: 'high' },
+              { start: '19:30', end: '20:30', title: 'Luyện đề trọng tâm', cat: 'study', diff: 'high' },
+              { start: '21:00', end: '21:45', title: 'Quỹ giải trí / Thư giãn', cat: 'play', diff: 'low' }
             ],
             sprint: [
-              { start: '08:00', end: '09:30', title: '🚀 Ca sâu 1: Chuyên đề khó', cat: 'study', diff: 'high' },
-              { start: '10:00', end: '11:15', title: '📝 Ca sâu 2: Luyện đề bấm giờ', cat: 'study', diff: 'high' },
-              { start: '14:30', end: '16:00', title: '🎯 Ca sâu 3: Vá lỗ hổng Radar', cat: 'study', diff: 'high' },
-              { start: '19:30', end: '20:30', title: '📖 Ôn thẻ lỗi sai & Feynman', cat: 'study', diff: 'med' }
+              { start: '08:00', end: '09:30', title: 'Ca sâu 1: Chuyên đề khó', cat: 'study', diff: 'high' },
+              { start: '10:00', end: '11:15', title: 'Ca sâu 2: Luyện đề bấm giờ', cat: 'study', diff: 'high' },
+              { start: '14:30', end: '16:00', title: 'Ca sâu 3: Vá lỗ hổng Radar', cat: 'study', diff: 'high' },
+              { start: '19:30', end: '20:30', title: 'Ôn thẻ lỗi sai & Feynman', cat: 'study', diff: 'med' }
             ],
             busy: [
-              { start: '08:30', end: '11:30', title: '💼 Công việc / Lịch cá nhân', cat: 'work', diff: 'med', fixed: true },
-              { start: '14:00', end: '16:30', title: '💼 Xử lý đầu việc chính', cat: 'work', diff: 'med' },
-              { start: '20:00', end: '20:30', title: '🔥 Micro-study giữ mạch 30p', cat: 'study', diff: 'low' }
+              { start: '08:30', end: '11:30', title: 'Công việc / Lịch cá nhân', cat: 'work', diff: 'med', fixed: true },
+              { start: '14:00', end: '16:30', title: 'Xử lý đầu việc chính', cat: 'work', diff: 'med' },
+              { start: '20:00', end: '20:30', title: 'Micro-study giữ mạch 30p', cat: 'study', diff: 'low' }
             ],
             weekend: [
-              { start: '09:00', end: '10:30', title: '📝 Tổng ôn đề cuối tuần', cat: 'study', diff: 'high' },
-              { start: '15:00', end: '16:00', title: '🔎 Dọn tồn đọng & Sổ lỗi sai', cat: 'study', diff: 'med' },
-              { start: '19:30', end: '21:00', title: '🌿 Nghỉ ngơi & Sở thích cá nhân', cat: 'play', diff: 'low' }
+              { start: '09:00', end: '10:30', title: 'Tổng ôn đề cuối tuần', cat: 'study', diff: 'high' },
+              { start: '15:00', end: '16:00', title: 'Dọn tồn đọng & Sổ lỗi sai', cat: 'study', diff: 'med' },
+              { start: '19:30', end: '21:00', title: 'Nghỉ ngơi & Sở thích cá nhân', cat: 'play', diff: 'low' }
             ]
           };
           const chosen = tpls[key] || [];
@@ -5633,11 +5920,11 @@
             const s = hmToMin(chores[0].start);
             keep.push({
               id: uid('b'), start: minToHm(s), end: minToHm(Math.min(1439, s + 30)),
-              title: '📦 Gom ' + chores.length + ' việc vặt (Time-Cap 30p)', cat: 'work', subjectId: '', done: false, diff: 'low'
+              title: 'Gom ' + chores.length + ' việc vặt (Time-Cap 30p)', cat: 'work', subjectId: '', done: false, diff: 'low'
             });
             d.blocksByDate[ds] = keep.sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
           });
-          window.AppModules.AI.setStatus('te-status', batched ? ('📦 Đã gom ' + batched + ' việc vặt vào 1 khung trần 30 phút!') : 'Cần ít nhất 2 việc Công việc (độ khó Nhẹ) để gom nhóm.', false);
+          window.AppModules.AI.setStatus('te-status', batched ? ('Đã gom ' + batched + ' việc vặt vào 1 khung trần 30 phút!') : 'Cần ít nhất 2 việc Công việc (độ khó Nhẹ) để gom nhóm.', false);
         },
 
         exportIcs: function () {
@@ -5757,7 +6044,7 @@
                 if (!d.timeStats) d.timeStats = { playFundMins: 0, savedMins: 0, logs: [] };
                 d.timeStats.playFundMins = (d.timeStats.playFundMins || 0) + Math.round(planned * 0.2);
                 d.timeStats.logs.unshift({ title: blk.title, planned: planned, actual: planned, date: ds });
-                if (d.timeStats.logs.length > 60) d.timeStats.logs.length = 60;
+                if (d.timeStats.logs.length >60) d.timeStats.logs.length = 60;
               }
               if (blk.done && blk.cat === 'study') window.AppModules.Discipline.markTodayStudiedInState(d);
               if (blk.planId && blk.chapterTitle) {
@@ -5809,7 +6096,7 @@
                   if (item.fixed) continue;
                   const dur = Math.max(10, hmToMin(item.end) - hmToMin(item.start));
                   let ns = i === idx ? (hmToMin(item.start) + delta) : Math.max(hmToMin(item.start), prevEnd + 5);
-                  while (ns + dur <= 1435 && fixedBlks.some(function (f) { return ns < hmToMin(f.end) && ns + dur > hmToMin(f.start); })) ns += 15;
+                  while (ns + dur <= 1435 && fixedBlks.some(function (f) { return ns < hmToMin(f.end) && ns + dur >hmToMin(f.start); })) ns += 15;
                   ns = Math.min(1435 - dur, ns);
                   item.start = minToHm(ns); item.end = minToHm(ns + dur);
                   prevEnd = ns + dur;
@@ -5834,7 +6121,7 @@
               if (!d.blocksByDate[tmr]) d.blocksByDate[tmr] = [];
               const tmrList = d.blocksByDate[tmr];
               let slot = 19 * 60;
-              while (slot + durLost <= 22 * 60 + 30 && tmrList.some(function (x) { return slot < hmToMin(x.end) + 10 && slot + durLost + 10 > hmToMin(x.start); })) slot += 15;
+              while (slot + durLost <= 22 * 60 + 30 && tmrList.some(function (x) { return slot < hmToMin(x.end) + 10 && slot + durLost + 10 >hmToMin(x.start); })) slot += 15;
               const nextDefer = (b.deferCount || 0) + 1;
               tmrList.push(Object.assign({}, b, { start: minToHm(slot), end: minToHm(slot + durLost), done: false, deferCount: nextDefer }));
               tmrList.sort(function (a, c) { return hmToMin(a.start) - hmToMin(c.start); });
@@ -5850,7 +6137,7 @@
               self.hiddenAt = 0;
               if (away >= 15) {
                 window.AppModules.Utils.playBeep(920, 0.24, 3);
-                document.getElementById('fl-warn-msg').textContent = '⚠️ Cảnh báo: Bạn vừa rời tab ' + away + ' giây (> 15s)!';
+                document.getElementById('fl-warn-msg').textContent = 'Cảnh báo: Bạn vừa rời tab ' + away + ' giây (>15s)!';
               }
             }
           });
@@ -5879,10 +6166,10 @@
           }
           const now = new Date();
           let cursor = Math.max(8 * 60, Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 15) * 15);
-          if (cursor > 21 * 60 + 45) cursor = 8 * 60;
+          if (cursor >21 * 60 + 45) cursor = 8 * 60;
           const existing = (window.AppState.data.blocksByDate[today] || []).slice();
           const hasOverlap = function (s, e) {
-            return existing.some(function (b) { return s < hmToMin(b.end) + 10 && e + 10 > hmToMin(b.start); });
+            return existing.some(function (b) { return s < hmToMin(b.end) + 10 && e + 10 >hmToMin(b.start); });
           };
           const added = [];
           weak.slice(0, 4).forEach(function (ch) {
@@ -5908,7 +6195,7 @@
             d.blocksByDate[today] = existing.sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
           });
           msgEl.classList.remove('hidden');
-          msgEl.textContent = '⚡ Đã chèn ' + added.length + ' ca Micro-drill 20 phút ưu tiên chương Đỏ/Vàng vào timeline hôm nay' + examNote + '!';
+          msgEl.textContent = 'Đã chèn ' + added.length + ' ca Micro-drill 20 phút ưu tiên chương Đỏ/Vàng vào timeline hôm nay' + examNote + '!';
         },
 
         triggerAlarm: function (ds, blk) {
@@ -5919,8 +6206,8 @@
           document.getElementById('al-meta').textContent = blk.start + ' – ' + blk.end;
           const opp = window.AppModules.Discipline.calcOpportunityStats();
           document.getElementById('al-opp-warn').textContent = opp.hasExam
-            ? ('⏳ Quỹ tự học thực tế còn lại: ' + opp.realHours + ' giờ (còn ' + opp.daysLeft + ' ngày đến ' + opp.examName + '). Trì hoãn sẽ trừ thẳng vào quỹ ôn thi!')
-            : '⏳ Hãy bắt đầu ngay để giữ mạch kỷ luật 2-Day Rule!';
+            ? ('Quỹ tự học thực tế còn lại: ' + opp.realHours + ' giờ (còn ' + opp.daysLeft + ' ngày đến ' + opp.examName + '). Trì hoãn sẽ trừ thẳng vào quỹ ôn thi!')
+            : 'Hãy bắt đầu ngay để giữ mạch kỷ luật 2-Day Rule!';
           document.getElementById('alarm-overlay').classList.remove('hidden');
         },
 
@@ -5937,7 +6224,7 @@
           if (this.focusIsHard && cfg.studyUrl) { try { window.open(cfg.studyUrl, '_blank', 'noopener'); } catch (e) {} }
           this.setAmbience(cat || 'study');
           document.getElementById('fl-goal').textContent = goal;
-          document.getElementById('fl-warn-msg').textContent = this.focusIsHard ? '🔒 Chế độ Khóa Cứng đang bật — tập trung tuyệt đối.' : 'Rời tab quá 15 giây sẽ phát chuông cảnh báo.';
+          document.getElementById('fl-warn-msg').textContent = this.focusIsHard ? 'Chế độ Khóa Cứng đang bật — tập trung tuyệt đối.' : 'Rời tab quá 15 giây sẽ phát chuông cảnh báo.';
           document.getElementById('fl-hard-wrap').classList.toggle('hidden', !this.focusIsHard);
           document.getElementById('fl-hard-code').textContent = this.focusHardCode;
           document.getElementById('fl-hard-input').value = '';
@@ -5967,7 +6254,7 @@
           if (this.focusIsHard) {
             const typed = document.getElementById('fl-hard-input').value.trim();
             if (typed !== this.focusHardCode) {
-              document.getElementById('fl-warn-msg').textContent = '⚠️ Chưa khớp chuỗi 20 ký tự xác nhận Khóa Cứng!';
+              document.getElementById('fl-warn-msg').textContent = 'Chưa khớp chuỗi 20 ký tự xác nhận Khóa Cứng!';
               return;
             }
           }
@@ -5985,7 +6272,7 @@
             d.timeStats.savedMins = (d.timeStats.savedMins || 0) + remMins;
             d.timeStats.playFundMins = (d.timeStats.playFundMins || 0) + Math.max(5, Math.round(planned * 0.2));
             d.timeStats.logs.unshift({ title: title, planned: planned, actual: actualMins, date: localDateStr() });
-            if (d.timeStats.logs.length > 60) d.timeStats.logs.length = 60;
+            if (d.timeStats.logs.length >60) d.timeStats.logs.length = 60;
           });
           this.stopFocusLock();
         },
@@ -6028,7 +6315,7 @@
             if (b.done) continue;
             const diffSec = Math.round(((dayStart + hmToMin(b.start) * 60000) - nowMs) / 1000);
             const preKey = 'pre_' + today + '_' + b.id;
-            if (diffSec <= 300 && diffSec > 240 && !this.firedAlarms[preKey]) {
+            if (diffSec <= 300 && diffSec >240 && !this.firedAlarms[preKey]) {
               this.firedAlarms[preKey] = true;
               window.AppModules.Utils.playBeep(660, 0.16, 1);
               window.AppModules.Utils.notify('Còn 5 phút nữa đến giờ: ' + b.title, b.start + '–' + b.end);
@@ -6056,7 +6343,7 @@
             const s = hmToMin(b.start), e = hmToMin(b.end), sub = findSub(b.subjectId);
             const col = sub ? sub.color : (b.cat === 'work' ? '#D97706' : b.cat === 'play' ? '#059669' : '#2563EB');
             track += '<div class="tl-blk' + (b.fixed ? ' is-fixed' : '') + '" data-blk-id="' + b.id + '" style="top:' + ((s / 60) * 22).toFixed(1) + 'px; height:' + Math.max(20, ((e - s) / 60) * 22).toFixed(1) + 'px; border-left-color:' + col + '; background:' + col + '22;">' +
-              '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>' + esc(b.start) + '</strong> ' + (b.fixed ? '🔒 ' : '') + (sub ? esc(sub.emoji) + ' ' : '') + esc(b.title) + '</span>' +
+              '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>' + esc(b.start) + '</strong> ' + (b.fixed ? '' : '') + (sub ? esc(sub.emoji) + ' ' : '') + esc(b.title) + '</span>' +
               (b.fixed ? '' : '<div class="tl-resize"></div>') + '</div>';
           });
           document.getElementById('tl-24h-track').innerHTML = track;
@@ -6065,13 +6352,13 @@
             ? '<div class="muted">Chưa có ca nào trong ngày.</div>'
             : blocks.map(function (b) {
                 const sub = findSub(b.subjectId);
-                const badges = (b.fixed ? ' <span class="pill">🔒 Cố định</span>' : '') +
+                const badges = (b.fixed ? ' <span class="pill">Cố định</span>' : '') +
                   (b.diff === 'high' ? ' <span class="pill lvl-red">Cao</span>' : '') +
-                  ((b.deferCount || 0) > 2 ? ' <span class="pill lvl-yellow">⚠️ Cân nhắc bỏ (lùi ' + b.deferCount + 'x)</span>' : '');
+                  ((b.deferCount || 0) >2 ? ' <span class="pill lvl-yellow">Cân nhắc bỏ (lùi ' + b.deferCount + 'x)</span>' : '');
                 return '<div class="exam-item">' +
                   '<div><strong class="mono">' + esc(b.start) + '–' + esc(b.end) + '</strong> ' + (sub ? esc(sub.emoji) + ' ' : '') + '<strong>' + esc(b.title) + '</strong>' + badges + '</div>' +
                   '<div class="row">' +
-                    '<button type="button" class="btn-primary btn-sm" data-bact="focus" data-id="' + b.id + '">' + (b.lockMode === 'hard' ? '🔒 Khóa Cứng' : 'Học') + '</button>' +
+                    '<button type="button" class="btn-primary btn-sm" data-bact="focus" data-id="' + b.id + '">' + (b.lockMode === 'hard' ? 'Khóa Cứng' : 'Học') + '</button>' +
                     '<button type="button" class="btn-sm" data-bact="done" data-id="' + b.id + '">' + (b.done ? '✓' : 'Xong') + '</button>' +
                     '<button type="button" class="btn-danger btn-sm" data-bact="del" data-id="' + b.id + '">✕</button>' +
                   '</div></div>';
@@ -6100,7 +6387,7 @@
             const readAudio = function (f) {
               return new Promise(function (resolve) {
                 if (!f) { resolve(''); return; }
-                if (f.size > 180000) { alert('File âm thanh nên nhỏ hơn 180KB để lưu ổn định vào localStorage.'); resolve(''); return; }
+                if (f.size >180000) { alert('File âm thanh nên nhỏ hơn 180KB để lưu ổn định vào localStorage.'); resolve(''); return; }
                 try {
                   const r = new FileReader();
                   r.onload = function (ev) { resolve(ev.target.result || ''); };
@@ -6148,7 +6435,7 @@
             const name = document.getElementById('sub-name').value.trim();
             if (!name) return;
             window.AppState.update(function (d) {
-              d.subjects.push({ id: uid('sub'), emoji: document.getElementById('sub-emoji').value.trim() || '📘', name: name, color: document.getElementById('sub-color').value || '#2563EB' });
+              d.subjects.push({ id: uid('sub'), emoji: document.getElementById('sub-emoji').value.trim() || 'MH', name: name, color: document.getElementById('sub-color').value || '#2563EB' });
             });
             document.getElementById('sub-name').value = '';
           });
@@ -6294,6 +6581,7 @@
           window.AppModules.Discipline.render();
           window.AppModules.Pomodoro.render();
           window.AppModules.FixedAlarms.render();
+          window.AppModules.AIHomePlanner.render();
           window.AppModules.TimelineFocus.render();
           window.AppModules.TimeEnergy.render();
         },
@@ -6323,6 +6611,7 @@
           window.AppModules.Discipline.init();
           window.AppModules.Pomodoro.init();
           window.AppModules.FixedAlarms.init();
+          window.AppModules.AIHomePlanner.init();
           window.AppModules.TimelineFocus.init();
           window.AppModules.TimeEnergy.init();
           window.AppModules.Personalization.init();
