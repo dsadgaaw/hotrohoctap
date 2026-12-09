@@ -1715,53 +1715,71 @@
           const parts = [{ text: prompt }];
           if (inlineImage && inlineImage.base64) parts.push({ inlineData: { mimeType: inlineImage.mimeType || 'image/jpeg', data: inlineImage.base64 } });
           const body = { contents: [{ parts: parts }], generationConfig: expectJson ? { responseMimeType: 'application/json', temperature: 0.6 } : { temperature: 0.5 } };
-          let lastErr = 'Không thể kết nối Gemini API.';
-          let busyCount = 0;
+          const self = this;
 
-          const tryModelList = async (list) => {
-            for (let i = 0; i < list.length; i++) {
-              const model = list[i];
-              try {
-                const r = await this.fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-                  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-                }, 14000);
-                const data = await r.json().catch(function () { return {}; });
-                if (!r.ok) {
-                  const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
-                  lastErr = '[' + model + '] ' + msg;
-                  if (r.status === 400 && /API key not valid|API_KEY_INVALID/i.test(msg)) {
-                    throw new Error('Gemini API Key không hợp lệ. Vui lòng kiểm tra lại trong mục Cài Đặt.');
-                  }
-                  if (r.status === 503 || r.status === 429 || /high demand|overloaded|unavailable|rate|quota/i.test(msg)) busyCount++;
-                  continue;
-                }
-                const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-                  ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
-                if (!txt) continue;
-                this.activeModel = model;
-                return { ok: true, value: expectJson ? this.extractJson(txt) : txt.trim() };
-              } catch (e) {
-                if (/API Key không hợp lệ/.test(e.message)) throw e;
-                lastErr = '[' + model + '] ' + (e.name === 'AbortError' ? 'Quá thời gian chờ (14s)' : e.message);
+          const callOne = async function (model, timeoutMs) {
+            const r = await self.fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            }, timeoutMs || 9000);
+            const data = await r.json().catch(function () { return {}; });
+            if (!r.ok) {
+              const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
+              if (r.status === 400 && /API key not valid|API_KEY_INVALID/i.test(msg)) {
+                const err = new Error('Gemini API Key không hợp lệ. Vui lòng kiểm tra lại trong mục Cài Đặt.');
+                err.fatal = true;
+                throw err;
               }
+              throw new Error('[' + model + '] ' + msg);
             }
-            return { ok: false };
+            const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+              ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+            if (!txt) throw new Error('[' + model + '] Phản hồi rỗng');
+            self.activeModel = model;
+            return expectJson ? self.extractJson(txt) : txt.trim();
           };
 
-          const primary = this.activeModel ? [this.activeModel].concat(this.models.filter(m => m !== this.activeModel)) : this.models;
-          const r1 = await tryModelList(primary);
-          if (r1.ok) return r1.value;
+          // Chạy song song nhiều model để model phản hồi nhanh nhất thắng ngay lập tức
+          const raceModels = function (list, timeoutMs) {
+            return new Promise(function (resolve, reject) {
+              if (!list.length) { reject(new Error('Không có model khả dụng.')); return; }
+              let settled = false, failCount = 0;
+              const errs = [];
+              list.forEach(function (m) {
+                callOne(m, timeoutMs).then(function (val) {
+                  if (!settled) { settled = true; resolve(val); }
+                }).catch(function (e) {
+                  if (e && e.fatal && !settled) { settled = true; reject(e); return; }
+                  errs.push(e && e.message ? e.message : String(e));
+                  failCount++;
+                  if (failCount === list.length && !settled) {
+                    settled = true;
+                    reject(new Error(errs.join(' | ')));
+                  }
+                });
+              });
+            });
+          };
 
-          const extra = (await this.discoverModels(key)).filter(function (m) { return primary.indexOf(m) === -1; });
-          if (extra.length) {
-            const r2 = await tryModelList(extra);
-            if (r2.ok) return r2.value;
+          const primary = this.activeModel
+            ? [this.activeModel].concat(this.models.filter(function (m) { return m !== self.activeModel; })).slice(0, 3)
+            : this.models.slice(0, 3);
+          try {
+            return await raceModels(primary, 9000);
+          } catch (e1) {
+            if (e1 && e1.fatal) throw e1;
+            const extra = (await this.discoverModels(key)).filter(function (m) { return primary.indexOf(m) === -1; }).slice(0, 2);
+            if (extra.length) {
+              try { return await raceModels(extra, 9000); } catch (e2) {
+                if (e2 && e2.fatal) throw e2;
+                e1 = e2;
+              }
+            }
+            const raw = e1 && e1.message ? e1.message : 'Không thể kết nối Gemini API.';
+            if (/high demand|overloaded|unavailable|503|429/i.test(raw)) {
+              throw new Error('Máy chủ Gemini đang quá tải tạm thời. Bạn hãy thử gửi lại sau 5–10 giây.');
+            }
+            throw new Error(raw);
           }
-
-          if (busyCount > 0 && /high demand|overloaded|unavailable|503|429/i.test(lastErr)) {
-            throw new Error('Máy chủ Gemini đang quá tải tạm thời trên tất cả model dự phòng. Vui lòng thử lại sau 10 giây.');
-          }
-          throw new Error(lastErr);
         },
         formatQuestions: function (qs) {
           const lines = [], keys = [];
@@ -1792,13 +1810,19 @@
         },
         sendChat: async function (userText, examObj, inlineImage, logElId) {
           const logEl = document.getElementById(logElId);
+          const recentHistory = this.chatHistory.slice(-6).map(function (m) {
+            return (m.role === 'user' ? 'Người dùng: ' : 'AI: ') + m.text;
+          }).join('\n');
           this.chatHistory.push({ role: 'user', text: userText });
-          const pendingMsg = { role: 'ai', text: 'AI đang suy nghĩ...' };
+          const pendingMsg = { role: 'ai', text: 'AI đang trả lời...' };
           this.chatHistory.push(pendingMsg);
           this.renderChat(logEl);
-          const ctx = window.AppModules.Curriculum.getContext();
-          const examCtx = examObj ? ('ĐỀ ĐANG THAM CHIẾU (' + examObj.title + '):\n' + (examObj.content || '').slice(0, 6000) + '\nĐáp án chuẩn: ' + (examObj.answerKey || '')) : 'Người dùng đang hỏi chung trong ngữ cảnh ' + ctx.subjectName + ' Lớp ' + ctx.grade + '.';
-          const prompt = 'Bạn là gia sư AI giảng bài cực dễ hiểu bằng tiếng Việt. ' + ctx.strictRule + '\n' + examCtx + '\nCÂU HỎI CỦA HỌC SINH: ' + userText + '\nTrả lời ngắn gọn, rõ từng bước, mọi công thức bọc trong LaTeX $...$.';
+
+          const examCtx = examObj
+            ? ('ĐỀ ĐANG CHỌN THAM CHIẾU (' + examObj.title + '):\n' + (examObj.content || '').slice(0, 6000) + '\nĐáp án chuẩn: ' + (examObj.answerKey || '') + '\n(Nếu người dùng hỏi ngoài đề này, vẫn trả lời bình thường và đầy đủ.)\n')
+            : '';
+          const histCtx = recentHistory ? ('LỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n' + recentHistory + '\n') : '';
+          const prompt = 'Bạn là trợ lý AI đa năng, thông minh của HAKStudy. Hãy trả lời trực tiếp, chính xác, tự nhiên và dễ hiểu bằng tiếng Việt cho MỌI câu hỏi của người dùng (từ phép tính đơn giản, kiến thức phổ thông, giải bài tập, lập trình đến câu hỏi ngoài đề thi). Nếu có công thức toán/lý/hóa hãy viết bằng LaTeX $...$.\n' + examCtx + histCtx + 'CÂU HỎI MỚI NHẤT: ' + userText;
           try {
             const reply = await this.callGemini(prompt, false, inlineImage || null);
             pendingMsg.text = reply;
