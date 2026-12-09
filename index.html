@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AuraStudy">
+  <meta name="apple-mobile-web-app-title" content="HAKStudy">
   <meta name="theme-color" content="#000000" id="meta-theme-color">
-  <title>AuraStudy — Focus &amp; AI Study OS</title>
+  <title>HAKStudy — Học Tập &amp; Tập Trung AI</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338BDF8'/%3E%3Cstop offset='1' stop-color='%23818CF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2305070E'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Cpath d='M32 21v12l8 4' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22AuraStudy%22%2C%22short_name%22%3A%22AuraStudy%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22HAKStudy%22%2C%22short_name%22%3A%22HAKStudy%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -191,6 +191,29 @@
     .view.active { display: block; animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* SEGMENTED SUB-TABS (/unslop clean layout) */
+    .seg-bar {
+      display: flex; gap: 6px; padding: 5px; margin-bottom: 14px;
+      border-radius: 16px; background: var(--glass); border: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .seg-bar::-webkit-scrollbar { display: none; }
+    .seg-btn {
+      flex: 1; min-width: max-content; min-height: 40px; padding: 0 14px;
+      border-radius: 12px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text); background: var(--input-bg); }
+    .seg-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 14px -4px var(--accent-glow); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+    .formula-preview {
+      padding: 14px 16px; border-radius: var(--radius-sm);
+      background: var(--input-bg); border: 1px solid var(--border);
+      min-height: 110px; max-height: 360px; overflow-y: auto;
+    }
+
     .item-card {
       padding: 12px 14px; border-radius: var(--radius-sm);
       background: var(--input-bg); border: 1px solid var(--border);
@@ -325,6 +348,8 @@
     <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
     <symbol id="ic-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
     <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="ic-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+    <symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></symbol>
   </svg>
 
   <div class="aurora-bg" id="mesh-backdrop">
@@ -337,7 +362,7 @@
     <!-- DESKTOP SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
-        <span>AuraStudy</span>
+        <span>HAKStudy</span>
         <span class="pill mono" id="sb-clock">00:00</span>
       </div>
       <button type="button" class="nav-btn active" data-view="view-vault"><svg class="ico"><use href="#ic-book"/></svg> Kho Đề</button>
@@ -357,7 +382,7 @@
         <div class="profile-chip">
           <img id="hdr-avatar" class="avatar" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F172A'/%3E%3Cstop offset='50%25' stop-color='%231E1B4B'/%3E%3Cstop offset='100%25' stop-color='%230284C7'/%3E%3C/linearGradient%3E%3ClinearGradient id='ring' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='50%25' stop-color='%23818CF8'/%3E%3Cstop offset='100%25' stop-color='%2334D399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='64' fill='url(%23bg)'/%3E%3Ccircle cx='64' cy='64' r='56' fill='none' stroke='url(%23ring)' stroke-width='4' opacity='0.9'/%3E%3Ccircle cx='30' cy='32' r='2.5' fill='%23E0F2FE' opacity='0.85'/%3E%3Ccircle cx='98' cy='28' r='2' fill='%23A5B4FC' opacity='0.8'/%3E%3Ccircle cx='102' cy='86' r='2.2' fill='%236EE7B7' opacity='0.8'/%3E%3Ccircle cx='64' cy='49' r='19' fill='url(%23ring)'/%3E%3Cpath d='M32 104c4-20 18-30 32-30s28 10 32 30' fill='url(%23ring)' opacity='0.92'/%3E%3Cpath d='M52 46l12-6 12 6-12 6z' fill='%230F172A' opacity='0.45'/%3E%3C/svg%3E">
           <div style="min-width:0;">
-            <strong id="hdr-name" style="font-size:15px;">Học viên AuraStudy</strong>
+            <strong id="hdr-name" style="font-size:15px;">Học viên HAKStudy</strong>
             <div id="hdr-title" class="muted">Kho Đề &amp; Trình Làm Đề</div>
           </div>
         </div>
@@ -384,184 +409,269 @@
         <button type="button" id="btn-ctx-add-ch" class="btn-sm">+ Chương</button>
       </div>
 
-      <!-- TAB 1: KHO ĐỀ -->
+      <!-- TAB 1: KHO ĐỀ (GỌN GÀNG VỚI 2 PHÂN MỤC) -->
       <section id="view-vault" class="view active">
-        <div class="glass">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;"><svg class="ico"><use href="#ic-book"/></svg> Thêm Đề Mới &amp; Chụp Đề Giấy</h2>
-            <div class="row">
-              <label class="btn-sm" style="display:inline-flex; align-items:center; gap:6px; padding:0 11px; min-height:36px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:12.5px; font-weight:700;">
-                <svg class="ico"><use href="#ic-camera"/></svg> Chụp / Chọn ảnh đề
-                <input type="file" id="snap-file" accept="image/*" capture="environment" class="hidden">
-              </label>
-              <button type="button" id="btn-snap-extract" class="btn-primary btn-sm hidden">Bóc tách nạp Kho</button>
-            </div>
-          </div>
-          <div id="snap-status" class="status-bar hidden"></div>
-          <form id="form-add-exam">
-            <div class="grid-3">
-              <div class="field"><label>Tiêu đề đề</label><input type="text" id="ex-title" placeholder="VD: Đề ôn tập Toán 11 Chương I" required></div>
-              <div class="field"><label>Môn học</label><select id="ex-subject"></select></div>
-              <div class="field"><label>Chương</label><input type="text" id="ex-chapter" placeholder="Tự điền theo ngữ cảnh"></div>
-            </div>
-            <div class="grid-3">
-              <div class="field"><label>Link PDF / Drive (tùy chọn)</label><input type="url" id="ex-url" placeholder="https://drive.google.com/..."></div>
-              <div class="field"><label>Thời gian (phút)</label><input type="number" id="ex-mins" min="5" max="180" value="45"></div>
-              <div class="field"><label>Phần I ABCD (VD: 1A 2B 3C)</label><input type="text" id="ex-answer-key" placeholder="1A 2B 3C 4D..."></div>
-            </div>
-            <div class="grid-2">
-              <div class="field"><label>Phần II Đúng/Sai (VD: 1:ĐSĐS)</label><input type="text" id="ex-tf-key" placeholder="1:ĐSĐS 2:SĐĐS"></div>
-              <div class="field"><label>Phần III Trả lời ngắn (VD: 1:3.5)</label><input type="text" id="ex-short-key" placeholder="1:3.5 2:-4"></div>
-            </div>
-            <div class="field"><label>Nội dung đề (hỗ trợ KaTeX $...$)</label><textarea id="ex-content" placeholder="Câu 1: ..."></textarea></div>
-            <button type="submit" class="btn-primary">+ Lưu vào Kho Đề</button>
-          </form>
+        <div class="seg-bar" data-seg-group="vault">
+          <button type="button" class="seg-btn active" data-seg-target="vault-sub-list"><svg class="ico"><use href="#ic-book"/></svg> Danh Sách Đề</button>
+          <button type="button" class="seg-btn" data-seg-target="vault-sub-add"><svg class="ico"><use href="#ic-camera"/></svg> + Thêm / Chụp Đề Mới</button>
         </div>
 
-        <div class="glass">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Danh Sách Đề Trong Kho</h2>
-            <div class="row">
-              <select id="vault-filter-subj" style="width:auto; min-height:44px;"></select>
-              <select id="vault-filter-grade" style="width:auto; min-height:44px;">
-                <option value="">Mọi lớp</option>
-                <option value="10">Lớp 10</option>
-                <option value="11">Lớp 11</option>
-                <option value="12">Lớp 12</option>
-              </select>
-              <input type="text" id="vault-search" placeholder="Tìm đề..." style="width:160px; min-height:44px;">
+        <div id="vault-sub-list" class="sub-panel active">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h2 style="margin:0;">Kho Đề Của Bạn</h2>
+              <div class="row">
+                <select id="vault-filter-subj" style="width:auto; min-height:44px;"></select>
+                <select id="vault-filter-grade" style="width:auto; min-height:44px;">
+                  <option value="">Mọi lớp</option>
+                  <option value="10">Lớp 10</option>
+                  <option value="11">Lớp 11</option>
+                  <option value="12">Lớp 12</option>
+                </select>
+                <input type="text" id="vault-search" placeholder="Tìm đề..." style="width:160px; min-height:44px;">
+              </div>
             </div>
+            <div id="vault-ai-status" class="status-bar hidden"></div>
+            <div id="vault-list"></div>
           </div>
-          <div id="vault-ai-status" class="status-bar hidden"></div>
-          <div id="vault-list"></div>
+        </div>
+
+        <div id="vault-sub-add" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h2 style="margin:0;"><svg class="ico"><use href="#ic-camera"/></svg> Thêm Đề Mới &amp; Chụp Đề Giấy</h2>
+              <div class="row">
+                <label class="btn-sm" style="display:inline-flex; align-items:center; gap:6px; padding:0 11px; min-height:36px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:12.5px; font-weight:700;">
+                  <svg class="ico"><use href="#ic-camera"/></svg> Chụp / Chọn ảnh đề
+                  <input type="file" id="snap-file" accept="image/*" capture="environment" class="hidden">
+                </label>
+                <button type="button" id="btn-snap-extract" class="btn-primary btn-sm hidden">Bóc tách nạp Kho</button>
+              </div>
+            </div>
+            <div id="snap-status" class="status-bar hidden"></div>
+            <form id="form-add-exam">
+              <div class="grid-3">
+                <div class="field"><label>Tiêu đề đề</label><input type="text" id="ex-title" placeholder="VD: Đề ôn tập Toán 11 Chương I" required></div>
+                <div class="field"><label>Môn học</label><select id="ex-subject"></select></div>
+                <div class="field"><label>Chương</label><input type="text" id="ex-chapter" placeholder="Tự điền theo ngữ cảnh"></div>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>Link PDF / Drive (tùy chọn)</label><input type="url" id="ex-url" placeholder="https://drive.google.com/..."></div>
+                <div class="field"><label>Thời gian (phút)</label><input type="number" id="ex-mins" min="5" max="180" value="45"></div>
+                <div class="field"><label>Phần I ABCD (VD: 1A 2B 3C)</label><input type="text" id="ex-answer-key" placeholder="1A 2B 3C 4D..."></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Phần II Đúng/Sai (VD: 1:ĐSĐS)</label><input type="text" id="ex-tf-key" placeholder="1:ĐSĐS 2:SĐĐS"></div>
+                <div class="field"><label>Phần III Trả lời ngắn (VD: 1:3.5)</label><input type="text" id="ex-short-key" placeholder="1:3.5 2:-4"></div>
+              </div>
+              <div class="field"><label>Nội dung đề (hỗ trợ KaTeX $...$)</label><textarea id="ex-content" placeholder="Câu 1: ..."></textarea></div>
+              <button type="submit" class="btn-primary">+ Lưu vào Kho Đề</button>
+            </form>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 2: AI HỌC TẬP (TẤT CẢ TRONG 1: CHAT KHO ĐỀ + TẠO ĐỀ + CÂU NGẮN + TÌM ĐỀ GG + NHÂN BẢN + CHECK LỖI & LUYỆN LẠI) -->
+      <!-- TAB 2: AI HỌC TẬP (4 PHÂN MỤC SẠCH GỌN: CHAT | TẠO ĐỀ & CÂU NGẮN | VIDEO & CÔNG THỨC WORD | LỖI SAI) -->
       <section id="view-ai" class="view">
-        <!-- 1. CHAT TRỰC TIẾP VỚI AI TRUY CẬP KHO ĐỀ -->
-        <div class="glass">
-          <div class="row-between" style="margin-bottom:8px;">
-            <h2 style="margin:0;"><svg class="ico"><use href="#ic-chat"/></svg> Chat Trực Tiếp Với AI (Đọc Kho Đề &amp; Ảnh Đề)</h2>
-            <select id="chat-exam-select" style="width:auto; min-width:220px; min-height:44px;"></select>
-          </div>
-          <div id="ai-chat-log" class="chat-log"></div>
-          <form id="form-ai-chat" class="row">
-            <input type="text" id="ai-chat-input" placeholder="Hỏi AI về bất kỳ câu nào trong đề đã chọn (VD: Giảng câu 3 chi tiết)..." style="flex:1;" required>
-            <button type="submit" id="btn-ai-chat-send" class="btn-primary">Gửi</button>
-          </form>
+        <div class="seg-bar" data-seg-group="ai">
+          <button type="button" class="seg-btn active" data-seg-target="ai-sub-chat"><svg class="ico"><use href="#ic-chat"/></svg> Chat AI</button>
+          <button type="button" class="seg-btn" data-seg-target="ai-sub-gen"><svg class="ico"><use href="#ic-sparkles"/></svg> Đề &amp; Câu Ngắn</button>
+          <button type="button" class="seg-btn" data-seg-target="ai-sub-study"><svg class="ico"><use href="#ic-video"/></svg> Video &amp; Công Thức</button>
+          <button type="button" class="seg-btn" data-seg-target="ai-sub-mistakes"><svg class="ico"><use href="#ic-check"/></svg> Lỗi Sai</button>
         </div>
 
-        <!-- 2. TẠO CÂU HỎI NGẮN & TẠO ĐỀ KIỂM TRA -->
-        <div class="grid-2">
+        <!-- PHÂN MỤC 1: CHAT TRỰC TIẾP VỚI AI TRUY CẬP KHO ĐỀ -->
+        <div id="ai-sub-chat" class="sub-panel active">
           <div class="glass">
-            <h2><svg class="ico"><use href="#ic-sparkles"/></svg> Tạo Câu Hỏi Ngắn (Luyện Nhanh 5 Câu)</h2>
-            <div class="field"><label>Chủ đề / Chương</label><input type="text" id="ai-drill-topic" placeholder="Tự lấy theo thanh ngữ cảnh hoặc nhập..."></div>
-            <button type="button" id="btn-ai-drill" class="btn-primary" style="width:100%;">Tạo 5 câu hỏi ngắn</button>
-            <div id="ai-drill-status" class="status-bar hidden" style="margin-top:10px;"></div>
-            <div id="ai-drill-list" style="margin-top:10px;"></div>
-            <div id="ai-drill-actions" class="row hidden" style="margin-top:8px;">
-              <button type="button" id="btn-ai-drill-grade" class="btn-primary">Gửi AI Check &amp; Chấm điểm</button>
+            <div class="row-between" style="margin-bottom:10px;">
+              <h2 style="margin:0;"><svg class="ico"><use href="#ic-chat"/></svg> Chat Trực Tiếp Với AI</h2>
+              <select id="chat-exam-select" style="width:auto; min-width:220px; min-height:44px;"></select>
             </div>
-            <div id="ai-drill-score" class="status-bar hidden" style="margin-top:10px;"></div>
+            <div id="ai-chat-log" class="chat-log" style="min-height:260px; max-height:420px;"></div>
+            <form id="form-ai-chat" class="row">
+              <input type="text" id="ai-chat-input" placeholder="Hỏi AI trực tiếp hoặc hỏi về đề đang chọn (VD: Giảng câu 3 chi tiết)..." style="flex:1;" required>
+              <button type="submit" id="btn-ai-chat-send" class="btn-primary">Gửi</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- PHÂN MỤC 2: TẠO CÂU HỎI NGẮN, TẠO ĐỀ, NHÂN BẢN & TÌM ĐỀ GOOGLE -->
+        <div id="ai-sub-gen" class="sub-panel">
+          <div class="grid-2">
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-sparkles"/></svg> Câu Hỏi Ngắn (Luyện 5 Câu)</h2>
+              <div class="field"><label>Chủ đề / Chương</label><input type="text" id="ai-drill-topic" placeholder="Tự lấy theo thanh ngữ cảnh hoặc nhập..."></div>
+              <button type="button" id="btn-ai-drill" class="btn-primary" style="width:100%;">Tạo 5 câu hỏi ngắn</button>
+              <div id="ai-drill-status" class="status-bar hidden" style="margin-top:10px;"></div>
+              <div id="ai-drill-list" style="margin-top:10px;"></div>
+              <div id="ai-drill-actions" class="row hidden" style="margin-top:8px;">
+                <button type="button" id="btn-ai-drill-grade" class="btn-primary">Gửi AI Check &amp; Chấm điểm</button>
+              </div>
+              <div id="ai-drill-score" class="status-bar hidden" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-book"/></svg> Tạo Đề Mới &amp; Nhân Bản Đề</h2>
+              <div class="grid-3">
+                <div class="field">
+                  <label>Cấu trúc</label>
+                  <select id="ai-gen-format">
+                    <option value="3parts" selected>3 Phần chuẩn mới</option>
+                    <option value="abcd">Trắc nghiệm ABCD</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Số câu PI</label>
+                  <select id="ai-gen-count">
+                    <option value="5">5 câu</option>
+                    <option value="10" selected>10 câu</option>
+                    <option value="15">15 câu</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Mức độ</label>
+                  <select id="ai-gen-diff">
+                    <option value="Cơ bản">Cơ bản</option>
+                    <option value="Vận dụng">Vận dụng</option>
+                    <option value="Tổng hợp" selected>Tổng hợp</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="btn-ai-gen" class="btn-primary" style="width:100%;">AI Tạo Đề Kiểm Tra</button>
+              <div id="ai-gen-status" class="status-bar hidden" style="margin-top:10px;"></div>
+              <div id="ai-gen-preview-wrap" class="hidden" style="margin-top:8px;">
+                <div class="row" style="margin-bottom:8px;">
+                  <button type="button" id="btn-ai-gen-save" class="btn-primary btn-sm">Lưu vào Kho Đề</button>
+                  <button type="button" id="btn-ai-gen-open" class="btn-sm">Vào làm ngay</button>
+                </div>
+                <div id="ai-gen-preview" class="item-card math-box" style="max-height:220px; overflow-y:auto; display:block;"></div>
+              </div>
+
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <h3>Nhân Bản Đề Tương Tự Từ Kho</h3>
+                <div class="row">
+                  <select id="ai-clone-select" style="flex:1;"></select>
+                  <button type="button" id="btn-ai-clone" class="btn-sm">Tạo đề tương tự</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="glass">
-            <h2><svg class="ico"><use href="#ic-book"/></svg> Tạo Đề Mới &amp; Nhân Bản Đề Trong Kho</h2>
+            <h2><svg class="ico"><use href="#ic-search"/></svg> Tìm Đề Trên Google (PDF)</h2>
             <div class="grid-3">
               <div class="field">
-                <label>Cấu trúc</label>
-                <select id="ai-gen-format">
-                  <option value="3parts" selected>3 Phần chuẩn mới</option>
-                  <option value="abcd">Trắc nghiệm ABCD</option>
+                <label>Bộ sách</label>
+                <select id="fnd-book">
+                  <option value="Kết nối tri thức">Kết nối tri thức</option>
+                  <option value="Cánh diều">Cánh diều</option>
+                  <option value="Chân trời sáng tạo">Chân trời sáng tạo</option>
+                  <option value="">Tất cả bộ sách</option>
                 </select>
               </div>
               <div class="field">
-                <label>Số câu PI</label>
-                <select id="ai-gen-count">
-                  <option value="5">5 câu</option>
-                  <option value="10" selected>10 câu</option>
-                  <option value="15">15 câu</option>
+                <label>Loại đề</label>
+                <select id="fnd-type">
+                  <option value="đề thi thử">Đề thi thử / Luyện đề</option>
+                  <option value="đề kiểm tra giữa kì">Đề giữa kỳ</option>
+                  <option value="đề kiểm tra cuối kì">Đề cuối kỳ</option>
                 </select>
               </div>
               <div class="field">
-                <label>Mức độ</label>
-                <select id="ai-gen-diff">
-                  <option value="Cơ bản">Cơ bản</option>
-                  <option value="Vận dụng">Vận dụng</option>
-                  <option value="Tổng hợp" selected>Tổng hợp</option>
-                </select>
+                <label>Cú pháp tự động (Lớp • HK • Chương)</label>
+                <input type="text" id="fnd-preview" class="mono" readonly>
               </div>
             </div>
-            <button type="button" id="btn-ai-gen" class="btn-primary" style="width:100%;">AI Tạo Đề Kiểm Tra</button>
-            <div id="ai-gen-status" class="status-bar hidden" style="margin-top:10px;"></div>
-            <div id="ai-gen-preview-wrap" class="hidden" style="margin-top:8px;">
-              <div class="row" style="margin-bottom:8px;">
-                <button type="button" id="btn-ai-gen-save" class="btn-primary btn-sm">Lưu vào Kho Đề</button>
-                <button type="button" id="btn-ai-gen-open" class="btn-sm">Vào làm ngay</button>
-              </div>
-              <div id="ai-gen-preview" class="item-card math-box" style="max-height:220px; overflow-y:auto; display:block;"></div>
-            </div>
-
-            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-              <h3>Tạo Đề Tương Tự Từ Đề Có Sẵn Trong Kho</h3>
+            <div class="row-between">
               <div class="row">
-                <select id="ai-clone-select" style="flex:1;"></select>
-                <button type="button" id="btn-ai-clone" class="btn-sm">Tạo đề tương tự</button>
+                <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-pdf" checked style="width:18px; min-height:18px;"> PDF</label>
+                <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-ans" checked style="width:18px; min-height:18px;"> Có đáp án</label>
+              </div>
+              <button type="button" id="btn-google-search" class="btn-primary btn-sm">Mở Google Tìm Đề</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHÂN MỤC 3: TÌM LINK VIDEO HỌC TẬP & TỔNG HỢP CÔNG THỨC XUẤT FILE WORD -->
+        <div id="ai-sub-study" class="sub-panel">
+          <div class="grid-2">
+            <!-- VIDEO HỌC TẬP THEO CHƯƠNG -->
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-video"/></svg> Tìm Video Học Tập Theo Chương</h2>
+              <div class="muted" style="margin-bottom:10px;">Tự động bám sát <strong id="vid-ctx-label">Môn • Lớp • Chương</strong> ở thanh trên cùng.</div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Dạng video muốn xem</label>
+                  <select id="vid-style">
+                    <option value="bài giảng lý thuyết chi tiết">Bài giảng lý thuyết chi tiết</option>
+                    <option value="chữa dạng bài tập trọng tâm">Chữa dạng bài tập trọng tâm</option>
+                    <option value="ôn thi tổng hợp mất gốc">Ôn thi tổng hợp / lấy gốc</option>
+                    <option value="mẹo giải nhanh trắc nghiệm">Mẹo giải nhanh trắc nghiệm</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Từ khóa bổ sung (tùy chọn)</label>
+                  <input type="text" id="vid-extra" placeholder="VD: thầy Chí, Kết nối tri thức...">
+                </div>
+              </div>
+              <div class="row" style="margin-bottom:12px;">
+                <button type="button" id="btn-vid-youtube" class="btn-primary btn-sm"><svg class="ico"><use href="#ic-video"/></svg> Mở YouTube tìm video</button>
+                <button type="button" id="btn-vid-ai" class="btn-sm"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Gợi ý lộ trình xem</button>
+              </div>
+              <div id="vid-ai-status" class="status-bar hidden"></div>
+              <div id="vid-ai-box" class="item-card math-box hidden" style="display:block;"></div>
+
+              <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+                <h3>Lưu Link Video Hay Của Chương Này</h3>
+                <form id="form-save-video" class="row" style="margin-bottom:8px;">
+                  <input type="text" id="vid-save-title" placeholder="Tên bài giảng..." style="flex:1; min-width:130px;" required>
+                  <input type="url" id="vid-save-url" placeholder="https://youtube.com/..." style="flex:1.2; min-width:160px;" required>
+                  <button type="submit" class="btn-sm">+ Lưu</button>
+                </form>
+                <div id="vid-saved-list"></div>
+              </div>
+            </div>
+
+            <!-- TỔNG HỢP CÔNG THỨC TỪNG CHƯƠNG + XUẤT FILE WORD -->
+            <div class="glass">
+              <div class="row-between" style="margin-bottom:8px;">
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-file"/></svg> Tổng Hợp Công Thức &amp; Xuất Word</h2>
+                <button type="button" id="btn-formula-word" class="btn-primary btn-sm"><svg class="ico"><use href="#ic-file"/></svg> Xuất file Word (.doc)</button>
+              </div>
+              <div class="muted" style="margin-bottom:10px;">Chương đang chọn: <strong id="frm-ctx-label">...</strong></div>
+              <div class="row" style="margin-bottom:10px;">
+                <button type="button" id="btn-formula-ai" class="btn-primary btn-sm"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Tổng hợp công thức chương này</button>
+                <button type="button" id="btn-formula-save" class="btn-sm">Lưu ghi chú công thức</button>
+              </div>
+              <div id="frm-status" class="status-bar hidden"></div>
+              <div class="field">
+                <label>Nội dung công thức (hỗ trợ KaTeX $...$ — chỉnh sửa trực tiếp trước khi xuất Word)</label>
+                <textarea id="frm-editor" style="min-height:130px;" placeholder="Bấm 'AI Tổng hợp công thức chương này' hoặc tự nhập các công thức trọng tâm..."></textarea>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Xem trước hiển thị công thức</label>
+                <div id="frm-preview" class="formula-preview math-box"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 3. TÌM ĐỀ TRÊN GOOGLE -->
-        <div class="glass">
-          <h2><svg class="ico"><use href="#ic-search"/></svg> Tìm Đề Trên Google</h2>
-          <div class="grid-3">
-            <div class="field">
-              <label>Bộ sách</label>
-              <select id="fnd-book">
-                <option value="Kết nối tri thức">Kết nối tri thức</option>
-                <option value="Cánh diều">Cánh diều</option>
-                <option value="Chân trời sáng tạo">Chân trời sáng tạo</option>
-                <option value="">Tất cả bộ sách</option>
-              </select>
+        <!-- PHÂN MỤC 4: LỖI SAI ĐÃ CHECK & PHƯƠNG ÁN LUYỆN TẬP LẠI -->
+        <div id="ai-sub-mistakes" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-check"/></svg> Lỗi Sai Đã Ghi Lại &amp; Phương Án Luyện Tập Lại</h2>
+                <div class="muted">Mọi câu làm sai khi chấm đề / AI Check đều tự động lưu tại đây kèm phương án ôn lại.</div>
+              </div>
+              <div class="row">
+                <button type="button" id="btn-retry-saved" class="btn-primary btn-sm">Luyện lại câu sai (Offline)</button>
+                <button type="button" id="btn-retry-ai" class="btn-sm">AI Sinh biến thể vá lỗi</button>
+              </div>
             </div>
-            <div class="field">
-              <label>Loại đề</label>
-              <select id="fnd-type">
-                <option value="đề thi thử">Đề thi thử / Luyện đề</option>
-                <option value="đề kiểm tra giữa kì">Đề giữa kỳ</option>
-                <option value="đề kiểm tra cuối kì">Đề cuối kỳ</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Cú pháp tìm kiếm tự động (theo Lớp • HK • Chương)</label>
-              <input type="text" id="fnd-preview" class="mono" readonly>
-            </div>
+            <div id="mistakes-status" class="status-bar hidden"></div>
+            <div id="mistakes-list"></div>
           </div>
-          <div class="row-between">
-            <div class="row">
-              <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-pdf" checked style="width:18px; min-height:18px;"> PDF</label>
-              <label class="row" style="cursor:pointer;"><input type="checkbox" id="fnd-ans" checked style="width:18px; min-height:18px;"> Có đáp án</label>
-            </div>
-            <button type="button" id="btn-google-search" class="btn-primary btn-sm">Mở Google Tìm Đề</button>
-          </div>
-        </div>
-
-        <!-- 4. LỖI SAI ĐÃ CHECK & PHƯƠNG ÁN LUYỆN TẬP LẠI -->
-        <div class="glass">
-          <div class="row-between" style="margin-bottom:10px;">
-            <div>
-              <h2 style="margin:0;"><svg class="ico"><use href="#ic-check"/></svg> Lỗi Sai Đã Ghi Lại &amp; Phương Án Luyện Tập Lại</h2>
-              <div class="muted">Mọi câu làm sai khi chấm đề / AI Check đều tự động lưu tại đây kèm phương án ôn lại.</div>
-            </div>
-            <div class="row">
-              <button type="button" id="btn-retry-saved" class="btn-primary btn-sm">Luyện lại câu sai (Offline)</button>
-              <button type="button" id="btn-retry-ai" class="btn-sm">AI Sinh biến thể vá lỗi</button>
-            </div>
-          </div>
-          <div id="mistakes-status" class="status-bar hidden"></div>
-          <div id="mistakes-list"></div>
         </div>
       </section>
 
@@ -630,21 +740,21 @@
         </div>
       </section>
 
-      <!-- TAB 4: POMODORO TẬP TRUNG (TAB RIÊNG — BẮT BUỘC CHỤP/CHỌN ĐỀ TRƯỚC KHI VÀO GIỜ + KHÓA MÀN HÌNH + CHAT AI) -->
+      <!-- TAB 4: POMODORO TẬP TRUNG (TỰ DO VÀO NGAY HOẶC CHỌN/CHỤP ĐỀ BÊN TRONG) -->
       <section id="view-pomodoro" class="view">
         <div class="glass pomo-stage">
           <h2 style="justify-content:center;"><svg class="ico"><use href="#ic-clock"/></svg> Phòng Tập Trung Pomodoro</h2>
-          <p class="muted" style="margin:0 0 12px;">Bắt buộc chụp ảnh đề bài (hoặc chọn đề trong Kho) trước khi bắt đầu đếm giờ để AI đọc sẵn và sẵn sàng giảng câu khó ngay trong lúc khóa màn hình.</p>
+          <p class="muted" style="margin:0 0 12px;">Bấm vào chế độ tập trung ngay hoặc chọn/chụp sẵn đề bài (có thể chọn hoặc chụp thêm ngay bên trong màn hình khóa để hỏi AI).</p>
 
           <div class="grid-2" style="text-align:left; margin-bottom:10px;">
             <div class="field" style="margin:0;">
-              <label>Bước 1: Chọn đề có sẵn trong Kho (hoặc chụp ảnh bên phải)</label>
+              <label>Chọn đề trong Kho (tùy chọn)</label>
               <select id="pomo-exam-pick"></select>
             </div>
             <div class="field" style="margin:0;">
-              <label>Hoặc chụp / tải ảnh đề bài giấy (bắt buộc nếu chưa chọn đề)</label>
+              <label>Chụp / tải ảnh đề bài giấy (tùy chọn)</label>
               <label class="btn-sm" style="display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border-radius:var(--radius-sm); border:1px dashed var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-weight:700;">
-                <svg class="ico"><use href="#ic-camera"/></svg> <span id="pomo-snap-label">Chụp / Chọn ảnh đề bài</span>
+                <svg class="ico"><use href="#ic-camera"/></svg> <span id="pomo-snap-label">Chụp / Chọn ảnh đề (tùy chọn)</span>
                 <input type="file" id="pomo-snap-file" accept="image/*" capture="environment" class="hidden">
               </label>
             </div>
@@ -757,10 +867,16 @@
 
       <!-- NGĂN KÉO CHAT AI NGAY TRONG MÀN HÌNH KHÓA -->
       <div id="lock-chat-drawer" class="hidden" style="text-align:left; border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
-        <div class="muted" style="margin-bottom:6px;">AI đã đọc sẵn đề bài bạn chụp/chọn — hỏi bất kỳ câu nào đang bí:</div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="lock-exam-pick" style="flex:1; min-height:38px;"></select>
+          <label class="btn-sm" style="display:inline-flex; align-items:center; gap:6px; padding:0 11px; min-height:38px; border-radius:var(--radius-sm); border:1px dashed var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:12.5px; font-weight:700;">
+            <svg class="ico"><use href="#ic-camera"/></svg> <span id="lock-snap-lbl">Chụp / Gửi ảnh đề</span>
+            <input type="file" id="lock-snap-file" accept="image/*" capture="environment" class="hidden">
+          </label>
+        </div>
         <div id="lock-chat-log" class="chat-log" style="max-height:200px;"></div>
         <form id="form-lock-chat" class="row">
-          <input type="text" id="lock-chat-input" placeholder="VD: Giảng giúp mình câu 4..." style="flex:1;" required>
+          <input type="text" id="lock-chat-input" placeholder="Hỏi thẳng AI hoặc hỏi về đề/ảnh vừa chọn..." style="flex:1;" required>
           <button type="submit" id="btn-lock-chat-send" class="btn-primary btn-sm">Hỏi AI</button>
         </form>
       </div>
@@ -923,7 +1039,7 @@
       function createDefaultData() {
         return {
           updatedAt: Date.now(),
-          profile: { name: 'Học viên AuraStudy', lightMode: false, avatar: '' },
+          profile: { name: 'Học viên HAKStudy', lightMode: false, avatar: '' },
           subjects: [
             { id: 'sub_math', code: 'TO', name: 'Toán', color: '#38BDF8' },
             { id: 'sub_phys', code: 'VL', name: 'Vật lí', color: '#818CF8' },
@@ -949,7 +1065,9 @@
             { id: 'tt_4', day: 4, start: '07:00', end: '11:30', title: 'Học chính khóa' },
             { id: 'tt_5', day: 5, start: '07:00', end: '11:30', title: 'Học chính khóa' }
           ],
-          aiStudyPlan: { goal: '', slotMins: 45, bedtime: '23:00', note: '', days: null }
+          aiStudyPlan: { goal: '', slotMins: 45, bedtime: '23:00', note: '', days: null },
+          videoLinks: [],
+          formulaSheets: {}
         };
       }
 
@@ -1129,7 +1247,9 @@
             exams: Array.isArray(inc.exams) ? inc.exams : def.exams,
             mistakes: Array.isArray(inc.mistakes) ? inc.mistakes.slice(0, 120) : [],
             timetable: Array.isArray(inc.timetable) ? inc.timetable : def.timetable,
-            aiStudyPlan: Object.assign({}, def.aiStudyPlan, inc.aiStudyPlan || {})
+            aiStudyPlan: Object.assign({}, def.aiStudyPlan, inc.aiStudyPlan || {}),
+            videoLinks: Array.isArray(inc.videoLinks) ? inc.videoLinks.slice(0, 120) : [],
+            formulaSheets: (inc.formulaSheets && typeof inc.formulaSheets === 'object') ? inc.formulaSheets : {}
           });
           window.AppState.studyContext = window.AppState.data.studyContext;
         },
@@ -1332,6 +1452,7 @@
               });
             });
             ['ex-title', 'ex-url', 'ex-answer-key', 'ex-tf-key', 'ex-short-key', 'ex-content'].forEach(function (id) { document.getElementById(id).value = ''; });
+            window.AppModules.Core.switchSubTab('vault', 'vault-sub-list');
           });
 
           ['vault-filter-subj', 'vault-filter-grade'].forEach(function (id) { document.getElementById(id).addEventListener('change', function () { self.render(); }); });
@@ -1541,7 +1662,7 @@
 
       /* 5. AI HỌC TẬP (CHAT KHO ĐỀ + CÂU NGẮN + TẠO ĐỀ + NHÂN BẢN + TÌM ĐỀ GG + CHECK LỖI & LUYỆN LẠI) */
       window.AppModules.AI = {
-        models: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'],
+        models: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-flash-latest', 'gemini-2.5-pro'],
         chatHistory: [],
         drillItems: [], drillAnswers: {}, drillGraded: false, lastGenExam: null,
 
@@ -1564,18 +1685,37 @@
           if (inlineImage && inlineImage.base64) parts.push({ inlineData: { mimeType: inlineImage.mimeType || 'image/jpeg', data: inlineImage.base64 } });
           const body = { contents: [{ parts: parts }], generationConfig: expectJson ? { responseMimeType: 'application/json', temperature: 0.6 } : { temperature: 0.5 } };
           let lastErr = 'Không thể kết nối Gemini API.';
+          let busyCount = 0;
+          const wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
           for (let i = 0; i < this.models.length; i++) {
-            try {
-              const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + this.models[i] + ':generateContent?key=' + encodeURIComponent(key), {
-                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-              });
-              const data = await r.json();
-              if (!r.ok) { lastErr = (data && data.error && data.error.message) || ('HTTP ' + r.status); continue; }
-              const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-                ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
-              if (!txt) continue;
-              return expectJson ? this.extractJson(txt) : txt.trim();
-            } catch (e) { lastErr = e.message; }
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + this.models[i] + ':generateContent?key=' + encodeURIComponent(key), {
+                  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                });
+                const data = await r.json().catch(function () { return {}; });
+                if (!r.ok) {
+                  const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
+                  lastErr = msg;
+                  const isBusy = r.status === 503 || r.status === 429 || /high demand|overloaded|unavailable|rate|quota/i.test(msg);
+                  if (isBusy) {
+                    busyCount++;
+                    if (attempt === 0) { await wait(550); continue; }
+                  }
+                  break; // chuyển sang model dự phòng tiếp theo
+                }
+                const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+                  ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+                if (!txt) break;
+                return expectJson ? this.extractJson(txt) : txt.trim();
+              } catch (e) {
+                lastErr = e.message;
+                break;
+              }
+            }
+          }
+          if (busyCount > 0 && /high demand|overloaded|unavailable|503|429/i.test(lastErr)) {
+            throw new Error('Máy chủ Gemini đang quá tải tạm thời trên các model dự phòng. Vui lòng thử lại sau vài giây.');
           }
           throw new Error(lastErr);
         },
@@ -1825,14 +1965,21 @@
           document.getElementById('btn-retry-saved').addEventListener('click', function () {
             const mks = (window.AppState.data.mistakes || []).slice(0, 5);
             if (!mks.length) { self.setStatus('mistakes-status', 'Chưa có câu sai nào để luyện lại.', false); return; }
+            window.AppModules.Core.switchSubTab('ai', 'ai-sub-gen');
             self.runQuickDrill(mks.map(function (m) { return { q: m.question, options: m.options || ['A', 'B', 'C', 'D'], answer: m.correctAnswer, explain: m.explain || ('Đáp án đúng: ' + m.correctAnswer) }; }), 'Luyện lại ' + mks.length + ' câu sai từ danh sách:');
           });
-          document.getElementById('btn-retry-ai').addEventListener('click', function () { self.retryWithAiVariants(); });
+          document.getElementById('btn-retry-ai').addEventListener('click', function () {
+            window.AppModules.Core.switchSubTab('ai', 'ai-sub-gen');
+            self.retryWithAiVariants();
+          });
           document.getElementById('mistakes-list').addEventListener('click', function (e) {
             const ask = e.target.closest('button[data-mk-ask]');
             if (ask) {
               const mk = (window.AppState.data.mistakes || []).find(function (x) { return x.id === ask.getAttribute('data-mk-ask'); });
-              if (mk) self.sendChat('Giảng lại chi tiết câu mình làm sai: ' + mk.question + ' (Mình chọn ' + mk.userAnswer + ', đáp án đúng là ' + mk.correctAnswer + ')', null, null, 'ai-chat-log');
+              if (mk) {
+                window.AppModules.Core.switchSubTab('ai', 'ai-sub-chat');
+                self.sendChat('Giảng lại chi tiết câu mình làm sai: ' + mk.question + ' (Mình chọn ' + mk.userAnswer + ', đáp án đúng là ' + mk.correctAnswer + ')', null, null, 'ai-chat-log');
+              }
               return;
             }
             const del = e.target.closest('button[data-mk-del]');
@@ -1843,9 +1990,10 @@
         render: function () {
           const exams = window.AppState.data.exams || [];
           const exOpts = exams.map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + '</option>'; }).join('');
-          ['chat-exam-select', 'ai-clone-select', 'pomo-exam-pick'].forEach(function (id) {
-            const el = document.getElementById(id), prev = el.value;
-            el.innerHTML = (id === 'chat-exam-select' || id === 'pomo-exam-pick' ? '<option value="">-- Không chọn (dùng ảnh chụp / hỏi chung) --</option>' : '') + exOpts;
+          ['chat-exam-select', 'ai-clone-select', 'pomo-exam-pick', 'lock-exam-pick'].forEach(function (id) {
+            const el = document.getElementById(id); if (!el) return;
+            const prev = el.value;
+            el.innerHTML = (id !== 'ai-clone-select' ? '<option value="">-- Hỏi chung / Dùng ảnh chụp --</option>' : '') + exOpts;
             if (prev) el.value = prev;
           });
           document.getElementById('fnd-preview').value = this.buildGoogleQuery();
@@ -2022,14 +2170,10 @@
         enterFocusMode: function () {
           const exId = document.getElementById('pomo-exam-pick').value;
           const ex = (window.AppState.data.exams || []).find(function (x) { return x.id === exId; }) || null;
-          if (!ex && !this.snapImg) {
-            document.getElementById('pomo-prep-err').textContent = 'Vui lòng chụp ảnh đề bài hoặc chọn 1 đề trong Kho Đề trước khi vào chế độ đếm giờ!';
-            return;
-          }
           document.getElementById('pomo-prep-err').textContent = '';
           this.activeExam = ex;
           const mins = parseInt(document.getElementById('pomo-mins').value, 10) || 25;
-          const goal = document.getElementById('pomo-goal').value.trim() || (ex ? ('Làm đề: ' + ex.title) : 'Tập trung giải đề giấy');
+          const goal = document.getElementById('pomo-goal').value.trim() || (ex ? ('Làm đề: ' + ex.title) : 'Tập trung học sâu');
           this.totalSec = mins * 60;
           this.remainingSec = this.totalSec;
           this.running = true;
@@ -2037,7 +2181,8 @@
           this.publishFocus(true);
 
           document.getElementById('lock-goal-title').textContent = goal;
-          document.getElementById('lock-exam-badge').textContent = this.snapImg ? 'Đã nạp ảnh đề cho AI' : ('Đề: ' + (ex ? ex.title.slice(0, 24) : ''));
+          document.getElementById('lock-exam-pick').value = ex ? ex.id : '';
+          this.updateLockBadge();
           document.getElementById('lock-chat-drawer').classList.add('hidden');
           document.getElementById('lock-check-drawer').classList.add('hidden');
           document.getElementById('lock-check-result').classList.add('hidden');
@@ -2051,6 +2196,14 @@
           if (this.timerId) clearInterval(this.timerId);
           this.renderClock();
           this.timerId = setInterval(function () { self.tick(); }, 250);
+        },
+
+        updateLockBadge: function () {
+          const badge = document.getElementById('lock-exam-badge');
+          if (!badge) return;
+          if (this.snapImg) badge.textContent = 'Đã nạp ảnh đề cho AI';
+          else if (this.activeExam) badge.textContent = 'Đề: ' + this.activeExam.title.slice(0, 24);
+          else badge.textContent = 'Chế độ tự do (Hỏi AI trực tiếp)';
         },
 
         tick: function () {
@@ -2161,7 +2314,160 @@
             inp.value = '';
             window.AppModules.AI.sendChat(q, self.activeExam, self.snapImg, 'lock-chat-log');
           });
+          document.getElementById('lock-exam-pick').addEventListener('change', function () {
+            const id = this.value;
+            self.activeExam = (window.AppState.data.exams || []).find(function (x) { return x.id === id; }) || null;
+            self.updateLockBadge();
+          });
+          document.getElementById('lock-snap-file').addEventListener('change', function () {
+            const f = this.files && this.files[0]; if (!f) return;
+            window.AppModules.Utils.compressImage(f, 1024, 0.75).then(function (img) {
+              self.snapImg = img;
+              document.getElementById('lock-snap-lbl').textContent = 'Đã nạp ảnh đề';
+              self.updateLockBadge();
+            }).catch(function () {});
+            this.value = '';
+          });
           document.getElementById('btn-lock-run-check').addEventListener('click', function () { self.runAiWorkCheck(); });
+        }
+      };
+
+      /* 7B. VIDEO HỌC TẬP THEO CHƯƠNG & TỔNG HỢP CÔNG THỨC XUẤT FILE WORD (.DOC) */
+      window.AppModules.StudyTools = {
+        chapterKey: function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          return [ctx.grade, ctx.subjectId, ctx.semester, ctx.chapter || 'chung'].join('|');
+        },
+        buildYoutubeQuery: function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          const style = document.getElementById('vid-style').value;
+          const extra = document.getElementById('vid-extra').value.trim();
+          return [ctx.subjectName, 'lớp ' + ctx.grade, ctx.chapter || ctx.semLabel, style, extra].filter(Boolean).join(' ');
+        },
+        openYoutubeSearch: function () {
+          const q = this.buildYoutubeQuery();
+          window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener');
+          return q;
+        },
+        suggestVideosAI: async function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          const style = document.getElementById('vid-style').value;
+          const btn = document.getElementById('btn-vid-ai'); btn.disabled = true;
+          window.AppModules.AI.setStatus('vid-ai-status', 'AI đang xây dựng lộ trình & từ khóa tìm video chuẩn cho chương này...', false);
+          try {
+            const prompt = 'Gợi ý 4 từ khóa tìm video YouTube học tập tốt nhất (theo thứ tự từ cơ bản đến nâng cao) cho môn ' + ctx.subjectName + ' Lớp ' + ctx.grade + ', ' + ctx.semLabel + ', chương: "' + (ctx.chapter || 'Trọng tâm') + '", phong cách: ' + style + '. Trả lời ngắn gọn bằng tiếng Việt theo dạng danh sách có đánh số.';
+            const txt = await window.AppModules.AI.callGemini(prompt, false);
+            window.AppModules.AI.setStatus('vid-ai-status', '', false);
+            const box = document.getElementById('vid-ai-box');
+            box.textContent = txt;
+            box.classList.remove('hidden');
+          } catch (e) { window.AppModules.AI.setStatus('vid-ai-status', e.message, true); }
+          finally { btn.disabled = false; }
+        },
+        generateFormulasAI: async function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          const btn = document.getElementById('btn-formula-ai'); btn.disabled = true;
+          window.AppModules.AI.setStatus('frm-status', 'AI đang tổng hợp đầy đủ công thức & lưu ý trọng tâm của chương...', false);
+          try {
+            const prompt = 'Tổng hợp đầy đủ, súc tích toàn bộ CÔNG THỨC, ĐỊNH LÝ, QUY TẮC và LƯU Ý BẪY THƯỜNG GẶP cho môn ' + ctx.subjectName + ' Lớp ' + ctx.grade + ', ' + ctx.semLabel + ', chương: "' + (ctx.chapter || 'Tổng hợp') + '". ' + ctx.strictRule + ' Trình bày rõ ràng theo mục 1, 2, 3..., mọi công thức bọc trong LaTeX $...$.';
+            const txt = await window.AppModules.AI.callGemini(prompt, false);
+            document.getElementById('frm-editor').value = txt;
+            this.saveFormulaSheet(txt);
+            window.AppModules.AI.setStatus('frm-status', 'Đã tổng hợp và lưu công thức chương! Bạn có thể chỉnh sửa rồi bấm Xuất file Word (.doc).', false);
+          } catch (e) { window.AppModules.AI.setStatus('frm-status', e.message, true); }
+          finally { btn.disabled = false; }
+        },
+        saveFormulaSheet: function (content) {
+          const key = this.chapterKey();
+          const txt = content != null ? content : document.getElementById('frm-editor').value;
+          window.AppState.update(function (d) {
+            if (!d.formulaSheets) d.formulaSheets = {};
+            d.formulaSheets[key] = txt;
+          });
+        },
+        buildWordHtml: function (title, subTitle, bodyText) {
+          const safeLines = String(bodyText || '').split('\n').map(function (ln) {
+            const t = ln.trim();
+            if (!t) return '<p style="margin:4px 0;">&nbsp;</p>';
+            if (/^(#{1,3}\s|\d+\.\s|[IVX]+\.\s)/.test(t)) return '<h3 style="color:#0F172A; margin:12px 0 4px; font-size:13pt;">' + esc(t.replace(/^#{1,3}\s*/, '')) + '</h3>';
+            return '<p style="margin:4px 0; line-height:1.55;">' + esc(t) + '</p>';
+          }).join('');
+          return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+            '<style>@page{size:A4;margin:2cm;} body{font-family:"Times New Roman",Calibri,Arial,sans-serif;font-size:12pt;color:#111827;} h1{font-size:16pt;color:#1D4ED8;margin:0 0 4px;} .meta{color:#475569;font-size:10.5pt;margin-bottom:14px;border-bottom:1px solid #CBD5E1;padding-bottom:8px;}</style>' +
+            '</head><body><h1>' + esc(title) + '</h1><div class="meta">' + esc(subTitle) + ' • Xuất từ HAKStudy (' + localDateStr() + ')</div>' + safeLines + '</body></html>';
+        },
+        exportWordDoc: function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          const txt = document.getElementById('frm-editor').value.trim();
+          if (!txt) { window.AppModules.AI.setStatus('frm-status', 'Chưa có nội dung công thức để xuất Word. Hãy bấm "AI Tổng hợp công thức" hoặc tự nhập.', true); return; }
+          const title = 'TỔNG HỢP CÔNG THỨC: ' + ctx.subjectName.toUpperCase() + ' LỚP ' + ctx.grade;
+          const sub = ctx.semLabel + (ctx.chapter ? (' — ' + ctx.chapter) : '');
+          const docHtml = this.buildWordHtml(title, sub, txt);
+          const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const slug = (ctx.subjectName + '_Lop' + ctx.grade + '_' + localDateStr()).replace(/[^a-zA-Z0-9_-]+/g, '_');
+          const a = document.createElement('a'); a.href = url; a.download = 'HAKStudy_CongThuc_' + slug + '.doc';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          window.AppModules.AI.setStatus('frm-status', 'Đã xuất file Word: HAKStudy_CongThuc_' + slug + '.doc', false);
+          return docHtml;
+        },
+        init: function () {
+          const self = this;
+          document.getElementById('btn-vid-youtube').addEventListener('click', function () { self.openYoutubeSearch(); });
+          document.getElementById('btn-vid-ai').addEventListener('click', function () { self.suggestVideosAI(); });
+          document.getElementById('form-save-video').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const title = document.getElementById('vid-save-title').value.trim();
+            const url = document.getElementById('vid-save-url').value.trim();
+            if (!title || !url) return;
+            const key = self.chapterKey();
+            window.AppState.update(function (d) {
+              if (!d.videoLinks) d.videoLinks = [];
+              d.videoLinks.unshift({ id: uid('vid'), key: key, title: title, url: url });
+            });
+            document.getElementById('vid-save-title').value = '';
+            document.getElementById('vid-save-url').value = '';
+          });
+          document.getElementById('vid-saved-list').addEventListener('click', function (e) {
+            const del = e.target.closest('button[data-vid-del]'); if (!del) return;
+            const id = del.getAttribute('data-vid-del');
+            window.AppState.update(function (d) { d.videoLinks = (d.videoLinks || []).filter(function (v) { return v.id !== id; }); });
+          });
+          document.getElementById('btn-formula-ai').addEventListener('click', function () { self.generateFormulasAI(); });
+          document.getElementById('btn-formula-save').addEventListener('click', function () {
+            self.saveFormulaSheet();
+            window.AppModules.AI.setStatus('frm-status', 'Đã lưu công thức của chương này!', false);
+          });
+          document.getElementById('btn-formula-word').addEventListener('click', function () { self.exportWordDoc(); });
+          document.getElementById('frm-editor').addEventListener('input', function () {
+            const prev = document.getElementById('frm-preview');
+            prev.textContent = this.value || 'Chưa có công thức cho chương này.';
+            window.AppModules.Utils.renderMath(prev);
+          });
+        },
+        render: function () {
+          const ctx = window.AppModules.Curriculum.getContext();
+          const label = ctx.subjectName + ' ' + ctx.grade + ' • ' + ctx.semLabel + (ctx.chapter ? (' • ' + ctx.chapter) : '');
+          document.getElementById('vid-ctx-label').textContent = label;
+          document.getElementById('frm-ctx-label').textContent = label;
+          const key = this.chapterKey();
+          const vids = (window.AppState.data.videoLinks || []).filter(function (v) { return v.key === key; });
+          document.getElementById('vid-saved-list').innerHTML = !vids.length
+            ? '<div class="muted">Chưa lưu video nào cho chương này.</div>'
+            : vids.map(function (v) {
+                return '<div class="item-card" style="padding:8px 10px;"><a href="' + esc(v.url) + '" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none;">' + esc(v.title) + '</a>' +
+                  '<button type="button" class="btn-danger btn-sm" data-vid-del="' + v.id + '" style="min-height:28px; padding:0 8px;">✕</button></div>';
+              }).join('');
+          const sheet = (window.AppState.data.formulaSheets || {})[key] || '';
+          const ed = document.getElementById('frm-editor');
+          if (ed.dataset.ctxKey !== key) {
+            ed.value = sheet;
+            ed.dataset.ctxKey = key;
+          }
+          const prev = document.getElementById('frm-preview');
+          prev.textContent = ed.value || 'Chưa có công thức cho chương này. Bấm "AI Tổng hợp công thức chương này" để tạo tự động.';
+          window.AppModules.Utils.renderMath(prev);
         }
       };
 
@@ -2207,7 +2513,7 @@
           document.getElementById('btn-fb-test-sync').addEventListener('click', function () { window.AppModules.Sync.testAndSyncNow(); });
           document.getElementById('btn-json-export').addEventListener('click', function () {
             const url = URL.createObjectURL(new Blob([JSON.stringify(window.AppState.data, null, 2)], { type: 'application/json' }));
-            const a = document.createElement('a'); a.href = url; a.download = 'aurastudy_backup_' + localDateStr() + '.json';
+            const a = document.createElement('a'); a.href = url; a.download = 'hakstudy_backup_' + localDateStr() + '.json';
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
           });
           document.getElementById('input-json-import').addEventListener('change', function () {
@@ -2251,16 +2557,28 @@
           window.AppState.runtime.activeView = viewId;
           document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === viewId); });
           document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === viewId); });
-          document.getElementById('hdr-title').textContent = this.titles[viewId] || 'AuraStudy';
+          document.getElementById('hdr-title').textContent = this.titles[viewId] || 'HAKStudy';
           const map = { 'view-vault': 0, 'view-ai': 1, 'view-schedule': 2, 'view-pomodoro': 3, 'view-settings': 4 };
           const pill = document.getElementById('mobile-morph-pill');
           if (pill && map[viewId] != null) pill.style.transform = 'translateX(' + (map[viewId] * 100) + '%)';
+        },
+        switchSubTab: function (group, targetId) {
+          const bar = document.querySelector('.seg-bar[data-seg-group="' + group + '"]');
+          if (!bar) return;
+          bar.querySelectorAll('.seg-btn').forEach(function (b) {
+            const tid = b.getAttribute('data-seg-target');
+            const on = tid === targetId;
+            b.classList.toggle('active', on);
+            const panel = document.getElementById(tid);
+            if (panel) panel.classList.toggle('active', on);
+          });
         },
         renderAll: function () {
           window.AppModules.Settings.render();
           window.AppModules.Curriculum.render();
           window.AppModules.ExamVault.render();
           window.AppModules.AI.render();
+          window.AppModules.StudyTools.render();
           window.AppModules.ScheduleAI.render();
         },
         init: function () {
@@ -2293,10 +2611,17 @@
           document.querySelectorAll('[data-view]').forEach(function (b) {
             b.addEventListener('click', function () { self.switchView(b.getAttribute('data-view')); });
           });
+          document.querySelectorAll('.seg-bar').forEach(function (bar) {
+            const grp = bar.getAttribute('data-seg-group');
+            bar.querySelectorAll('.seg-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () { self.switchSubTab(grp, btn.getAttribute('data-seg-target')); });
+            });
+          });
           window.AppModules.Sync.init();
           window.AppModules.Curriculum.init();
           window.AppModules.ExamVault.init();
           window.AppModules.AI.init();
+          window.AppModules.StudyTools.init();
           window.AppModules.ScheduleAI.init();
           window.AppModules.Pomodoro.init();
           window.AppModules.Settings.init();
