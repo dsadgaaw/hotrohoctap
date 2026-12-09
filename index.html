@@ -213,6 +213,12 @@
       background: var(--input-bg); border: 1px solid var(--border);
       min-height: 110px; max-height: 360px; overflow-y: auto;
     }
+    .remind-banner {
+      padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
 
     .item-card {
       padding: 12px 14px; border-radius: var(--radius-sm);
@@ -360,6 +366,7 @@
     <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="ic-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
     <symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></symbol>
+    <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
   </svg>
 
   <div class="aurora-bg" id="mesh-backdrop">
@@ -383,6 +390,7 @@
       <div style="margin-top:auto; padding:10px; border-top:1px solid var(--border);" class="muted">
         <div class="row"><span class="dot" style="background:var(--accent);"></span> Đồng bộ: <strong id="sb-sync">Cloud REST</strong></div>
         <div style="margin-top:4px;">Lỗi cần ôn: <strong class="mono" id="sb-mistake-cnt">0</strong></div>
+        <div id="sb-next-exam" style="margin-top:4px;">Kỳ thi tới: <strong>Chưa đặt</strong></div>
       </div>
     </aside>
 
@@ -403,6 +411,13 @@
       </header>
 
       <!-- THANH CHỌN NGỮ CẢNH ĐỒNG BỘ (MÔN • LỚP • HỌC KỲ • CHƯƠNG) -->
+      <div id="remind-banner" class="remind-banner hidden">
+        <div class="row"><svg class="ico" style="color:var(--accent);"><use href="#ic-bell"/></svg><strong id="remind-banner-text">Sắp đến giờ học!</strong></div>
+        <div class="row">
+          <button type="button" id="btn-remind-go-pomo" class="btn-primary btn-sm">Vào Pomodoro ngay</button>
+          <button type="button" id="btn-remind-dismiss" class="btn-sm">Đóng</button>
+        </div>
+      </div>
       <div class="glass ctx-bar">
         <select id="ctx-subject" aria-label="Môn học"></select>
         <select id="ctx-grade" aria-label="Lớp">
@@ -691,6 +706,7 @@
           <button type="button" class="seg-btn active" data-seg-target="sched-sub-tkb"><svg class="ico"><use href="#ic-book"/></svg> Thời Khóa Biểu Môn Học</button>
           <button type="button" class="seg-btn" data-seg-target="sched-sub-busy"><svg class="ico"><use href="#ic-calendar"/></svg> Giờ Bận Cố Định</button>
           <button type="button" class="seg-btn" data-seg-target="sched-sub-plan"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Thiết Kế Lịch Học</button>
+          <button type="button" class="seg-btn" data-seg-target="sched-sub-remind"><svg class="ico"><use href="#ic-bell"/></svg> Nhắc Lịch &amp; Thi Cử</button>
         </div>
 
         <!-- PHÂN MỤC 1: THỜI KHÓA BIỂU MÔN HỌC TRÊN TRƯỜNG (T2 - T7) -->
@@ -817,6 +833,49 @@
             </div>
             <div id="plan-status" class="status-bar hidden"></div>
             <div id="plan-grid" class="plan-grid"></div>
+          </div>
+        </div>
+
+        <!-- PHÂN MỤC 4: NHẮC LỊCH HỌC TỰ ĐỘNG & LỊCH THI CỬ -->
+        <div id="sched-sub-remind" class="sub-panel">
+          <div class="grid-2">
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-bell"/></svg> Nhắc Khi Gần Đến Giờ Học</h2>
+              <p class="muted" style="margin:0 0 10px;">Tự động kiểm tra lịch tự học AI hôm nay &amp; giờ học cố định để báo chuông + thông báo hệ thống trước khi vào ca.</p>
+              <div class="row" style="margin-bottom:10px;">
+                <label class="row" style="cursor:pointer;"><input type="checkbox" id="rem-enabled" checked style="width:18px; min-height:18px;"> Bật nhắc giờ học tự động</label>
+              </div>
+              <div class="field">
+                <label>Nhắc trước giờ học</label>
+                <select id="rem-lead-mins">
+                  <option value="5">Trước 5 phút</option>
+                  <option value="10" selected>Trước 10 phút</option>
+                  <option value="15">Trước 15 phút</option>
+                  <option value="30">Trước 30 phút</option>
+                </select>
+              </div>
+              <div class="row">
+                <button type="button" id="btn-rem-notif" class="btn-primary btn-sm"><svg class="ico"><use href="#ic-bell"/></svg> Bật thông báo trình duyệt</button>
+                <button type="button" id="btn-rem-test" class="btn-sm">Thử chuông nhắc</button>
+              </div>
+              <div id="rem-notif-status" class="muted" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-calendar"/></svg> Lịch Thi Cử &amp; Đếm Ngược</h2>
+              <form id="form-add-exam-rem">
+                <div class="grid-2">
+                  <div class="field"><label>Tên kỳ thi / Môn thi</label><input type="text" id="erem-title" placeholder="VD: Thi cuối kỳ Toán 11" required></div>
+                  <div class="field"><label>Ngày thi</label><input type="date" id="erem-date" required></div>
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label>Giờ thi (tùy chọn)</label><input type="time" id="erem-time" value="07:30"></div>
+                  <div class="field"><label>Ghi chú / Nội dung ôn</label><input type="text" id="erem-note" placeholder="VD: Chương I–V, mang máy tính"></div>
+                </div>
+                <button type="submit" class="btn-primary btn-sm">+ Thêm lịch thi</button>
+              </form>
+              <div id="exam-rem-list" style="margin-top:12px;"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1150,7 +1209,9 @@
           schoolTkb: [],
           aiStudyPlan: { goal: '', slotMins: 45, bedtime: '23:00', note: '', days: null },
           videoLinks: [],
-          formulaSheets: {}
+          formulaSheets: {},
+          examReminders: [],
+          reminderSettings: { enabled: true, leadMins: 10 }
         };
       }
 
@@ -1333,7 +1394,9 @@
             schoolTkb: Array.isArray(inc.schoolTkb) ? inc.schoolTkb.slice(0, 120) : [],
             aiStudyPlan: Object.assign({}, def.aiStudyPlan, inc.aiStudyPlan || {}),
             videoLinks: Array.isArray(inc.videoLinks) ? inc.videoLinks.slice(0, 120) : [],
-            formulaSheets: (inc.formulaSheets && typeof inc.formulaSheets === 'object') ? inc.formulaSheets : {}
+            formulaSheets: (inc.formulaSheets && typeof inc.formulaSheets === 'object') ? inc.formulaSheets : {},
+            examReminders: Array.isArray(inc.examReminders) ? inc.examReminders.slice(0, 60) : [],
+            reminderSettings: Object.assign({}, def.reminderSettings, inc.reminderSettings || {})
           });
           window.AppState.studyContext = window.AppState.data.studyContext;
         },
@@ -2822,6 +2885,160 @@
         }
       };
 
+      /* 7C. NHẮC LỊCH GẦN ĐẾN GIỜ HỌC & LỊCH THI CỬ (ĐẾM NGƯỢC THEO NGÀY NỘI ĐỊA) */
+      window.AppModules.Reminders = {
+        firedKeys: {},
+        activeGoal: '',
+        pollId: null,
+
+        daysUntil: function (ymd) {
+          const p = String(ymd || '').split('-').map(Number);
+          if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+          const now = new Date();
+          const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          const targetMid = new Date(p[0], p[1] - 1, p[2]).getTime();
+          return Math.round((targetMid - todayMid) / 86400000);
+        },
+        notify: function (title, body, goalForPomo) {
+          this.activeGoal = goalForPomo || title;
+          document.getElementById('remind-banner-text').textContent = title + (body ? (' — ' + body) : '');
+          document.getElementById('remind-banner').classList.remove('hidden');
+          window.AppModules.Utils.playBeep(740, 0.22, 2);
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              new Notification('HAKStudy: ' + title, { body: body || '' });
+            }
+          } catch (e) {}
+        },
+        checkUpcoming: function (nowDate) {
+          const rs = window.AppState.data.reminderSettings || { enabled: true, leadMins: 10 };
+          const d = nowDate || new Date();
+          const todayStr = localDateStr(d);
+          const dayNum = d.getDay();
+          const nowMin = d.getHours() * 60 + d.getMinutes();
+
+          // 1. Nhắc lịch học sắp tới (từ Lịch AI 7 ngày & Lịch cố định hôm nay)
+          if (rs.enabled) {
+            const lead = Math.max(1, Number(rs.leadMins) || 10);
+            const planDays = (window.AppState.data.aiStudyPlan && window.AppState.data.aiStudyPlan.days) || {};
+            const todaySlots = (Array.isArray(planDays[String(dayNum)]) ? planDays[String(dayNum)] : []).map(function (s) {
+              return { start: s.start, title: s.title, kind: 'Ca tự học' };
+            }).concat((window.AppState.data.timetable || []).filter(function (x) { return Number(x.day) === dayNum; }).map(function (x) {
+              return { start: x.start, title: x.title, kind: 'Lịch cố định' };
+            }));
+            const self = this;
+            todaySlots.forEach(function (sl) {
+              const sMin = hmToMin(sl.start);
+              const diff = sMin - nowMin;
+              const k = 'study|' + todayStr + '|' + sl.start + '|' + sl.title;
+              if (diff >= 0 && diff <= lead && !self.firedKeys[k]) {
+                self.firedKeys[k] = true;
+                self.notify('Sắp đến giờ học (' + sl.start + ')', sl.title + (diff > 0 ? (' — còn ' + diff + ' phút') : ' — Bắt đầu ngay!'), sl.title);
+              }
+            });
+          }
+
+          // 2. Nhắc kỳ thi sắp diễn ra (còn <= 3 ngày)
+          const exams = window.AppState.data.examReminders || [];
+          const self = this;
+          exams.forEach(function (ex) {
+            const left = self.daysUntil(ex.date);
+            if (left !== null && left >= 0 && left <= 3) {
+              const k = 'exam|' + todayStr + '|' + ex.id;
+              if (!self.firedKeys[k]) {
+                self.firedKeys[k] = true;
+                const when = left === 0 ? ('HÔM NAY lúc ' + (ex.time || '07:30')) : ('còn ' + left + ' ngày (' + ex.date + ')');
+                self.notify('Sắp thi: ' + ex.title, when + (ex.note ? (' • ' + ex.note) : ''), 'Ôn thi: ' + ex.title);
+              }
+            }
+          });
+        },
+        init: function () {
+          const self = this;
+          document.getElementById('rem-enabled').addEventListener('change', function () {
+            const on = this.checked;
+            window.AppState.update(function (d) { d.reminderSettings.enabled = on; });
+          });
+          document.getElementById('rem-lead-mins').addEventListener('change', function () {
+            const v = parseInt(this.value, 10) || 10;
+            window.AppState.update(function (d) { d.reminderSettings.leadMins = v; });
+          });
+          document.getElementById('btn-rem-notif').addEventListener('click', function () {
+            if (typeof Notification === 'undefined') {
+              document.getElementById('rem-notif-status').textContent = 'Trình duyệt này không hỗ trợ Web Notifications (nhắc trong app & chuông vẫn hoạt động).';
+              return;
+            }
+            Notification.requestPermission().then(function (p) {
+              document.getElementById('rem-notif-status').textContent = p === 'granted' ? 'Đã bật thông báo trình duyệt thành công!' : 'Bạn chưa cấp quyền thông báo trình duyệt.';
+            });
+          });
+          document.getElementById('btn-rem-test').addEventListener('click', function () {
+            self.notify('Thử chuông nhắc lịch học', 'Còn 10 phút nữa đến ca tự học của bạn!', 'Ca tự học tập trung');
+          });
+          document.getElementById('btn-remind-go-pomo').addEventListener('click', function () {
+            document.getElementById('remind-banner').classList.add('hidden');
+            if (self.activeGoal) document.getElementById('pomo-goal').value = self.activeGoal;
+            window.AppModules.Core.switchView('view-pomodoro');
+          });
+          document.getElementById('btn-remind-dismiss').addEventListener('click', function () {
+            document.getElementById('remind-banner').classList.add('hidden');
+          });
+          document.getElementById('form-add-exam-rem').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const title = document.getElementById('erem-title').value.trim();
+            const date = document.getElementById('erem-date').value;
+            const time = document.getElementById('erem-time').value || '07:30';
+            const note = document.getElementById('erem-note').value.trim();
+            if (!title || !date) return;
+            window.AppState.update(function (d) {
+              if (!d.examReminders) d.examReminders = [];
+              d.examReminders.push({ id: uid('erem'), title: title, date: date, time: time, note: note });
+            });
+            document.getElementById('erem-title').value = '';
+            document.getElementById('erem-note').value = '';
+          });
+          document.getElementById('exam-rem-list').addEventListener('click', function (e) {
+            const del = e.target.closest('button[data-erem-del]'); if (!del) return;
+            const id = del.getAttribute('data-erem-del');
+            window.AppState.update(function (d) { d.examReminders = (d.examReminders || []).filter(function (x) { return x.id !== id; }); });
+          });
+          this.checkUpcoming();
+          this.pollId = setInterval(function () { self.checkUpcoming(); }, 15000);
+        },
+        render: function () {
+          const rs = window.AppState.data.reminderSettings || { enabled: true, leadMins: 10 };
+          document.getElementById('rem-enabled').checked = rs.enabled !== false;
+          document.getElementById('rem-lead-mins').value = String(rs.leadMins || 10);
+          if (typeof Notification !== 'undefined') {
+            const st = Notification.permission === 'granted' ? 'Thông báo trình duyệt: Đang bật' : (Notification.permission === 'denied' ? 'Thông báo trình duyệt: Đang bị chặn' : 'Bấm nút trên để cấp quyền thông báo nền.');
+            document.getElementById('rem-notif-status').textContent = st;
+          }
+          const self = this;
+          const list = (window.AppState.data.examReminders || []).slice().sort(function (a, b) {
+            return String(a.date || '').localeCompare(String(b.date || ''));
+          });
+          const upcoming = list.filter(function (x) { const l = self.daysUntil(x.date); return l !== null && l >= 0; });
+          const sbEl = document.getElementById('sb-next-exam');
+          if (upcoming.length) {
+            const nx = upcoming[0], dLeft = self.daysUntil(nx.date);
+            sbEl.innerHTML = 'Kỳ thi tới: <strong style="color:' + (dLeft <= 3 ? 'var(--danger)' : (dLeft <= 7 ? 'var(--warn)' : 'var(--ok)')) + ';">' + esc(nx.title.slice(0, 18)) + ' (' + (dLeft === 0 ? 'Hôm nay' : ('còn ' + dLeft + ' ngày')) + ')</strong>';
+          } else {
+            sbEl.innerHTML = 'Kỳ thi tới: <strong>Chưa đặt</strong>';
+          }
+          document.getElementById('exam-rem-list').innerHTML = !list.length
+            ? '<div class="muted">Chưa có lịch thi nào. Hãy thêm ngày thi để app tự đếm ngược và nhắc ôn tập.</div>'
+            : list.map(function (ex) {
+                const left = self.daysUntil(ex.date);
+                const badge = left === null ? '' : (left < 0 ? 'Đã qua' : (left === 0 ? 'Hôm nay!' : ('Còn ' + left + ' ngày')));
+                const col = left === null || left < 0 ? 'var(--muted)' : (left <= 3 ? 'var(--danger)' : (left <= 7 ? 'var(--warn)' : 'var(--ok)'));
+                return '<div class="item-card">' +
+                  '<div><span class="pill mono" style="border-color:' + col + '; color:' + col + ';">' + esc(badge) + '</span> <strong>' + esc(ex.title) + '</strong>' +
+                    '<div class="muted">' + esc(ex.date) + (ex.time ? (' • ' + esc(ex.time)) : '') + (ex.note ? (' • ' + esc(ex.note)) : '') + '</div></div>' +
+                  '<button type="button" class="btn-danger btn-sm" data-erem-del="' + ex.id + '">Xóa</button></div>';
+              }).join('');
+        }
+      };
+
       /* 8. SETTINGS & PERSONALIZATION */
       window.AppModules.Settings = {
         init: function () {
@@ -2939,6 +3156,7 @@
           window.AppModules.AI.render();
           window.AppModules.StudyTools.render();
           window.AppModules.ScheduleAI.render();
+          window.AppModules.Reminders.render();
         },
         init: function () {
           const self = this;
@@ -2982,6 +3200,7 @@
           window.AppModules.AI.init();
           window.AppModules.StudyTools.init();
           window.AppModules.ScheduleAI.init();
+          window.AppModules.Reminders.init();
           window.AppModules.Pomodoro.init();
           window.AppModules.Settings.init();
           this.renderAll();
