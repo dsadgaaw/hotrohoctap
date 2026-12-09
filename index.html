@@ -242,13 +242,23 @@
 
     /* AI CHAT */
     .chat-log {
-      max-height: 300px; overflow-y: auto; padding: 10px; border-radius: var(--radius-sm);
-      background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 8px;
-      display: flex; flex-direction: column; gap: 8px;
+      height: 360px; max-height: 55dvh; overflow-y: auto; overflow-x: hidden;
+      padding: 12px; border-radius: var(--radius-sm);
+      background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+      scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.5) rgba(255, 255, 255, 0.04);
     }
-    .chat-msg { padding: 9px 12px; border-radius: 14px; max-width: 90%; font-size: 13.5px; line-height: 1.55; }
+    .chat-log::-webkit-scrollbar { width: 8px; }
+    .chat-log::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 99px; }
+    .chat-log::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 99px; }
+    .chat-log::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.75); }
+    .chat-msg {
+      flex-shrink: 0; padding: 10px 14px; border-radius: 14px; max-width: 88%;
+      font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+      overflow: visible;
+    }
     .chat-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-    .chat-msg.ai { align-self: flex-start; background: var(--glass-strong); border: 1px solid var(--border); }
+    .chat-msg.ai { align-self: flex-start; background: var(--glass-strong); border: 1px solid var(--border-hi); }
 
     /* QUICK DRILL & OMR */
     .drill-card { padding: 14px; border-radius: var(--radius-sm); background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 10px; }
@@ -1834,9 +1844,10 @@
         renderChat: function (el) {
           if (!el) return;
           el.innerHTML = !this.chatHistory.length
-            ? '<div class="muted">Chọn 1 đề trong Kho Đề (hoặc chụp ảnh đề) rồi nhắn câu bạn muốn AI giảng...</div>'
-            : this.chatHistory.slice(-14).map(function (m) {
-                return '<div class="chat-msg ' + m.role + ' math-box">' + esc(m.text) + '</div>';
+            ? '<div class="muted">Hỏi AI bất kỳ câu hỏi nào, hoặc chọn đề/chụp ảnh để AI giảng chi tiết...</div>'
+            : this.chatHistory.slice(-24).map(function (m) {
+                const html = esc(m.text).replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+                return '<div class="chat-msg ' + m.role + '">' + html + '</div>';
               }).join('');
           el.scrollTop = el.scrollHeight;
           window.AppModules.Utils.renderMath(el);
