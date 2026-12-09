@@ -685,68 +685,139 @@
         </div>
       </section>
 
-      <!-- TAB 3: BẢNG THỜI GIAN BIỂU CỐ ĐỊNH & AI THIẾT KẾ LỊCH HỌC -->
+      <!-- TAB 3: THỜI KHÓA BIỂU MÔN HỌC, GIỜ BẬN CỐ ĐỊNH & AI THIẾT KẾ LỊCH HỌC -->
       <section id="view-schedule" class="view">
-        <div class="glass">
-          <h2><svg class="ico"><use href="#ic-calendar"/></svg> Bảng Thời Gian Biểu Cố Định Hàng Tuần</h2>
-          <p class="muted" style="margin:0 0 10px;">Nhập lịch đi học chính khóa, học thêm và các khung giờ bận cố định theo từng thứ để AI tìm chính xác khoảng trống trong tuần.</p>
-          <form id="form-add-tt" class="grid-3" style="align-items:end; margin-bottom:12px;">
-            <div class="field" style="margin:0;">
-              <label>Thứ trong tuần</label>
-              <select id="tt-day">
-                <option value="1">Thứ 2</option>
-                <option value="2">Thứ 3</option>
-                <option value="3">Thứ 4</option>
-                <option value="4">Thứ 5</option>
-                <option value="5">Thứ 6</option>
-                <option value="6">Thứ 7</option>
-                <option value="0">Chủ nhật</option>
-              </select>
-            </div>
-            <div class="field" style="margin:0;"><label>Bắt đầu</label><input type="time" id="tt-start" value="07:00" required></div>
-            <div class="field" style="margin:0;"><label>Kết thúc</label><input type="time" id="tt-end" value="11:30" required></div>
-            <div class="field" style="margin:0; grid-column:1 / -1;">
+        <div class="seg-bar" data-seg-group="sched">
+          <button type="button" class="seg-btn active" data-seg-target="sched-sub-tkb"><svg class="ico"><use href="#ic-book"/></svg> Thời Khóa Biểu Môn Học</button>
+          <button type="button" class="seg-btn" data-seg-target="sched-sub-busy"><svg class="ico"><use href="#ic-calendar"/></svg> Giờ Bận Cố Định</button>
+          <button type="button" class="seg-btn" data-seg-target="sched-sub-plan"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Thiết Kế Lịch Học</button>
+        </div>
+
+        <!-- PHÂN MỤC 1: THỜI KHÓA BIỂU MÔN HỌC TRÊN TRƯỜNG (T2 - T7) -->
+        <div id="sched-sub-tkb" class="sub-panel active">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-book"/></svg> Thời Khóa Biểu Các Môn Trên Trường</h2>
+                <div class="muted">Nhập các môn học từ Thứ 2 đến Thứ 7 (hoặc chụp ảnh TKB để AI tự điền) để AI phân tích lịch ôn &amp; soạn bài theo từng môn.</div>
+              </div>
               <div class="row">
-                <input type="text" id="tt-title" placeholder="VD: Học chính khóa trên trường / Học thêm Toán..." style="flex:1;" required>
-                <button type="submit" class="btn-primary">+ Thêm vào bảng</button>
+                <label class="btn-sm" style="display:inline-flex; align-items:center; gap:6px; padding:0 11px; min-height:38px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:12.5px; font-weight:700;">
+                  <svg class="ico"><use href="#ic-camera"/></svg> Chụp ảnh TKB (AI tự nhập)
+                  <input type="file" id="tkb-snap-file" accept="image/*" capture="environment" class="hidden">
+                </label>
+                <button type="button" id="btn-tkb-go-plan" class="btn-primary btn-sm">Phân tích bằng AI →</button>
               </div>
             </div>
-          </form>
+            <div id="tkb-status" class="status-bar hidden"></div>
 
-          <div class="tt-wrap">
-            <table class="tt-table">
-              <thead>
-                <tr><th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th><th>Thứ 7</th><th>Chủ nhật</th></tr>
-              </thead>
-              <tbody>
-                <tr id="tt-table-row"></tr>
-              </tbody>
-            </table>
+            <form id="form-add-tkb" class="grid-3" style="align-items:end; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label>Thứ</label>
+                <select id="tkb-day">
+                  <option value="1">Thứ 2</option>
+                  <option value="2">Thứ 3</option>
+                  <option value="3">Thứ 4</option>
+                  <option value="4">Thứ 5</option>
+                  <option value="5">Thứ 6</option>
+                  <option value="6">Thứ 7</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Buổi</label>
+                <select id="tkb-session">
+                  <option value="Sáng">Sáng</option>
+                  <option value="Chiều">Chiều</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Môn học (có thể nhập nhiều môn cách nhau bằng dấu phẩy)</label>
+                <div class="row">
+                  <input type="text" id="tkb-subject" placeholder="VD: Toán, Vật lí, Tiếng Anh..." style="flex:1;" required>
+                  <button type="submit" class="btn-primary">+ Thêm</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="tt-wrap">
+              <table class="tt-table">
+                <thead>
+                  <tr><th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th><th>Thứ 7</th></tr>
+                </thead>
+                <tbody>
+                  <tr id="tkb-table-row"></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <div class="glass">
-          <div class="row-between" style="margin-bottom:10px;">
-            <div>
-              <h2 style="margin:0;"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Phân Tích &amp; Thiết Kế Lịch Tự Học Tại Nhà</h2>
-              <div class="muted">AI tự đọc bảng lịch cố định ở trên, lọc khung giờ rảnh từng ngày và sắp xếp lịch tự học hợp lý.</div>
+        <!-- PHÂN MỤC 2: GIỜ BẬN CỐ ĐỊNH HÀNG TUẦN -->
+        <div id="sched-sub-busy" class="sub-panel">
+          <div class="glass">
+            <h2><svg class="ico"><use href="#ic-calendar"/></svg> Bảng Giờ Bận Cố Định Hàng Tuần</h2>
+            <p class="muted" style="margin:0 0 10px;">Nhập giờ đi học chính khóa, học thêm và các khung giờ bận cố định để AI chỉ xếp lịch tự học vào giờ rảnh.</p>
+            <form id="form-add-tt" class="grid-3" style="align-items:end; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label>Thứ trong tuần</label>
+                <select id="tt-day">
+                  <option value="1">Thứ 2</option>
+                  <option value="2">Thứ 3</option>
+                  <option value="3">Thứ 4</option>
+                  <option value="4">Thứ 5</option>
+                  <option value="5">Thứ 6</option>
+                  <option value="6">Thứ 7</option>
+                  <option value="0">Chủ nhật</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;"><label>Bắt đầu</label><input type="time" id="tt-start" value="07:00" required></div>
+              <div class="field" style="margin:0;"><label>Kết thúc</label><input type="time" id="tt-end" value="11:30" required></div>
+              <div class="field" style="margin:0; grid-column:1 / -1;">
+                <div class="row">
+                  <input type="text" id="tt-title" placeholder="VD: Học chính khóa trên trường / Học thêm Toán..." style="flex:1;" required>
+                  <button type="submit" class="btn-primary">+ Thêm vào bảng</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="tt-wrap">
+              <table class="tt-table">
+                <thead>
+                  <tr><th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th><th>Thứ 7</th><th>Chủ nhật</th></tr>
+                </thead>
+                <tbody>
+                  <tr id="tt-table-row"></tr>
+                </tbody>
+              </table>
             </div>
-            <button type="button" id="btn-ai-design-plan" class="btn-primary">AI Thiết Kế Lịch 7 Ngày</button>
           </div>
-          <div class="grid-3">
-            <div class="field"><label>Mục tiêu học tuần này</label><input type="text" id="plan-goal" placeholder="VD: Ưu tiên Toán 11 HK1 & Vật lí Dao động"></div>
-            <div class="field">
-              <label>Thời lượng mỗi ca tự học</label>
-              <select id="plan-slot-mins">
-                <option value="30">30 phút</option>
-                <option value="45" selected>45 phút</option>
-                <option value="60">60 phút</option>
-              </select>
+        </div>
+
+        <!-- PHÂN MỤC 3: AI PHÂN TÍCH TKB & THIẾT KẾ LỊCH TỰ HỌC CÁC MÔN -->
+        <div id="sched-sub-plan" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-sparkles"/></svg> AI Phân Tích Thời Khóa Biểu &amp; Thiết Kế Lịch Học</h2>
+                <div class="muted" id="plan-input-summary">AI tự kết hợp Thời Khóa Biểu môn học + Giờ bận cố định để xếp lịch soạn bài &amp; ôn tập từng môn.</div>
+              </div>
+              <button type="button" id="btn-ai-design-plan" class="btn-primary">AI Phân Tích TKB &amp; Thiết Kế Lịch</button>
             </div>
-            <div class="field"><label>Giờ đi ngủ (không xếp lịch sau giờ này)</label><input type="time" id="plan-bedtime" value="23:00"></div>
+            <div class="grid-3">
+              <div class="field"><label>Mục tiêu học tuần này</label><input type="text" id="plan-goal" placeholder="VD: Ưu tiên Toán 11 & Vật lí, ôn bài trước hôm có tiết"></div>
+              <div class="field">
+                <label>Thời lượng mỗi ca tự học</label>
+                <select id="plan-slot-mins">
+                  <option value="30">30 phút</option>
+                  <option value="45" selected>45 phút</option>
+                  <option value="60">60 phút</option>
+                </select>
+              </div>
+              <div class="field"><label>Giờ đi ngủ (không xếp lịch sau giờ này)</label><input type="time" id="plan-bedtime" value="23:00"></div>
+            </div>
+            <div id="plan-status" class="status-bar hidden"></div>
+            <div id="plan-grid" class="plan-grid"></div>
           </div>
-          <div id="plan-status" class="status-bar hidden"></div>
-          <div id="plan-grid" class="plan-grid"></div>
         </div>
       </section>
 
@@ -1076,6 +1147,7 @@
             { id: 'tt_4', day: 4, start: '07:00', end: '11:30', title: 'Học chính khóa' },
             { id: 'tt_5', day: 5, start: '07:00', end: '11:30', title: 'Học chính khóa' }
           ],
+          schoolTkb: [],
           aiStudyPlan: { goal: '', slotMins: 45, bedtime: '23:00', note: '', days: null },
           videoLinks: [],
           formulaSheets: {}
@@ -1258,6 +1330,7 @@
             exams: Array.isArray(inc.exams) ? inc.exams : def.exams,
             mistakes: Array.isArray(inc.mistakes) ? inc.mistakes.slice(0, 120) : [],
             timetable: Array.isArray(inc.timetable) ? inc.timetable : def.timetable,
+            schoolTkb: Array.isArray(inc.schoolTkb) ? inc.schoolTkb.slice(0, 120) : [],
             aiStudyPlan: Object.assign({}, def.aiStudyPlan, inc.aiStudyPlan || {}),
             videoLinks: Array.isArray(inc.videoLinks) ? inc.videoLinks.slice(0, 120) : [],
             formulaSheets: (inc.formulaSheets && typeof inc.formulaSheets === 'object') ? inc.formulaSheets : {}
@@ -2121,12 +2194,18 @@
 
         buildLocalPlan: function (slotMins, bedtimeMin) {
           const subjs = window.AppState.data.subjects || [];
+          const tkb = window.AppState.data.schoolTkb || [];
           const ctx = window.AppModules.Curriculum.getContext();
           const days = {};
           const self = this;
           let idx = 0;
           this.dayOrder.forEach(function (d) {
             const wins = self.computeFreeWindows(d, bedtimeMin);
+            const nextDay = d === 0 ? 1 : (d === 6 ? 1 : d + 1);
+            const tomorrowSubs = tkb.filter(function (x) { return Number(x.day) === nextDay; }).map(function (x) { return x.subject; });
+            const todaySubs = tkb.filter(function (x) { return Number(x.day) === d; }).map(function (x) { return x.subject; });
+            const pool = tomorrowSubs.map(function (s) { return { title: 'Soạn & chuẩn bị môn ' + s + ' (học ngày mai)', subName: s }; })
+              .concat(todaySubs.map(function (s) { return { title: 'Ôn lại & làm bài tập môn ' + s + ' (vừa học)', subName: s }; }));
             const slots = [];
             wins.forEach(function (w) {
               let c = w.s;
@@ -2134,16 +2213,44 @@
                 if (c >= 11 * 60 + 45 && c < 13 * 60 + 30) { c = 13 * 60 + 30; continue; }
                 if (c >= 18 * 60 && c < 19 * 60) { c = 19 * 60; continue; }
                 if (c + slotMins > w.e) break;
-                const sub = subjs[idx % subjs.length] || { id: 'sub_math', name: 'Toán' };
-                const chs = window.AppModules.Curriculum.getChapters(ctx.grade, sub.id, ctx.semester);
-                slots.push({ start: minToHm(c), end: minToHm(c + slotMins), subjectId: sub.id, title: 'Tự học ' + sub.name + ' ' + ctx.grade + (chs[0] ? (' — ' + chs[0]) : '') });
-                idx++;
+                if (pool.length) {
+                  const pick = pool[slots.length % pool.length];
+                  const matchedSub = subjs.find(function (s) { return pick.subName.toLowerCase().indexOf(s.name.toLowerCase()) !== -1; });
+                  slots.push({ start: minToHm(c), end: minToHm(c + slotMins), subjectId: matchedSub ? matchedSub.id : 'sub_math', title: pick.title });
+                } else {
+                  const sub = subjs[idx % subjs.length] || { id: 'sub_math', name: 'Toán' };
+                  const chs = window.AppModules.Curriculum.getChapters(ctx.grade, sub.id, ctx.semester);
+                  slots.push({ start: minToHm(c), end: minToHm(c + slotMins), subjectId: sub.id, title: 'Tự học ' + sub.name + ' ' + ctx.grade + (chs[0] ? (' — ' + chs[0]) : '') });
+                  idx++;
+                }
                 c += slotMins + 15;
               }
             });
             days[String(d)] = slots;
           });
-          return { note: 'Lịch tự học 7 ngày tự động lấp khung giờ rảnh từ bảng thời gian biểu cố định của bạn.', days: days };
+          return {
+            note: tkb.length
+              ? 'Đã phân tích ' + tkb.length + ' môn trên Thời Khóa Biểu và xếp lịch soạn bài trước hôm có tiết + ôn tập theo giờ rảnh.'
+              : 'Lịch tự học 7 ngày tự động lấp khung giờ rảnh từ bảng thời gian biểu cố định của bạn.',
+            days: days
+          };
+        },
+
+        snapTkbAI: async function (imgObj) {
+          if (!imgObj) return;
+          window.AppModules.AI.setStatus('tkb-status', 'AI đang đọc ảnh Thời Khóa Biểu và trích xuất các môn từ Thứ 2 đến Thứ 7...', false);
+          try {
+            const prompt = 'Đọc kỹ ảnh Thời Khóa Biểu học sinh này và trích xuất toàn bộ các môn học theo từng thứ (1=Thứ 2, 2=Thứ 3, 3=Thứ 4, 4=Thứ 5, 5=Thứ 6, 6=Thứ 7) và buổi ("Sáng" hoặc "Chiều"). Trả về JSON thuần: {"items":[{"day":1,"session":"Sáng","subject":"Toán"},{"day":1,"session":"Sáng","subject":"Ngữ văn"}]}';
+            const res = await window.AppModules.AI.callGemini(prompt, true, imgObj);
+            const items = Array.isArray(res && res.items) ? res.items : [];
+            if (!items.length) throw new Error('Không đọc được môn học nào từ ảnh TKB, hãy chụp rõ hơn hoặc nhập tay.');
+            window.AppState.update(function (d) {
+              d.schoolTkb = items.filter(function (x) { return x && x.subject; }).map(function (x) {
+                return { id: uid('tkb'), day: Math.min(6, Math.max(1, Number(x.day) || 1)), session: x.session === 'Chiều' ? 'Chiều' : 'Sáng', subject: String(x.subject).trim() };
+              });
+            });
+            window.AppModules.AI.setStatus('tkb-status', 'AI đã nhập xong ' + items.length + ' môn từ ảnh Thời Khóa Biểu! Bấm "Phân tích bằng AI" để thiết kế lịch học.', false);
+          } catch (e) { window.AppModules.AI.setStatus('tkb-status', e.message, true); }
         },
 
         designPlan: async function () {
@@ -2152,18 +2259,29 @@
           const bedtime = document.getElementById('plan-bedtime').value || '23:00';
           const bedtimeMin = hmToMin(bedtime);
           const btn = document.getElementById('btn-ai-design-plan'); btn.disabled = true;
-          window.AppModules.AI.setStatus('plan-status', 'AI đang đọc bảng thời gian biểu cố định và thiết kế lịch tự học 7 ngày...', false);
+          window.AppModules.AI.setStatus('plan-status', 'AI đang phân tích Thời Khóa Biểu các môn + khung giờ rảnh để thiết kế lịch tự học 7 ngày...', false);
           try {
             let plan = null;
             if ((window.AppState.settings.geminiApiKey || '').trim()) {
               const self = this;
               const ctx = window.AppModules.Curriculum.getContext();
+              const tkb = window.AppState.data.schoolTkb || [];
+              const tkbText = [1, 2, 3, 4, 5, 6].map(function (d) {
+                const list = tkb.filter(function (x) { return Number(x.day) === d; }).map(function (x) { return x.subject + ' (' + x.session + ')'; }).join(', ');
+                return self.dayNames[d] + ': ' + (list || 'chưa nhập');
+              }).join('\n');
               const freeText = this.dayOrder.map(function (d) {
                 const ws = self.computeFreeWindows(d, bedtimeMin).map(function (w) { return minToHm(w.s) + '-' + minToHm(w.e); }).join(', ');
                 return self.dayNames[d] + ' (key="' + d + '"): rảnh [' + (ws || 'ít giờ trống') + ']';
               }).join('\n');
               const subList = (window.AppState.data.subjects || []).map(function (s) { return s.id + ':' + s.name; }).join(', ');
-              const prompt = 'Thiết kế lịch TỰ HỌC TẠI NHÀ 7 ngày cho học sinh Lớp ' + ctx.grade + ' (' + ctx.semLabel + ').\nMục tiêu: ' + (goal || 'Cân bằng các môn, tăng điểm bài kiểm tra') + '\nThời lượng 1 ca: ' + slotMins + ' phút, trước giờ ngủ ' + bedtime + '.\nMôn (id:tên): ' + subList + '\nKHUNG GIỜ RẢNH ĐÃ LỌC TỪ BẢNG LỊCH CỐ ĐỊNH:\n' + freeText + '\nChỉ xếp ca nằm trong khung giờ rảnh (tránh giờ ăn trưa 12:00-13:15 & ăn tối 18:00-19:00), xen kẽ môn tính toán & ghi nhớ. Trả về JSON: {"note":"Lời khuyên ngắn 1 câu","days":{"1":[{"start":"14:30","end":"15:15","subjectId":"sub_math","title":"..."}],"2":[],"3":[],"4":[],"5":[],"6":[],"0":[]}}';
+              const prompt = 'Bạn là cố vấn học tập AI. Hãy phân tích THỜI KHÓA BIỂU TRÊN TRƯỜNG và KHUNG GIỜ RẢNH dưới đây để thiết kế lịch TỰ HỌC TẠI NHÀ 7 ngày cho học sinh Lớp ' + ctx.grade + ' (' + ctx.semLabel + ').\n' +
+                'Mục tiêu: ' + (goal || 'Cân bằng các môn, chuẩn bị bài trước hôm có tiết và ôn tập môn trọng tâm') + '\n' +
+                'Thời lượng 1 ca: ' + slotMins + ' phút, không xếp sau giờ ngủ ' + bedtime + '.\n' +
+                'Mã môn (id:tên): ' + subList + '\n' +
+                'THỜI KHÓA BIỂU CÁC MÔN TRÊN TRƯỜNG:\n' + tkbText + '\n' +
+                'KHUNG GIỜ RẢNH ĐÃ LỌC TỪ BẢNG LỊCH CỐ ĐỊNH:\n' + freeText + '\n' +
+                'QUY TẮC THIẾT KẾ:\n1. Dựa vào TKB: xếp ca chuẩn bị bài/làm bài tập vào chiều hoặc tối HÔM TRƯỚC ngày có tiết môn đó, và xếp ca củng cố sau buổi học.\n2. Chỉ xếp trong khung giờ rảnh (tránh 12:00-13:15 và 18:00-19:00), xen kẽ môn tính toán với môn ghi nhớ.\nTrả về JSON: {"note":"Nhận xét ngắn 1-2 câu về phân bổ môn từ TKB","days":{"1":[{"start":"14:30","end":"15:15","subjectId":"sub_math","title":"..."}],"2":[],"3":[],"4":[],"5":[],"6":[],"0":[]}}';
               try {
                 const res = await window.AppModules.AI.callGemini(prompt, true);
                 if (res && res.days) plan = res;
@@ -2173,12 +2291,38 @@
             window.AppState.update(function (d) {
               d.aiStudyPlan = { goal: goal, slotMins: slotMins, bedtime: bedtime, note: plan.note || '', days: plan.days };
             });
-            window.AppModules.AI.setStatus('plan-status', plan.note || 'Đã thiết kế xong lịch tự học 7 ngày!', false);
+            window.AppModules.AI.setStatus('plan-status', plan.note || 'Đã thiết kế xong lịch tự học 7 ngày theo Thời Khóa Biểu!', false);
           } finally { btn.disabled = false; }
         },
 
         init: function () {
           const self = this;
+          document.getElementById('form-add-tkb').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const day = parseInt(document.getElementById('tkb-day').value, 10);
+            const session = document.getElementById('tkb-session').value;
+            const raw = document.getElementById('tkb-subject').value.trim();
+            if (!raw) return;
+            const list = raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            window.AppState.update(function (d) {
+              if (!d.schoolTkb) d.schoolTkb = [];
+              list.forEach(function (subj) { d.schoolTkb.push({ id: uid('tkb'), day: day, session: session, subject: subj }); });
+            });
+            document.getElementById('tkb-subject').value = '';
+          });
+          document.getElementById('tkb-table-row').addEventListener('click', function (e) {
+            const del = e.target.closest('button[data-tkb-del]'); if (!del) return;
+            const id = del.getAttribute('data-tkb-del');
+            window.AppState.update(function (d) { d.schoolTkb = (d.schoolTkb || []).filter(function (x) { return x.id !== id; }); });
+          });
+          document.getElementById('tkb-snap-file').addEventListener('change', function () {
+            const f = this.files && this.files[0]; if (!f) return;
+            window.AppModules.Utils.compressImage(f, 1024, 0.78).then(function (img) { self.snapTkbAI(img); }).catch(function () {});
+            this.value = '';
+          });
+          document.getElementById('btn-tkb-go-plan').addEventListener('click', function () {
+            window.AppModules.Core.switchSubTab('sched', 'sched-sub-plan');
+          });
           document.getElementById('form-add-tt').addEventListener('submit', function (e) {
             e.preventDefault();
             const day = parseInt(document.getElementById('tt-day').value, 10);
@@ -2204,7 +2348,19 @@
         },
 
         render: function () {
+          const tkb = window.AppState.data.schoolTkb || [];
+          document.getElementById('tkb-table-row').innerHTML = [1, 2, 3, 4, 5, 6].map(function (d) {
+            const items = tkb.filter(function (x) { return Number(x.day) === d; });
+            return '<td>' + (!items.length ? '<span class="muted">Trống</span>' : items.map(function (it) {
+              return '<div style="margin-bottom:6px; padding:6px 8px; border-radius:10px; background:var(--input-bg); border:1px solid var(--border);">' +
+                '<div class="row-between"><span class="muted" style="font-size:11px;">' + esc(it.session || 'Sáng') + '</span>' +
+                '<button type="button" class="btn-danger btn-sm" data-tkb-del="' + it.id + '" style="min-height:22px; padding:0 6px;">✕</button></div>' +
+                '<strong style="font-size:12.5px;">' + esc(it.subject) + '</strong></div>';
+            }).join('')) + '</td>';
+          }).join('');
+
           const tt = window.AppState.data.timetable || [];
+          document.getElementById('plan-input-summary').textContent = 'Đang nạp ' + tkb.length + ' môn trên Thời Khóa Biểu + ' + tt.length + ' khung giờ bận cố định để AI phân tích.';
           document.getElementById('tt-table-row').innerHTML = this.dayOrder.map(function (d) {
             const items = tt.filter(function (x) { return Number(x.day) === d; }).sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
             return '<td>' + (!items.length ? '<span class="muted">Trống</span>' : items.map(function (it) {
