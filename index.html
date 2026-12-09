@@ -2455,16 +2455,130 @@
             d.formulaSheets[key] = txt;
           });
         },
+        latexToWordHtml: function (raw) {
+          let s = String(raw || '');
+          // Convert escaped HTML special chars first, keep $ and \ intact for math parsing
+          const escBase = function (str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          };
+          const readGroup = function (str, pos) {
+            while (pos < str.length && str[pos] === ' ') pos++;
+            if (pos >= str.length) return { val: '', end: pos };
+            if (str[pos] === '{') {
+              let depth = 0, i = pos;
+              for (; i < str.length; i++) {
+                if (str[i] === '{') depth++;
+                else if (str[i] === '}') { depth--; if (depth === 0) return { val: str.slice(pos + 1, i), end: i + 1 }; }
+              }
+              return { val: str.slice(pos + 1), end: str.length };
+            }
+            if (str[pos] === '\\') {
+              const m = str.slice(pos).match(/^\\[a-zA-Z]+/);
+              if (m) return { val: m[0], end: pos + m[0].length };
+            }
+            return { val: str[pos], end: pos + 1 };
+          };
+          const convertMath = function (expr) {
+            let t = String(expr || '').trim();
+            // Unwrap \text{}, \mathrm{}, \mathbf{}, \operatorname{}
+            t = t.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}/g, '$1');
+            t = t.replace(/\\mathbb\s*\{([RNZQC])\}/g, function (_, c) {
+              return { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[c] || c;
+            });
+            t = t.replace(/\\left\s*([()\[\]|.])|\\right\s*([()\[\]|.])/g, function (_, a, b) {
+              const ch = a || b; return ch === '.' ? '' : ch;
+            });
+            t = t.replace(/\\(?:left|right)\s*\\(\{|\})/g, '$1');
+            t = t.replace(/\\(?:,|;|!|quad|qquad| )/g, ' ');
+            t = t.replace(/\\displaystyle\b/g, '');
+
+            // Handle \frac{a}{b} and \dfrac{a}{b}
+            let guard = 0;
+            while (/\\d?frac\b/.test(t) && guard++ < 25) {
+              const idx = t.search(/\\d?frac\b/);
+              const mLen = t.slice(idx).match(/^\\d?frac/)[0].length;
+              const g1 = readGroup(t, idx + mLen);
+              const g2 = readGroup(t, g1.end);
+              const num = convertMath(g1.val), den = convertMath(g2.val);
+              const simple = num.replace(/<[^>]+>/g, '').length <= 6 && den.replace(/<[^>]+>/g, '').length <= 6;
+              const rep = simple ? ('<sup>' + num + '</sup>&frasl;<sub>' + den + '</sub>') : ('(' + num + ') / (' + den + ')');
+              t = t.slice(0, idx) + rep + t.slice(g2.end);
+            }
+            // Handle \sqrt[n]{x} and \sqrt{x}
+            guard = 0;
+            while (/\\sqrt\b/.test(t) && guard++ < 20) {
+              const idx = t.search(/\\sqrt\b/);
+              let pos = idx + 5, root = '';
+              if (t[pos] === '[') {
+                const close = t.indexOf(']', pos);
+                if (close !== -1) { root = convertMath(t.slice(pos + 1, close)); pos = close + 1; }
+              }
+              const g = readGroup(t, pos);
+              const inner = convertMath(g.val);
+              const rep = (root ? ('<sup>' + root + '</sup>') : '') + '√(' + inner + ')';
+              t = t.slice(0, idx) + rep + t.slice(g.end);
+            }
+            // Handle \vec / \overrightarrow / \overline
+            t = t.replace(/\\(?:overrightarrow|vec)\s*\{([^{}]+)\}/g, '$1&#8407;');
+            t = t.replace(/\\overline\s*\{([^{}]+)\}/g, '<span style="text-decoration:overline;">$1</span>');
+
+            // Named operators (including \lim_{...}, \log_{...})
+            t = t.replace(/\\(lim|sin|cos|tan|cot|arcsin|arccos|arctan|ln|log|lg|max|min|sup|inf|det|gcd)(?![a-zA-Z])/g, '$1');
+
+            // Symbols map
+            const sym = {
+              '\\infty': '∞', '\\to': '→', '\\rightarrow': '→', '\\leftarrow': '←',
+              '\\Rightarrow': '⇒', '\\Leftarrow': '⇐', '\\Leftrightarrow': '⇔', '\\iff': '⇔',
+              '\\leq': '≤', '\\le': '≤', '\\geq': '≥', '\\ge': '≥', '\\neq': '≠', '\\ne': '≠',
+              '\\approx': '≈', '\\equiv': '≡', '\\pm': '±', '\\mp': '∓',
+              '\\times': '×', '\\cdot': '·', '\\div': '÷', '\\circ': '°',
+              '\\in': '∈', '\\notin': '∉', '\\subset': '⊂', '\\subseteq': '⊆',
+              '\\cup': '∪', '\\cap': '∩', '\\emptyset': '∅', '\\forall': '∀', '\\exists': '∃',
+              '\\perp': '⊥', '\\parallel': '∥', '\\angle': '∠', '\\triangle': '△',
+              '\\sum': '∑', '\\prod': '∏', '\\int': '∫', '\\partial': '∂', '\\nabla': '∇',
+              '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\delta': 'δ', '\\Delta': 'Δ',
+              '\\epsilon': 'ε', '\\varepsilon': 'ε', '\\theta': 'θ', '\\lambda': 'λ',
+              '\\mu': 'μ', '\\pi': 'π', '\\rho': 'ρ', '\\sigma': 'σ', '\\Sigma': 'Σ',
+              '\\phi': 'φ', '\\varphi': 'φ', '\\Phi': 'Φ', '\\omega': 'ω', '\\Omega': 'Ω',
+              '\\ldots': '…', '\\cdots': '⋯', '\\vdots': '⋮'
+            };
+            Object.keys(sym).sort(function (a, b) { return b.length - a.length; }).forEach(function (k) {
+              t = t.split(k).join(sym[k]);
+            });
+
+            // Subscripts _{...} / _x and superscripts ^{...} / ^x
+            t = t.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>').replace(/_([A-Za-z0-9∞+\-])/g, '<sub>$1</sub>');
+            t = t.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>').replace(/\^([A-Za-z0-9∞+\-°])/g, '<sup>$1</sup>');
+            t = t.replace(/\\([{}%$&_#])/g, '$1');
+            return t;
+          };
+
+          s = escBase(s);
+          // Display math $$...$$
+          s = s.replace(/\$\$([\s\S]+?)\$\$/g, function (_, expr) {
+            return '<div style="text-align:center; margin:6px 0; font-family:\'Cambria Math\',\'Times New Roman\',serif; font-size:12.5pt;">' + convertMath(expr) + '</div>';
+          });
+          // Inline math $...$
+          s = s.replace(/\$([^$\n]+?)\$/g, function (_, expr) {
+            return '<span style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' + convertMath(expr) + '</span>';
+          });
+          // Markdown bold **...**
+          s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+          return s;
+        },
         buildWordHtml: function (title, subTitle, bodyText) {
+          const self = this;
           const safeLines = String(bodyText || '').split('\n').map(function (ln) {
             const t = ln.trim();
             if (!t) return '<p style="margin:4px 0;">&nbsp;</p>';
-            if (/^(#{1,3}\s|\d+\.\s|[IVX]+\.\s)/.test(t)) return '<h3 style="color:#0F172A; margin:12px 0 4px; font-size:13pt;">' + esc(t.replace(/^#{1,3}\s*/, '')) + '</h3>';
-            return '<p style="margin:4px 0; line-height:1.55;">' + esc(t) + '</p>';
+            if (/^(#{1,3}\s|\d+\.\s|[IVX]+\.\s)/.test(t)) {
+              return '<h3 style="color:#0F172A; margin:12px 0 4px; font-size:13pt;">' + self.latexToWordHtml(t.replace(/^#{1,3}\s*/, '')) + '</h3>';
+            }
+            return '<p style="margin:4px 0; line-height:1.6;">' + self.latexToWordHtml(t) + '</p>';
           }).join('');
           return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-            '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-            '<style>@page{size:A4;margin:2cm;} body{font-family:"Times New Roman",Calibri,Arial,sans-serif;font-size:12pt;color:#111827;} h1{font-size:16pt;color:#1D4ED8;margin:0 0 4px;} .meta{color:#475569;font-size:10.5pt;margin-bottom:14px;border-bottom:1px solid #CBD5E1;padding-bottom:8px;}</style>' +
+            '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+            '<style>@page{size:A4;margin:2cm;} body{font-family:"Times New Roman","Cambria Math",Calibri,Arial,sans-serif;font-size:12pt;color:#111827;} h1{font-size:16pt;color:#1D4ED8;margin:0 0 4px;} .meta{color:#475569;font-size:10.5pt;margin-bottom:14px;border-bottom:1px solid #CBD5E1;padding-bottom:8px;}</style>' +
             '</head><body><h1>' + esc(title) + '</h1><div class="meta">' + esc(subTitle) + ' • Xuất từ HAKStudy (' + localDateStr() + ')</div>' + safeLines + '</body></html>';
         },
         exportWordDoc: function () {
