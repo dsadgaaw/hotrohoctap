@@ -2051,10 +2051,46 @@
           } catch (e) {}
           this.startPolling();
         },
-        endpoint: function () {
-          const base = (window.AppState.settings.firebaseDbUrl || '').trim().replace(/\/+$/, '');
+        normalizeBaseUrl: function (raw) {
+          let u = String(raw || '').trim().replace(/\/+$/, '');
+          if (!u) return '';
+          if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+          u = u.replace(/\/apphoctap_sync_v1.*$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+          return u;
+        },
+        fallbackBaseUrl: function (cleanBase) {
+          if (/\.firebaseio\.com$/i.test(cleanBase)) {
+            return cleanBase.replace(/\.firebaseio\.com$/i, '.asia-southeast1.firebasedatabase.app');
+          }
+          if (/\.asia-southeast1\.firebasedatabase\.app$/i.test(cleanBase)) {
+            return cleanBase.replace(/\.asia-southeast1\.firebasedatabase\.app$/i, '.firebaseio.com');
+          }
+          return '';
+        },
+        endpoint: function (overrideBase) {
+          const cleanUrl = this.normalizeBaseUrl(overrideBase || window.AppState.settings.firebaseDbUrl);
           const sid = (window.AppState.settings.syncId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-          return (base && sid) ? (base + '/apphoctap_sync_v1/' + encodeURIComponent(sid) + '.json') : '';
+          return (cleanUrl && sid) ? (cleanUrl + '/apphoctap_sync_v1/' + encodeURIComponent(sid) + '.json') : '';
+        },
+        requestWithFallback: async function (opts) {
+          const primaryBase = this.normalizeBaseUrl(window.AppState.settings.firebaseDbUrl);
+          const primaryEp = this.endpoint(primaryBase);
+          if (!primaryEp) throw new Error('Chưa nhập Firebase URL & Sync ID.');
+          let r = await fetch(primaryEp, opts);
+          if (r.status === 404) {
+            const altBase = this.fallbackBaseUrl(primaryBase);
+            if (altBase) {
+              const altEp = this.endpoint(altBase);
+              const r2 = await fetch(altEp, opts);
+              if (r2.status !== 404) {
+                this.saveSettings({ firebaseDbUrl: altBase });
+                const inp = document.getElementById('set-fb-url');
+                if (inp) inp.value = altBase;
+                return r2;
+              }
+            }
+          }
+          return r;
         },
         merge: function (inc) {
           if (!inc || typeof inc !== 'object') return;
@@ -2085,7 +2121,9 @@
           try { localStorage.setItem(DATA_KEY, JSON.stringify(window.AppState.data)); } catch (e) {}
         },
         saveSettings: function (patch) {
-          Object.assign(window.AppState.settings, patch);
+          const cleanPatch = Object.assign({}, patch);
+          if (cleanPatch.firebaseDbUrl != null) cleanPatch.firebaseDbUrl = this.normalizeBaseUrl(cleanPatch.firebaseDbUrl);
+          Object.assign(window.AppState.settings, cleanPatch);
           try { localStorage.setItem(SET_KEY, JSON.stringify(window.AppState.settings)); } catch (e) {}
         },
         startPolling: function () {
@@ -2102,11 +2140,10 @@
           const self = this;
           this.pushTimer = setTimeout(function () { self.pushNow(false); }, 700);
         },
-        pushNow: async function (showMsg) {
-          const ep = this.endpoint();
-          if (!ep) { if (showMsg) document.getElementById('sync-msg').textContent = 'Chưa nhập Firebase URL & Sync ID.'; return; }
+        pushNow: async function (showMsg, customSuccessMsg) {
+          if (!this.endpoint()) { if (showMsg) document.getElementById('sync-msg').textContent = 'Chưa nhập Firebase URL & Sync ID.'; return; }
           try {
-            const chk = await fetch(ep);
+            const chk = await this.requestWithFallback({ method: 'GET' });
             if (chk.ok) {
               const remote = await chk.json();
               if (remote && remote.updatedAt && remote.updatedAt > (window.AppState.data.updatedAt || 0)) {
@@ -2116,10 +2153,10 @@
               }
             }
             const payload = Object.assign({}, window.AppState.data, { updatedAt: Number(window.AppState.data.updatedAt) || Date.now() });
-            const r = await fetch(ep, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const r = await this.requestWithFallback({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             window.AppState.runtime.syncLabel = 'Cloud OK';
-            if (showMsg) document.getElementById('sync-msg').textContent = '✅ Kết nối & đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN');
+            if (showMsg) document.getElementById('sync-msg').textContent = customSuccessMsg || ('✅ Kết nối & đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN'));
             window.AppModules.Personalization.render();
           } catch (e) {
             window.AppState.runtime.syncLabel = 'Offline';
@@ -2128,18 +2165,40 @@
         },
         testAndSyncNow: async function () {
           const msgEl = document.getElementById('sync-msg');
+          if (!this.endpoint()) { if (msgEl) msgEl.textContent = 'Chưa nhập Firebase URL & Sync ID.'; return; }
           if (msgEl) msgEl.textContent = '🔄 Đang kiểm tra kết nối & đồng bộ Firebase REST...';
-          await this.pullNow(false);
-          await this.pushNow(true);
+          try {
+            const r = await this.requestWithFallback({ method: 'GET' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const remote = await r.json();
+            if (remote === null || typeof remote !== 'object') {
+              await this.pushNow(true, '✅ Kết nối thành công (Cloud đang trống — đã tự động đẩy dữ liệu lên lúc ' + new Date().toLocaleTimeString('vi-VN') + ')');
+              return;
+            }
+            if (remote.updatedAt && remote.updatedAt > (window.AppState.data.updatedAt || 0)) {
+              this.merge(remote); this.saveLocal();
+              window.AppState.runtime.syncLabel = 'Cloud OK';
+              window.AppModules.Core.renderAll();
+              if (msgEl) msgEl.textContent = '✅ Kết nối thành công — đã tải bản mới hơn từ Cloud lúc ' + new Date().toLocaleTimeString('vi-VN');
+            } else {
+              await this.pushNow(true);
+            }
+          } catch (e) {
+            window.AppState.runtime.syncLabel = 'Offline';
+            if (msgEl) msgEl.textContent = '⚠️ Lỗi kết nối/đồng bộ: ' + e.message;
+          }
         },
         pullNow: async function (showMsg) {
-          const ep = this.endpoint();
-          if (!ep) return;
+          if (!this.endpoint()) return;
           try {
-            const r = await fetch(ep);
+            const r = await this.requestWithFallback({ method: 'GET' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const remote = await r.json();
             window.AppState.runtime.syncLabel = 'Cloud OK';
+            if (remote === null) {
+              if (showMsg) await this.pushNow(true, '✅ Cloud đang trống — đã tự động đẩy dữ liệu hiện tại lên!');
+              return;
+            }
             if (remote && remote.updatedAt && remote.updatedAt > (window.AppState.data.updatedAt || 0)) {
               this.merge(remote); this.saveLocal(); window.AppModules.Core.renderAll();
               if (showMsg) document.getElementById('sync-msg').textContent = 'Đã tải bản mới nhất từ Cloud.';

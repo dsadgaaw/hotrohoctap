@@ -22,7 +22,10 @@ const SAFE_STUDY_HOSTS = [
   'classroom.google.com'
 ];
 
-const FIREBASE_BASE = 'https://app-hoc-tap-ee828-default-rtdb.firebaseio.com';
+const FIREBASE_BASES = [
+  'https://app-hoc-tap-ee828-default-rtdb.firebaseio.com',
+  'https://app-hoc-tap-ee828-default-rtdb.asia-southeast1.firebasedatabase.app'
+];
 const ALARM_NAME = 'focusos_guard_tick';
 
 const createdTabIds = new Set();
@@ -151,9 +154,15 @@ async function syncFallbackFromFirebase() {
   const cfg = await getConfig();
   if (!cfg.syncId) return;
   try {
-    const url = FIREBASE_BASE + '/apphoctap_sync_v1/' + encodeURIComponent(cfg.syncId) + '.json';
-    const res = await fetch(url);
-    if (!res.ok) return;
+    let res = null;
+    for (let i = 0; i < FIREBASE_BASES.length; i++) {
+      const url = FIREBASE_BASES[i] + '/apphoctap_sync_v1/' + encodeURIComponent(cfg.syncId) + '.json';
+      const r = await fetch(url);
+      if (r.status === 404) continue;
+      res = r;
+      break;
+    }
+    if (!res || !res.ok) return;
     const remote = await res.json();
     if (!remote || typeof remote !== 'object') return;
     if (remote.focusState && typeof remote.focusState.isFocusing === 'boolean') {

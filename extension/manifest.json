@@ -12,7 +12,8 @@
     "*://*.github.io/*",
     "http://localhost/*",
     "http://127.0.0.1/*",
-    "https://app-hoc-tap-ee828-default-rtdb.firebaseio.com/*"
+    "https://app-hoc-tap-ee828-default-rtdb.firebaseio.com/*",
+    "https://app-hoc-tap-ee828-default-rtdb.asia-southeast1.firebasedatabase.app/*"
   ],
   "background": {
     "service_worker": "background.js"
