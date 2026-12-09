@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "FocusOS Tab Guard",
+  "version": "1.0.0",
+  "description": "Tự động đóng hoặc chuyển hướng tab giải trí khi ứng dụng học tập đang bật Khóa Tập Trung.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.github.io/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://app-hoc-tap-ee828-default-rtdb.firebaseio.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FocusOS Tab Guard"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.github.io/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

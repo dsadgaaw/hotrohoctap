@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>FocusOS Tab Guard</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --glass: rgba(30, 41, 59, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --danger: #FB7185;
+      --ok: #34D399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 320px; padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px; color: var(--text);
+      background: radial-gradient(circle at top right, #1E3A8A, var(--bg) 62%);
+    }
+    .card {
+      background: var(--glass); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.6);
+    }
+    .pill.on { color: var(--danger); border-color: rgba(251, 113, 133, 0.5); background: rgba(225, 29, 72, 0.16); }
+    .pill.off { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.14); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .url-box {
+      margin-top: 6px; padding: 6px 8px; border-radius: 10px; font-size: 11.5px;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; height: 34px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.7);
+      color: var(--text); font-size: 12.5px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.18); color: var(--accent);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: rgba(56, 189, 248, 0.28); }
+    .btn-del {
+      height: 24px; padding: 0 7px; font-size: 11px; border-radius: 7px;
+      background: rgba(225, 29, 72, 0.18); color: var(--danger); border-color: rgba(251, 113, 133, 0.35);
+    }
+    .domain-list { max-height: 132px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .domain-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 8px; border-radius: 9px; background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border); font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <strong style="font-size:14px;">FocusOS Tab Guard</strong>
+      <span id="status-pill" class="pill off">ĐANG NGHỈ</span>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <span class="muted">Thời gian còn lại:</span>
+      <strong id="time-left" class="mono">--:--</strong>
+    </div>
+    <div id="study-url-box" class="url-box muted">Chưa gắn link bài học</div>
+  </div>
+
+  <div class="card">
+    <label for="action-mode">Hành động khi phát hiện tab giải trí</label>
+    <select id="action-mode">
+      <option value="close">Đóng tab &amp; quay về bài học</option>
+      <option value="redirect">Chuyển hướng thẳng sang link bài học</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <label for="domain-input">Danh sách tên miền bị chặn</label>
+    <div class="row">
+      <input type="text" id="domain-input" placeholder="vd: facebook.com, shopee.vn">
+      <button type="button" id="btn-add-domain">Thêm</button>
+    </div>
+    <div id="domain-list" class="domain-list"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <label for="sync-id-input">Sync ID Firebase dự phòng (tùy chọn)</label>
+    <div class="row">
+      <input type="text" id="sync-id-input" placeholder="vd: khoi11a8_sync_v1">
+      <button type="button" id="btn-save-sync">Lưu</button>
+    </div>
+    <div id="sync-note" class="muted" style="margin-top:5px;">Kết nối RTDB: apphoctap_sync_v1</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
