@@ -428,6 +428,22 @@
     .energy-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.35s ease; }
     .prog-track { width: 100%; height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 8px 0; }
     .prog-fill { height: 100%; border-radius: 99px; background: var(--ok); transition: width 0.35s ease; }
+
+    /* WEBRTC STUDY ROOM & FIND A TIME */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .video-tile {
+      position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 10;
+      background: #060913; border: 1px solid var(--border-hi);
+    }
+    .video-el { width: 100%; height: 100%; object-fit: cover; display: block; background: #060913; }
+    .video-label {
+      position: absolute; bottom: 8px; left: 8px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72); color: #F8FAFC; font-size: 11.5px; font-weight: 700;
+    }
+    .fat-slot {
+      padding: 8px 10px; border-radius: 12px; background: rgba(52, 211, 153, 0.14);
+      border: 1px solid var(--ok); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
     @media (max-width: 900px) { .tb-layout { grid-template-columns: 1fr; } }
 
     .day-chip { min-width: 40px; min-height: 36px; padding: 0 8px; font-size: 12px; }
@@ -563,10 +579,12 @@
         <button type="button" id="btn-ctx-add-ch" class="btn-sm">+ Chương</button>
       </div>
 
-      <!-- TAB 1: STUDY SNAP & NHÓM BẠN HỌC CÙNG -->
+      <!-- TAB 1: STUDY SNAP, PHÒNG HỌC NHÓM, HỎI-ĐÁP CHÉO & LỊCH RẢNH CHUNG -->
       <section id="view-social" class="view active">
         <div class="seg-bar" data-seg-group="social">
           <button type="button" class="seg-btn active" data-seg-target="soc-sub-feed"><svg class="ico"><use href="#ic-camera"/></svg> Study Feed</button>
+          <button type="button" class="seg-btn" data-seg-target="soc-sub-room"><svg class="ico"><use href="#ic-video"/></svg> Phòng Học Nhóm</button>
+          <button type="button" class="seg-btn" data-seg-target="soc-sub-quiz"><svg class="ico"><use href="#ic-check"/></svg> Hỏi-Đáp Chéo <span id="quiz-inbox-badge" class="pill mono hidden" style="padding:1px 6px;">0</span></button>
           <button type="button" class="seg-btn" data-seg-target="soc-sub-friends"><svg class="ico"><use href="#ic-users"/></svg> Bạn Bè &amp; Lịch Rảnh Chung</button>
         </div>
 
@@ -588,6 +606,91 @@
               </div>
             </div>
             <div id="snap-feed-list" class="snap-grid"></div>
+          </div>
+        </div>
+
+        <!-- 1.1B PHÒNG HỌC NHÓM (WEBRTC VOICE / VIDEO / CHIA SẺ MÀN HÌNH + CHAT + ĐỒNG BỘ BẢNG TRẮNG) -->
+        <div id="soc-sub-room" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-video"/></svg> Phòng Học Nhóm (WebRTC Voice / Video / Share Screen)</h2>
+                <div class="muted">Trao đổi tín hiệu WebRTC trực tiếp qua Firebase (STUN miễn phí), không cần server trung gian.</div>
+              </div>
+              <div class="row">
+                <button type="button" id="btn-room-create" class="btn-primary btn-sm">+ Tạo phòng mới</button>
+                <input type="text" id="room-code-input" placeholder="Nhập mã phòng..." style="width:140px; min-height:38px; text-transform:uppercase;">
+                <button type="button" id="btn-room-join" class="btn-sm">Tham gia</button>
+                <button type="button" id="btn-room-copy" class="btn-sm hidden">Copy link mời</button>
+                <button type="button" id="btn-room-leave" class="btn-danger btn-sm hidden">Rời phòng</button>
+              </div>
+            </div>
+            <div id="room-status" class="status-bar hidden"></div>
+
+            <div class="video-grid">
+              <div class="video-tile">
+                <video id="room-local-video" class="video-el" autoplay playsinline muted></video>
+                <span class="video-label" id="room-local-lbl">Bạn (Local)</span>
+              </div>
+              <div class="video-tile">
+                <video id="room-remote-video" class="video-el" autoplay playsinline></video>
+                <span class="video-label" id="room-remote-lbl">Bạn học (Remote)</span>
+              </div>
+            </div>
+
+            <div class="row" style="justify-content:center; margin-bottom:12px;">
+              <button type="button" id="btn-room-mic" class="btn-sm">Micro: BẬT</button>
+              <button type="button" id="btn-room-cam" class="btn-sm">Camera: BẬT</button>
+              <button type="button" id="btn-room-screen" class="btn-primary btn-sm">Chia sẻ màn hình</button>
+              <button type="button" id="btn-room-wb-push" class="btn-sm">Đẩy Bảng trắng lên phòng</button>
+              <button type="button" id="btn-room-wb-pull" class="btn-sm">Tải Bảng trắng của phòng</button>
+            </div>
+
+            <div id="room-chat-log" class="chat-log" style="height:170px;"></div>
+            <form id="form-room-chat" class="row">
+              <input type="text" id="room-chat-input" placeholder="Nhắn nhanh trong phòng học..." style="flex:1;" required>
+              <button type="submit" class="btn-primary btn-sm">Gửi</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 1.1C CHẾ ĐỘ HỎI-ĐÁP / KIỂM TRA CHÉO (PEER CROSS-CHECK) -->
+        <div id="soc-sub-quiz" class="sub-panel">
+          <div class="grid-2">
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-sparkles"/></svg> Tạo &amp; Gửi Kiểm Tra Chéo (Mini-Quiz)</h2>
+              <div class="grid-2">
+                <div class="field"><label>Gửi tới bạn</label><select id="pq-friend-select"></select></div>
+                <div class="field"><label>Tiêu đề bài kiểm tra chéo</label><input type="text" id="pq-title" placeholder="VD: Check nhanh 3 câu lượng giác"></div>
+              </div>
+              <div class="field"><label>Câu hỏi (hỗ trợ KaTeX $...$)</label><textarea id="pq-q-text" style="min-height:68px;" placeholder="VD: Tính $\lim_{x \to 0}\frac{\sin x}{x}$"></textarea></div>
+              <div class="grid-2">
+                <div class="field" style="margin:0;"><input type="text" id="pq-opt-a" placeholder="Đáp án A"></div>
+                <div class="field" style="margin:0;"><input type="text" id="pq-opt-b" placeholder="Đáp án B"></div>
+                <div class="field" style="margin:0;"><input type="text" id="pq-opt-c" placeholder="Đáp án C"></div>
+                <div class="field" style="margin:0;"><input type="text" id="pq-opt-d" placeholder="Đáp án D"></div>
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <select id="pq-ans" style="width:auto; min-height:38px;"><option value="A">Đáp án đúng: A</option><option value="B">Đáp án đúng: B</option><option value="C">Đáp án đúng: C</option><option value="D">Đáp án đúng: D</option></select>
+                <button type="button" id="btn-pq-add-q" class="btn-sm">+ Thêm câu vào gói</button>
+                <button type="button" id="btn-pq-send" class="btn-primary btn-sm">Gửi kiểm tra chéo</button>
+              </div>
+              <div id="pq-draft-status" class="status-bar hidden" style="margin-top:8px;"></div>
+              <div id="pq-draft-list" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-check"/></svg> Hộp Thư Kiểm Tra Chéo &amp; Kết Quả</h2>
+              <h3>Bài bạn bè gửi cho bạn</h3>
+              <div id="pq-inbox-list" style="margin-bottom:12px;"></div>
+              <div id="pq-take-wrap" class="hidden" style="padding:10px; border-radius:14px; border:1px solid var(--accent); background:var(--input-bg); margin-bottom:12px;">
+                <h3 id="pq-take-title">Làm bài kiểm tra chéo</h3>
+                <div id="pq-take-qs"></div>
+                <button type="button" id="btn-pq-submit-take" class="btn-primary btn-sm" style="margin-top:8px;">Nộp bài &amp; Gửi kết quả lại</button>
+              </div>
+              <h3>Kết quả bài bạn đã gửi đi</h3>
+              <div id="pq-sent-list"></div>
+            </div>
           </div>
         </div>
 
@@ -620,6 +723,20 @@
               <h3 style="margin-top:12px;">Đề bạn bè gửi cho bạn</h3>
               <div id="shared-exams-list"></div>
             </div>
+          </div>
+
+          <!-- TÌM LỊCH RẢNH CHUNG (FIND A TIME) -->
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-clock"/></svg> Tìm Lịch Rảnh Chung (Find A Time)</h2>
+                <div class="muted">Tick chọn 2 hoặc nhiều bạn học cùng để hệ thống đối chiếu lịch tuần và tô sáng khung giờ cả nhóm cùng rảnh.</div>
+              </div>
+              <button type="button" id="btn-find-common-time" class="btn-primary btn-sm">Tìm lịch rảnh chung</button>
+            </div>
+            <div id="fat-friends-checks" class="row" style="margin-bottom:10px;"></div>
+            <div id="fat-status" class="status-bar hidden"></div>
+            <div id="fat-results" class="grid-3"></div>
           </div>
         </div>
       </section>
@@ -846,6 +963,7 @@
                 <div class="muted" id="doc-title-lbl">Tải file PDF, ảnh phiếu bài tập hoặc mở đề từ Kho Đề để viết tay, highlight, ghim KaTeX &amp; che đáp án.</div>
               </div>
               <div class="row">
+                <button type="button" id="btn-doc-send-quiz" class="btn-sm">Gửi kiểm tra chéo</button>
                 <button type="button" id="btn-doc-study-mode" class="btn-sm">Chế độ Tự Luyện: TẮT</button>
                 <button type="button" id="btn-doc-export-png" class="btn-primary btn-sm">Xuất trang PNG</button>
               </div>
@@ -1391,6 +1509,7 @@
         <h3 style="margin:0;">Phiếu Tô Đáp Án</h3>
         <div class="row">
           <button type="button" id="btn-rd-grade" class="btn-primary btn-sm">Nộp bài &amp; Chấm điểm</button>
+          <button type="button" id="btn-rd-send-quiz" class="btn-sm">Gửi kiểm tra chéo</button>
           <button type="button" id="btn-rd-ai-explain" class="btn-sm hidden">AI Giải thích câu sai</button>
         </div>
       </div>
@@ -1767,7 +1886,9 @@
             await this.fbPut('studywithfriend/userData/' + u.username, this.payloadForCloud());
             await this.fbPatch('studywithfriend/users/' + u.username, {
               displayName: u.displayName, grade: u.grade, goal: u.goal, avatar: u.avatar,
-              freeSummary: this.computeFreeSummary(), updatedAt: Date.now()
+              freeSummary: this.computeFreeSummary(),
+              weekBusy: window.AppModules.Collab ? window.AppModules.Collab.computeMyWeekBusy() : {},
+              updatedAt: Date.now()
             });
             window.AppState.runtime.syncLabel = 'Cloud OK';
             if (showMsg) document.getElementById('sync-msg').textContent = 'Đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN');
@@ -1790,9 +1911,17 @@
               u.friends = Array.isArray(remoteUser.friends) ? remoteUser.friends : (remoteUser.friends ? Object.keys(remoteUser.friends) : []);
               u.friendRequests = Array.isArray(remoteUser.friendRequests) ? remoteUser.friendRequests : (remoteUser.friendRequests ? Object.keys(remoteUser.friendRequests) : []);
               u.sharedExams = remoteUser.sharedExams ? (Array.isArray(remoteUser.sharedExams) ? remoteUser.sharedExams : Object.values(remoteUser.sharedExams)) : [];
+              // Tự nhập các ca học nhóm đã chốt từ bạn bè vào Lịch tuần
+              const gList = Array.isArray(remoteUser.groupSessions) ? remoteUser.groupSessions : [];
+              gList.forEach(function (gs) {
+                if (gs && gs.id && !(window.AppState.weekBlocks || []).some(function (b) { return b.id === gs.id; })) {
+                  window.AppState.weekBlocks.push(gs);
+                }
+              });
             }
             await window.AppModules.Social.refreshFeed(false);
             await window.AppModules.Social.loadFriendProfiles();
+            if (window.AppModules.Collab) await window.AppModules.Collab.refreshQuizzes(false);
             this.saveLocal();
             window.AppState.runtime.syncLabel = 'Cloud OK';
             if (showMsg) document.getElementById('sync-msg').textContent = 'Đồng bộ thành công lúc ' + new Date().toLocaleTimeString('vi-VN');
@@ -2164,6 +2293,437 @@
             : shList.map(function (x) {
                 return '<div class="item-card"><div><strong>' + esc(x.title) + '</strong><div class="muted">Từ ' + esc(x.fromUser || 'Bạn bè') + ' • ' + esc(x.sharedAt || '') + '</div></div><button type="button" class="btn-primary btn-sm" data-imp-shx="' + x.id + '">Làm đề này</button></div>';
               }).join('');
+        }
+      };
+
+      /* 4B. CỘNG TÁC THỜI GIAN THỰC: PHÒNG HỌC NHÓM WEBRTC + HỎI-ĐÁP CHÉO + TÌM LỊCH RẢNH CHUNG */
+      window.AppModules.Collab = {
+        STUN: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] },
+        roomId: '', isHost: false, pc: null, localStream: null, screenStream: null,
+        micOn: true, camOn: true, roomPollId: null, appliedIce: {},
+        draftQs: [], inboxQuizzes: [], sentQuizzes: [], activeQuiz: null, activeQuizAns: {}, lastFatFriends: [],
+
+        setRoomStatus: function (msg, isErr) { window.AppModules.AI.setStatus('room-status', msg, isErr); },
+        ensureLocalMedia: async function () {
+          if (this.localStream) return this.localStream;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+          try {
+            this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          } catch (e) {
+            try { this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (e2) { this.localStream = null; }
+          }
+          const lv = document.getElementById('room-local-video');
+          if (lv && this.localStream) lv.srcObject = this.localStream;
+          return this.localStream;
+        },
+        setupPeer: function (roomId, isHost) {
+          const self = this;
+          if (typeof RTCPeerConnection === 'undefined') {
+            this.setRoomStatus('Trình duyệt không hỗ trợ WebRTC (chat & đồng bộ Bảng trắng vẫn hoạt động).', true);
+            return null;
+          }
+          const pc = new RTCPeerConnection(this.STUN);
+          this.pc = pc;
+          if (this.localStream) {
+            this.localStream.getTracks().forEach(function (tr) { pc.addTrack(tr, self.localStream); });
+          }
+          pc.ontrack = function (ev) {
+            const rv = document.getElementById('room-remote-video');
+            if (rv && ev.streams && ev.streams[0]) rv.srcObject = ev.streams[0];
+          };
+          pc.onicecandidate = function (ev) {
+            if (!ev.candidate) return;
+            const key = isHost ? 'offerCandidates' : 'answerCandidates';
+            window.AppModules.Sync.fbPut('studywithfriend/rooms/' + roomId + '/' + key + '/' + uid('ice'), ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate).catch(function () {});
+          };
+          return pc;
+        },
+        createRoom: async function () {
+          const u = window.AppState.user; if (!u) { window.AppModules.Auth.openAuth(); return; }
+          const code = 'SWF' + Math.floor(100 + Math.random() * 900);
+          this.roomId = code; this.isHost = true; this.appliedIce = {};
+          document.getElementById('room-code-input').value = code;
+          this.setRoomStatus('Đang tạo phòng ' + code + ' và khởi tạo WebRTC...', false);
+          await this.ensureLocalMedia();
+          const pc = this.setupPeer(code, true);
+          let offerPayload = null;
+          if (pc) {
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            offerPayload = { type: offer.type, sdp: offer.sdp };
+          }
+          await window.AppModules.Sync.fbPut('studywithfriend/rooms/' + code, {
+            id: code, host: u.username, hostName: u.displayName, createdAt: Date.now(),
+            offer: offerPayload, answer: null, chat: [], board: null
+          });
+          document.getElementById('btn-room-copy').classList.remove('hidden');
+          document.getElementById('btn-room-leave').classList.remove('hidden');
+          document.getElementById('room-local-lbl').textContent = u.displayName + ' (Chủ phòng)';
+          this.setRoomStatus('Phòng ' + code + ' đã mở! Gửi mã hoặc bấm "Copy link mời" cho bạn bè tham gia.', false);
+          this.startRoomPolling();
+          return code;
+        },
+        joinRoom: async function (codeRaw) {
+          const u = window.AppState.user; if (!u) { window.AppModules.Auth.openAuth(); return; }
+          const code = String(codeRaw || document.getElementById('room-code-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          if (!code) { this.setRoomStatus('Hãy nhập mã phòng.', true); return; }
+          this.setRoomStatus('Đang kết nối vào phòng ' + code + '...', false);
+          const room = await window.AppModules.Sync.fbGet('studywithfriend/rooms/' + code);
+          if (!room) { this.setRoomStatus('Không tìm thấy phòng ' + code + '.', true); return; }
+          this.roomId = code; this.isHost = false; this.appliedIce = {};
+          await this.ensureLocalMedia();
+          const pc = this.setupPeer(code, false);
+          if (pc && room.offer) {
+            await pc.setRemoteDescription(new RTCSessionDescription(room.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await window.AppModules.Sync.fbPatch('studywithfriend/rooms/' + code, { answer: { type: answer.type, sdp: answer.sdp }, guestName: u.displayName });
+          }
+          document.getElementById('btn-room-copy').classList.remove('hidden');
+          document.getElementById('btn-room-leave').classList.remove('hidden');
+          document.getElementById('room-local-lbl').textContent = u.displayName + ' (Bạn)';
+          document.getElementById('room-remote-lbl').textContent = room.hostName || 'Chủ phòng';
+          this.setRoomStatus('Đã vào phòng ' + code + ' cùng ' + (room.hostName || 'bạn học') + '!', false);
+          this.startRoomPolling();
+        },
+        startRoomPolling: function () {
+          if (this.roomPollId) clearInterval(this.roomPollId);
+          const self = this;
+          const poll = async function () {
+            if (!self.roomId) return;
+            try {
+              const room = await window.AppModules.Sync.fbGet('studywithfriend/rooms/' + self.roomId);
+              if (!room) return;
+              if (self.isHost && room.answer && self.pc && !self.pc.currentRemoteDescription) {
+                await self.pc.setRemoteDescription(new RTCSessionDescription(room.answer));
+                document.getElementById('room-remote-lbl').textContent = room.guestName || 'Bạn học';
+              }
+              const candMap = self.isHost ? room.answerCandidates : room.offerCandidates;
+              if (self.pc && candMap && typeof candMap === 'object') {
+                const keys = Object.keys(candMap);
+                for (let i = 0; i < keys.length; i++) {
+                  if (!self.appliedIce[keys[i]]) {
+                    self.appliedIce[keys[i]] = true;
+                    try { await self.pc.addIceCandidate(new RTCIceCandidate(candMap[keys[i]])); } catch (e) {}
+                  }
+                }
+              }
+              const msgs = Array.isArray(room.chat) ? room.chat : (room.chat ? Object.values(room.chat) : []);
+              const log = document.getElementById('room-chat-log');
+              log.innerHTML = !msgs.length ? '<div class="muted">Nhắn tin nhanh trong phòng học...</div>' : msgs.slice(-24).map(function (m) {
+                const me = window.AppState.user && m.user === window.AppState.user.username;
+                return '<div class="chat-msg ' + (me ? 'user' : 'ai') + '"><strong>' + esc(m.name || m.user) + ':</strong> ' + esc(m.text) + '</div>';
+              }).join('');
+              log.scrollTop = log.scrollHeight;
+            } catch (e) {}
+          };
+          poll();
+          this.roomPollId = setInterval(poll, 2000);
+        },
+        toggleMic: function () {
+          this.micOn = !this.micOn;
+          if (this.localStream) this.localStream.getAudioTracks().forEach(function (t) { t.enabled = window.AppModules.Collab.micOn; });
+          document.getElementById('btn-room-mic').textContent = this.micOn ? 'Micro: BẬT' : 'Micro: TẮT';
+        },
+        toggleCam: function () {
+          this.camOn = !this.camOn;
+          if (this.localStream) this.localStream.getVideoTracks().forEach(function (t) { t.enabled = window.AppModules.Collab.camOn; });
+          document.getElementById('btn-room-cam').textContent = this.camOn ? 'Camera: BẬT' : 'Camera: TẮT';
+        },
+        shareScreen: async function () {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            this.setRoomStatus('Thiết bị/trình duyệt này chưa hỗ trợ chia sẻ màn hình.', true); return;
+          }
+          try {
+            const sc = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            this.screenStream = sc;
+            const track = sc.getVideoTracks()[0];
+            document.getElementById('room-local-video').srcObject = sc;
+            if (this.pc) {
+              const sender = this.pc.getSenders().find(function (s) { return s.track && s.track.kind === 'video'; });
+              if (sender) sender.replaceTrack(track); else this.pc.addTrack(track, sc);
+            }
+            const self = this;
+            track.onended = function () {
+              if (self.localStream) {
+                document.getElementById('room-local-video').srcObject = self.localStream;
+                const camT = self.localStream.getVideoTracks()[0];
+                if (self.pc && camT) { const s = self.pc.getSenders().find(function (x) { return x.track && x.track.kind === 'video'; }); if (s) s.replaceTrack(camT); }
+              }
+            };
+            this.setRoomStatus('Đang chia sẻ màn hình trực tiếp cho phòng học!', false);
+          } catch (e) { this.setRoomStatus('Đã hủy chia sẻ màn hình.', false); }
+        },
+        leaveRoom: function () {
+          if (this.roomPollId) { clearInterval(this.roomPollId); this.roomPollId = null; }
+          if (this.pc) { try { this.pc.close(); } catch (e) {} this.pc = null; }
+          if (this.localStream) { this.localStream.getTracks().forEach(function (t) { t.stop(); }); this.localStream = null; }
+          if (this.screenStream) { this.screenStream.getTracks().forEach(function (t) { t.stop(); }); this.screenStream = null; }
+          this.roomId = '';
+          document.getElementById('btn-room-copy').classList.add('hidden');
+          document.getElementById('btn-room-leave').classList.add('hidden');
+          this.setRoomStatus('Đã rời phòng học nhóm.', false);
+        },
+        sendRoomChat: async function (txt) {
+          const u = window.AppState.user; if (!u || !this.roomId || !txt.trim()) return;
+          await window.AppModules.Sync.fbPut('studywithfriend/rooms/' + this.roomId + '/chat/' + uid('rc'), { user: u.username, name: u.displayName, text: txt.trim(), at: Date.now() });
+        },
+        pushBoardToRoom: async function () {
+          if (!this.roomId) { this.setRoomStatus('Hãy tạo hoặc tham gia phòng trước khi đồng bộ Bảng trắng.', true); return; }
+          const wb = window.AppModules.Whiteboard;
+          let img = ''; try { if (wb.cv && wb.cv.toDataURL) img = wb.cv.toDataURL('image/jpeg', 0.45); } catch (e) {}
+          await window.AppModules.Sync.fbPut('studywithfriend/rooms/' + this.roomId + '/board', { imageDataUrl: img.length < 90000 ? img : '', overlays: wb.overlays || [], updatedAt: Date.now() });
+          this.setRoomStatus('Đã đẩy Bảng trắng hiện tại lên phòng ' + this.roomId + '!', false);
+        },
+        pullBoardFromRoom: async function () {
+          if (!this.roomId) { this.setRoomStatus('Hãy vào phòng trước.', true); return; }
+          const bd = await window.AppModules.Sync.fbGet('studywithfriend/rooms/' + this.roomId + '/board');
+          if (!bd) { this.setRoomStatus('Phòng chưa có Bảng trắng nào được đẩy lên.', true); return; }
+          const wb = window.AppModules.Whiteboard;
+          wb.clearBoard();
+          if (bd.imageDataUrl) wb.drawImageOntoBoard(bd.imageDataUrl);
+          wb.overlays = Array.isArray(bd.overlays) ? bd.overlays : [];
+          wb.renderOverlays();
+          window.AppModules.Core.switchView('view-whiteboard');
+        },
+
+        // 2. HỎI-ĐÁP / KIỂM TRA CHÉO (PEER CROSS-CHECK)
+        prefillQuizFromText: function (title, questionSnippet) {
+          window.AppModules.Core.switchView('view-social');
+          window.AppModules.Core.switchSubTab('social', 'soc-sub-quiz');
+          document.getElementById('pq-title').value = 'Kiểm tra chéo: ' + (title || 'Câu hỏi khó');
+          document.getElementById('pq-q-text').value = String(questionSnippet || '').slice(0, 320);
+        },
+        addDraftQ: function () {
+          const q = document.getElementById('pq-q-text').value.trim(); if (!q) return;
+          const opts = [
+            document.getElementById('pq-opt-a').value.trim() || 'Đáp án A',
+            document.getElementById('pq-opt-b').value.trim() || 'Đáp án B',
+            document.getElementById('pq-opt-c').value.trim() || 'Đáp án C',
+            document.getElementById('pq-opt-d').value.trim() || 'Đáp án D'
+          ];
+          this.draftQs.push({ q: q, options: opts, answer: document.getElementById('pq-ans').value || 'A' });
+          ['pq-q-text', 'pq-opt-a', 'pq-opt-b', 'pq-opt-c', 'pq-opt-d'].forEach(function (id) { document.getElementById(id).value = ''; });
+          this.render();
+        },
+        sendPeerQuiz: async function () {
+          const u = window.AppState.user; if (!u) return;
+          const friend = document.getElementById('pq-friend-select').value;
+          if (!friend) { window.AppModules.AI.setStatus('pq-draft-status', 'Hãy chọn 1 người bạn trong danh sách bạn bè trước.', true); return; }
+          if (!this.draftQs.length && document.getElementById('pq-q-text').value.trim()) this.addDraftQ();
+          if (!this.draftQs.length) { window.AppModules.AI.setStatus('pq-draft-status', 'Hãy thêm ít nhất 1 câu hỏi.', true); return; }
+          const qid = uid('pq');
+          const quiz = {
+            id: qid, title: document.getElementById('pq-title').value.trim() || ('Mini-Quiz từ ' + u.displayName),
+            fromUser: u.username, fromName: u.displayName, toUser: friend,
+            questions: this.draftQs.slice(0, 5), createdAt: localDateTimeStr(), result: null
+          };
+          await window.AppModules.Sync.fbPut('studywithfriend/quizzes/' + friend + '/' + qid, quiz);
+          await window.AppModules.Sync.fbPut('studywithfriend/quizzes/' + u.username + '_sent/' + qid, quiz);
+          this.draftQs = [];
+          this.sentQuizzes.unshift(quiz);
+          window.AppModules.AI.setStatus('pq-draft-status', 'Đã gửi bài kiểm tra chéo "' + quiz.title + '" tới @' + friend + '!', false);
+          this.render();
+          return quiz;
+        },
+        refreshQuizzes: async function (rerender) {
+          const u = window.AppState.user; if (!u) return;
+          try {
+            const rawIn = await window.AppModules.Sync.fbGet('studywithfriend/quizzes/' + u.username);
+            const rawSent = await window.AppModules.Sync.fbGet('studywithfriend/quizzes/' + u.username + '_sent');
+            this.inboxQuizzes = rawIn && typeof rawIn === 'object' ? Object.values(rawIn).filter(Boolean).reverse() : [];
+            this.sentQuizzes = rawSent && typeof rawSent === 'object' ? Object.values(rawSent).filter(Boolean).reverse() : [];
+            if (rerender !== false) this.render();
+          } catch (e) {}
+        },
+        openTakeQuiz: function (qid) {
+          const qz = this.inboxQuizzes.find(function (x) { return x.id === qid; }); if (!qz) return;
+          this.activeQuiz = qz; this.activeQuizAns = {};
+          document.getElementById('pq-take-title').textContent = qz.title + ' (từ ' + (qz.fromName || qz.fromUser) + ')';
+          document.getElementById('pq-take-wrap').classList.remove('hidden');
+          this.renderTakeQuiz();
+        },
+        renderTakeQuiz: function () {
+          if (!this.activeQuiz) return;
+          const self = this, box = document.getElementById('pq-take-qs');
+          box.innerHTML = (this.activeQuiz.questions || []).map(function (it, idx) {
+            const ch = self.activeQuizAns[idx] || '';
+            return '<div class="drill-card"><div class="math-box"><strong>Câu ' + (idx + 1) + ':</strong> ' + esc(it.q) + '</div><div class="drill-opts">' +
+              (it.options || []).map(function (o, j) {
+                const lb = ['A', 'B', 'C', 'D'][j];
+                return '<button type="button" class="drill-opt' + (ch === lb ? ' selected' : '') + '" data-pq-q="' + idx + '" data-pq-o="' + lb + '"><strong>' + lb + '.</strong>&nbsp;' + esc(o) + '</button>';
+              }).join('') + '</div></div>';
+          }).join('');
+          window.AppModules.Utils.renderMath(box);
+        },
+        submitTakeQuiz: async function () {
+          const u = window.AppState.user, qz = this.activeQuiz; if (!u || !qz) return;
+          let right = 0; const self = this;
+          (qz.questions || []).forEach(function (it, idx) { if (self.activeQuizAns[idx] === it.answer) right++; });
+          const res = { score: right, total: (qz.questions || []).length, answers: Object.assign({}, this.activeQuizAns), completedBy: u.displayName, completedAt: localDateTimeStr() };
+          qz.result = res;
+          await window.AppModules.Sync.fbPatch('studywithfriend/quizzes/' + u.username + '/' + qz.id, { result: res });
+          await window.AppModules.Sync.fbPatch('studywithfriend/quizzes/' + qz.fromUser + '_sent/' + qz.id, { result: res });
+          document.getElementById('pq-take-wrap').classList.add('hidden');
+          this.activeQuiz = null;
+          window.AppModules.AI.setStatus('pq-draft-status', 'Đã nộp bài kiểm tra chéo: ' + res.score + '/' + res.total + ' câu đúng — đã đồng bộ ngược cho ' + (qz.fromName || qz.fromUser) + '!', false);
+          this.render();
+          return res;
+        },
+
+        // 3. TÌM LỊCH RẢNH CHUNG (FIND A TIME)
+        computeMyWeekBusy: function () {
+          const out = {};
+          [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+            const shifts = (window.AppState.fixedSchedule.shifts || []).filter(function (x) { return Number(x.day) === d; }).map(function (x) { return [hmToMin(x.start), hmToMin(x.end)]; });
+            const blks = (window.AppState.weekBlocks || []).filter(function (b) { return Number(b.day) === d && b.status !== 'missed'; }).map(function (b) { return [hmToMin(b.start), hmToMin(b.start) + (b.mins || 45)]; });
+            out[String(d)] = shifts.concat(blks);
+          });
+          return out;
+        },
+        findCommonFreeTime: async function (selectedFriends) {
+          const u = window.AppState.user; if (!u) return [];
+          const frs = Array.isArray(selectedFriends) ? selectedFriends : [];
+          if (!frs.length) { window.AppModules.AI.setStatus('fat-status', 'Hãy tick chọn ít nhất 1 bạn học cùng để đối chiếu lịch rảnh chung.', true); return []; }
+          this.lastFatFriends = frs.slice();
+          window.AppModules.AI.setStatus('fat-status', 'Đang tải lịch tuần của ' + (frs.length + 1) + ' thành viên từ Firebase...', false);
+          const allBusyMaps = [this.computeMyWeekBusy()];
+          for (let i = 0; i < frs.length; i++) {
+            try {
+              const prof = await window.AppModules.Sync.fbGet('studywithfriend/users/' + frs[i]);
+              if (prof && prof.weekBusy) allBusyMaps.push(prof.weekBusy);
+            } catch (e) {}
+          }
+          const dayOrder = [1, 2, 3, 4, 5, 6, 0], dayNames = { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 0: 'Chủ nhật' };
+          const common = [];
+          dayOrder.forEach(function (d) {
+            let busy = [[705, 795], [1080, 1140]]; // Ăn trưa & tối
+            allBusyMaps.forEach(function (m) {
+              const arr = m[String(d)];
+              if (Array.isArray(arr)) busy = busy.concat(arr);
+            });
+            busy.sort(function (a, b) { return a[0] - b[0]; });
+            let cur = 420; // 07:00
+            const slots = [];
+            busy.forEach(function (iv) {
+              if (iv[0] - cur >= 45) slots.push({ start: minToHm(cur), end: minToHm(iv[0]), mins: Math.min(90, iv[0] - cur) });
+              cur = Math.max(cur, iv[1]);
+            });
+            if (1350 - cur >= 45) slots.push({ start: minToHm(cur), end: minToHm(1350), mins: Math.min(90, 1350 - cur) });
+            if (slots.length) common.push({ day: d, dayName: dayNames[d], slots: slots.slice(0, 3) });
+          });
+          window.AppModules.AI.setStatus('fat-status', 'Tìm thấy ' + common.reduce(function (a, c) { return a + c.slots.length; }, 0) + ' khung giờ cả nhóm (' + (frs.length + 1) + ' người) cùng rảnh!', false);
+          document.getElementById('fat-results').innerHTML = common.map(function (c) {
+            return '<div class="item-card" style="display:block;"><strong>' + esc(c.dayName) + '</strong><div style="margin-top:6px;">' + c.slots.map(function (sl) {
+              return '<div class="fat-slot"><span class="mono" style="font-size:12px;">' + esc(sl.start) + '–' + esc(sl.end) + '</span>' +
+                '<button type="button" class="btn-primary btn-sm" data-fat-book-day="' + c.day + '" data-fat-book-start="' + sl.start + '" data-fat-book-mins="' + sl.mins + '" style="min-height:28px;padding:0 8px;">Chốt lịch nhóm</button></div>';
+            }).join('') + '</div></div>';
+          }).join('');
+          return common;
+        },
+        bookGroupSession: async function (day, start, mins) {
+          const u = window.AppState.user; if (!u) return;
+          const title = 'Học nhóm cùng ' + this.lastFatFriends.map(function (f) { return '@' + f; }).join(', ');
+          const blk = { id: uid('grp'), day: Number(day), start: start, mins: Number(mins) || 60, title: title, subjectId: window.AppState.studyContext.subjectId || 'sub_math', status: 'scheduled' };
+          window.AppState.update(function (s) { s.weekBlocks.push(blk); });
+          for (let i = 0; i < this.lastFatFriends.length; i++) {
+            const fn = this.lastFatFriends[i];
+            try {
+              const prof = await window.AppModules.Sync.fbGet('studywithfriend/users/' + fn);
+              const list = (prof && Array.isArray(prof.groupSessions)) ? prof.groupSessions : [];
+              list.push(Object.assign({}, blk, { title: 'Học nhóm cùng @' + u.username }));
+              await window.AppModules.Sync.fbPatch('studywithfriend/users/' + fn, { groupSessions: list.slice(-20) });
+            } catch (e) {}
+          }
+          window.AppModules.AI.setStatus('fat-status', 'Đã chốt lịch học nhóm lúc ' + start + ' và tự động đẩy vào lịch tuần của cả nhóm!', false);
+        },
+
+        init: function () {
+          const self = this;
+          document.getElementById('btn-room-create').addEventListener('click', function () { self.createRoom(); });
+          document.getElementById('btn-room-join').addEventListener('click', function () { self.joinRoom(); });
+          document.getElementById('btn-room-copy').addEventListener('click', function () {
+            const link = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : location.href.split('?')[0]) + '?room=' + self.roomId;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+            self.setRoomStatus('Đã sao chép link mời: ' + link, false);
+          });
+          document.getElementById('btn-room-leave').addEventListener('click', function () { self.leaveRoom(); });
+          document.getElementById('btn-room-mic').addEventListener('click', function () { self.toggleMic(); });
+          document.getElementById('btn-room-cam').addEventListener('click', function () { self.toggleCam(); });
+          document.getElementById('btn-room-screen').addEventListener('click', function () { self.shareScreen(); });
+          document.getElementById('btn-room-wb-push').addEventListener('click', function () { self.pushBoardToRoom(); });
+          document.getElementById('btn-room-wb-pull').addEventListener('click', function () { self.pullBoardFromRoom(); });
+          document.getElementById('form-room-chat').addEventListener('submit', function (e) {
+            e.preventDefault(); const inp = document.getElementById('room-chat-input'); self.sendRoomChat(inp.value); inp.value = '';
+          });
+
+          document.getElementById('btn-pq-add-q').addEventListener('click', function () { self.addDraftQ(); });
+          document.getElementById('btn-pq-send').addEventListener('click', function () { self.sendPeerQuiz(); });
+          document.getElementById('pq-inbox-list').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-pq-open]'); if (b) self.openTakeQuiz(b.getAttribute('data-pq-open'));
+          });
+          document.getElementById('pq-take-qs').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-pq-q]'); if (!b) return;
+            self.activeQuizAns[parseInt(b.getAttribute('data-pq-q'), 10)] = b.getAttribute('data-pq-o');
+            self.renderTakeQuiz();
+          });
+          document.getElementById('btn-pq-submit-take').addEventListener('click', function () { self.submitTakeQuiz(); });
+          document.getElementById('btn-doc-send-quiz').addEventListener('click', function () {
+            self.prefillQuizFromText(window.AppModules.DocReader.docTitle, 'Câu hỏi trích từ ' + window.AppModules.DocReader.docTitle + ' (Trang ' + window.AppModules.DocReader.pageNum + ')');
+          });
+          document.getElementById('btn-rd-send-quiz').addEventListener('click', function () {
+            const ex = window.AppModules.ExamVault.activeExam;
+            window.AppModules.ExamVault.closeReader();
+            self.prefillQuizFromText(ex ? ex.title : 'Đề kiểm tra', ex ? (ex.content || '').slice(0, 220) : '');
+          });
+
+          document.getElementById('btn-find-common-time').addEventListener('click', function () {
+            const picked = [];
+            document.querySelectorAll('#fat-friends-checks input[type="checkbox"]:checked').forEach(function (c) { picked.push(c.value); });
+            self.findCommonFreeTime(picked);
+          });
+          document.getElementById('fat-results').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-fat-book-day]');
+            if (b) self.bookGroupSession(b.getAttribute('data-fat-book-day'), b.getAttribute('data-fat-book-start'), b.getAttribute('data-fat-book-mins'));
+          });
+
+          // Tự động điền mã phòng nếu mở từ link ?room=SWF...
+          try {
+            const m = String(location.search || '').match(/[?&]room=([A-Za-z0-9_-]+)/);
+            if (m && m[1]) {
+              document.getElementById('room-code-input').value = m[1].toUpperCase();
+              window.AppModules.Core.switchView('view-social');
+              window.AppModules.Core.switchSubTab('social', 'soc-sub-room');
+            }
+          } catch (e) {}
+        },
+        render: function () {
+          const u = window.AppState.user, frs = (u && u.friends) || [];
+          const pqSel = document.getElementById('pq-friend-select'), prev = pqSel.value;
+          pqSel.innerHTML = !frs.length ? '<option value="">-- Chưa có bạn bè --</option>' : frs.map(function (f) { return '<option value="' + esc(f) + '">@' + esc(f) + '</option>'; }).join('');
+          if (prev) pqSel.value = prev;
+
+          document.getElementById('pq-draft-list').innerHTML = !this.draftQs.length ? '' : this.draftQs.map(function (q, i) {
+            return '<div class="item-card" style="padding:7px 10px;"><span><strong>Câu ' + (i + 1) + ':</strong> ' + esc(q.q.slice(0, 60)) + '</span><span class="pill mono">Đáp án: ' + esc(q.answer) + '</span></div>';
+          }).join('');
+
+          const pendingCnt = this.inboxQuizzes.filter(function (q) { return !q.result; }).length;
+          const bdg = document.getElementById('quiz-inbox-badge');
+          bdg.textContent = String(pendingCnt); bdg.classList.toggle('hidden', !pendingCnt);
+
+          document.getElementById('pq-inbox-list').innerHTML = !this.inboxQuizzes.length ? '<div class="muted">Chưa có bài kiểm tra chéo nào được gửi tới bạn.</div>' : this.inboxQuizzes.map(function (qz) {
+            return '<div class="item-card"><div><strong>' + esc(qz.title) + '</strong><div class="muted">Từ ' + esc(qz.fromName || qz.fromUser) + ' • ' + (qz.questions || []).length + ' câu</div></div>' +
+              (qz.result ? '<span class="pill mono" style="border-color:var(--ok);color:var(--ok);">Đã làm: ' + qz.result.score + '/' + qz.result.total + '</span>' : '<button type="button" class="btn-primary btn-sm" data-pq-open="' + qz.id + '">Làm ngay</button>') + '</div>';
+          }).join('');
+
+          document.getElementById('pq-sent-list').innerHTML = !this.sentQuizzes.length ? '<div class="muted">Bạn chưa gửi bài kiểm tra chéo nào.</div>' : this.sentQuizzes.map(function (qz) {
+            return '<div class="item-card"><div><strong>' + esc(qz.title) + '</strong><div class="muted">Gửi tới @' + esc(qz.toUser) + ' • ' + esc(qz.createdAt || '') + '</div></div>' +
+              (qz.result ? '<span class="pill mono" style="border-color:var(--ok);color:var(--ok);">Bạn đã làm: ' + qz.result.score + '/' + qz.result.total + '</span>' : '<span class="pill">Chờ bạn làm...</span>') + '</div>';
+          }).join('');
+
+          document.getElementById('fat-friends-checks').innerHTML = !frs.length
+            ? '<div class="muted">Hãy kết bạn ở trên trước để tìm lịch rảnh chung!</div>'
+            : frs.map(function (f) { return '<label class="pill" style="cursor:pointer;"><input type="checkbox" value="' + esc(f) + '" checked style="width:16px;min-height:16px;"> @' + esc(f) + '</label>'; }).join('');
         }
       };
 
@@ -3876,6 +4436,7 @@
           window.AppModules.Settings.render();
           window.AppModules.Curriculum.render();
           window.AppModules.Social.render();
+          window.AppModules.Collab.render();
           window.AppModules.Focus.render();
           window.AppModules.TimeManager.render();
           window.AppModules.ExamVault.render();
@@ -3899,6 +4460,7 @@
           window.AppModules.Auth.init();
           window.AppModules.Curriculum.init();
           window.AppModules.Social.init();
+          window.AppModules.Collab.init();
           window.AppModules.Focus.init();
           window.AppModules.TimeManager.init();
           window.AppModules.ExamVault.init();
