@@ -343,6 +343,51 @@
       border-radius: 50%; background: var(--danger); color: #fff; border: none; font-size: 11px;
     }
 
+    /* INTERACTIVE PDF / WORKSHEET DOC READER */
+    .doc-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .doc-tool.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .doc-swatch {
+      width: 28px; min-height: 28px; padding: 0; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+    }
+    .doc-swatch.active { border-color: #FFFFFF; box-shadow: 0 0 0 2px var(--accent); transform: scale(1.1); }
+    .doc-viewport {
+      width: 100%; max-height: 68dvh; overflow: auto; border-radius: 16px;
+      border: 1px solid var(--border-hi); background: #070B14; padding: 12px;
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .doc-canvas-wrap {
+      position: relative; display: inline-block; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 10px; overflow: hidden; background: #0F172A; touch-action: none; user-select: none;
+    }
+    .doc-bg-canvas { display: block; width: 100%; height: 100%; }
+    .doc-ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+    .doc-layer { position: absolute; inset: 0; pointer-events: none; }
+    .doc-hl-box { position: absolute; border-radius: 4px; pointer-events: auto; }
+    .doc-mask-box {
+      position: absolute; border-radius: 10px; pointer-events: auto; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--accent); color: var(--text); font-size: 12px; font-weight: 700;
+      transition: opacity 0.22s ease, background 0.22s ease;
+    }
+    .doc-mask-box.is-revealed { background: rgba(56, 189, 248, 0.10); backdrop-filter: none; -webkit-backdrop-filter: none; color: transparent; border-style: dashed; }
+    .doc-mask-del {
+      position: absolute; top: -8px; right: -8px; width: 22px; min-height: 22px; padding: 0;
+      border-radius: 50%; background: var(--danger); color: #fff; border: none; font-size: 11px;
+    }
+    .doc-note-pin {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+      min-width: 30px; min-height: 30px; padding: 0 8px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink); border: 2px solid #fff;
+      font-size: 12px; font-weight: 800; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .doc-note-pop {
+      position: absolute; z-index: 20; min-width: 200px; max-width: 300px; padding: 10px 12px;
+      border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--accent);
+      color: var(--text); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); pointer-events: auto;
+    }
+
     .day-chip { min-width: 40px; min-height: 36px; padding: 0 8px; font-size: 12px; }
     .day-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
@@ -622,6 +667,7 @@
       <section id="view-study" class="view">
         <div class="seg-bar" data-seg-group="study">
           <button type="button" class="seg-btn active" data-seg-target="study-sub-vault"><svg class="ico"><use href="#ic-book"/></svg> Kho Đề</button>
+          <button type="button" class="seg-btn" data-seg-target="study-sub-doc"><svg class="ico"><use href="#ic-file"/></svg> Đọc PDF &amp; Đề Cương</button>
           <button type="button" class="seg-btn" data-seg-target="study-sub-add"><svg class="ico"><use href="#ic-camera"/></svg> + Thêm / Snap Đề</button>
           <button type="button" class="seg-btn" data-seg-target="study-sub-ai"><svg class="ico"><use href="#ic-sparkles"/></svg> Luyện AI &amp; Tạo Đề</button>
           <button type="button" class="seg-btn" data-seg-target="study-sub-chat"><svg class="ico"><use href="#ic-chat"/></svg> Chat AI &amp; Chấm Giải</button>
@@ -641,6 +687,76 @@
               </div>
             </div>
             <div id="vault-list"></div>
+          </div>
+        </div>
+
+        <!-- TRÌNH ĐỌC & TƯƠNG TÁC ĐỀ CƯƠNG / PHIẾU BÀI TẬP TRỰC TIẾP (PDF.JS + STYLUS + OCCLUSION MASK) -->
+        <div id="study-sub-doc" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-file"/></svg> Trình Đọc &amp; Ghi Chú PDF / Đề Cương Trực Tiếp</h2>
+                <div class="muted" id="doc-title-lbl">Tải file PDF, ảnh phiếu bài tập hoặc mở đề từ Kho Đề để viết tay, highlight, ghim KaTeX &amp; che đáp án.</div>
+              </div>
+              <div class="row">
+                <button type="button" id="btn-doc-study-mode" class="btn-sm">Chế độ Tự Luyện: TẮT</button>
+                <button type="button" id="btn-doc-export-png" class="btn-primary btn-sm">Xuất trang PNG</button>
+              </div>
+            </div>
+
+            <!-- THANH NGUỒN TÀI LIỆU + PHÂN TRANG + ZOOM -->
+            <div class="doc-toolbar">
+              <label class="file-btn">
+                <svg class="ico"><use href="#ic-file"/></svg> Mở file PDF
+                <input type="file" id="doc-pdf-file" accept="application/pdf" class="hidden">
+              </label>
+              <label class="file-btn">
+                <svg class="ico"><use href="#ic-camera"/></svg> Ảnh phiếu bài tập
+                <input type="file" id="doc-img-file" accept="image/*" class="hidden">
+              </label>
+              <select id="doc-exam-pick" style="width:auto; min-width:170px; min-height:40px;"></select>
+              <button type="button" id="btn-doc-load-exam" class="btn-sm">Mở đề Kho</button>
+              <button type="button" id="btn-doc-prev" class="btn-sm">‹ Trang</button>
+              <span class="pill mono" id="doc-page-info">1 / 1</span>
+              <button type="button" id="btn-doc-next" class="btn-sm">Trang ›</button>
+              <button type="button" id="btn-doc-zoom-out" class="btn-sm">−</button>
+              <span class="pill mono" id="doc-zoom-lbl">100%</span>
+              <button type="button" id="btn-doc-zoom-in" class="btn-sm">+</button>
+            </div>
+
+            <!-- THANH CÔNG CỤ BÚT VẼ / HIGHLIGHT / CHÚ THÍCH KATEX / KHUNG CHE ĐÁP ÁN / PALM REJECTION -->
+            <div class="doc-toolbar">
+              <button type="button" class="btn-sm doc-tool active" data-doc-tool="pen"><svg class="ico"><use href="#ic-pen"/></svg> Bút vẽ</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="highlighter">Dạ quang</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="highlight">Highlight vùng</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="note">Ghim KaTeX</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="mask">Khung che đáp án</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="eraser_stroke">Tẩy theo nét</button>
+              <button type="button" class="btn-sm doc-tool" data-doc-tool="eraser_point">Tẩy điểm</button>
+              <button type="button" id="btn-doc-palm" class="btn-sm">Chống tì tay: BẬT</button>
+            </div>
+
+            <div class="doc-toolbar" id="doc-colors-bar">
+              <button type="button" class="doc-swatch active" data-doc-col="#38BDF8" style="background:#38BDF8;" aria-label="Xanh dương"></button>
+              <button type="button" class="doc-swatch" data-doc-col="#F8FAFC" style="background:#F8FAFC;" aria-label="Trắng"></button>
+              <button type="button" class="doc-swatch" data-doc-col="#FB7185" style="background:#FB7185;" aria-label="Đỏ hồng"></button>
+              <button type="button" class="doc-swatch" data-doc-col="#34D399" style="background:#34D399;" aria-label="Xanh lá"></button>
+              <button type="button" class="doc-swatch" data-doc-col="#FACC15" style="background:#FACC15;" aria-label="Vàng"></button>
+              <button type="button" class="doc-swatch" data-doc-col="#A855F7" style="background:#A855F7;" aria-label="Tím"></button>
+              <input type="range" id="doc-size" min="2" max="18" value="3" style="width:92px; min-height:36px;" title="Độ dày nét">
+              <button type="button" id="btn-doc-undo" class="btn-sm">Hoàn tác</button>
+              <button type="button" id="btn-doc-redo" class="btn-sm">Làm lại</button>
+              <button type="button" id="btn-doc-clear-page" class="btn-danger btn-sm">Xóa ghi chú trang</button>
+            </div>
+
+            <div id="doc-status" class="status-bar hidden"></div>
+            <div id="doc-viewport" class="doc-viewport">
+              <div id="doc-canvas-wrap" class="doc-canvas-wrap">
+                <canvas id="doc-bg-canvas" class="doc-bg-canvas"></canvas>
+                <canvas id="doc-ink-canvas" class="doc-ink-canvas"></canvas>
+                <div id="doc-layer" class="doc-layer"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1233,6 +1349,7 @@
             }
           ],
           whiteboards: [],
+          docAnnotations: {},
           studyContext: { subjectId: 'sub_math', grade: '11', semester: 'HK1', chapter: '' },
           settings: {
             firebaseDbUrl: DEFAULT_FB_URL,
@@ -1418,7 +1535,8 @@
           return {
             updatedAt: Number(s.updatedAt) || Date.now(),
             pomodoro: s.pomodoro, todaySessions: s.todaySessions, fixedSchedule: s.fixedSchedule,
-            exams: s.exams, whiteboards: s.whiteboards, studyContext: s.studyContext, settings: safeSettings
+            exams: s.exams, whiteboards: s.whiteboards, docAnnotations: s.docAnnotations || {},
+            studyContext: s.studyContext, settings: safeSettings
           };
         },
         saveLocal: function () {
@@ -1442,6 +1560,7 @@
           window.AppState.fixedSchedule.examReminders = Array.isArray(inc.fixedSchedule && inc.fixedSchedule.examReminders) ? inc.fixedSchedule.examReminders : [];
           window.AppState.exams = Array.isArray(inc.exams) ? inc.exams : d.exams;
           window.AppState.whiteboards = Array.isArray(inc.whiteboards) ? inc.whiteboards.slice(0, 20) : [];
+          window.AppState.docAnnotations = (inc.docAnnotations && typeof inc.docAnnotations === 'object') ? inc.docAnnotations : {};
           window.AppState.studyContext = Object.assign({}, d.studyContext, inc.studyContext || {});
           const incSet = inc.settings || {};
           window.AppState.settings = Object.assign({}, d.settings, incSet, {
@@ -1481,7 +1600,7 @@
         pushUserData: async function (showMsg) {
           const u = window.AppState.user; if (!u || !u.username) return;
           try {
-            await this.fbPut('studywithfriend/user_data/' + u.username, this.payloadForCloud());
+            await this.fbPut('studywithfriend/userData/' + u.username, this.payloadForCloud());
             await this.fbPatch('studywithfriend/users/' + u.username, {
               displayName: u.displayName, grade: u.grade, goal: u.goal, avatar: u.avatar,
               freeSummary: this.computeFreeSummary(), updatedAt: Date.now()
@@ -1497,7 +1616,7 @@
         pullAll: async function (showMsg) {
           const u = window.AppState.user; if (!u || !u.username) return;
           try {
-            const remoteData = await this.fbGet('studywithfriend/user_data/' + u.username);
+            const remoteData = await this.fbGet('studywithfriend/userData/' + u.username);
             if (remoteData === null) { await this.pushUserData(false); }
             else if (remoteData && (Number(remoteData.updatedAt) || 0) > (Number(window.AppState.updatedAt) || 0)) {
               this.merge(remoteData, false);
@@ -2231,6 +2350,7 @@
             const b = e.target.closest('button[data-ex-act]'); if (!b) return;
             const act = b.getAttribute('data-ex-act'), id = b.getAttribute('data-id'), ex = (window.AppState.exams || []).find(function (x) { return x.id === id; });
             if (act === 'open' && ex) self.openReader(ex);
+            else if (act === 'doc' && ex) { window.AppModules.Core.switchSubTab('study', 'study-sub-doc'); window.AppModules.DocReader.loadExam(ex); }
             else if (act === 'wb' && ex) { window.AppModules.Core.switchView('view-whiteboard'); window.AppModules.Whiteboard.loadExamOntoBoard(ex); }
             else if (act === 'del') window.AppState.update(function (s) { s.exams = s.exams.filter(function (x) { return x.id !== id; }); });
           });
@@ -2267,7 +2387,7 @@
             : filtered.map(function (ex) {
                 const sub = subjs.find(function (s) { return s.id === ex.subjectId; });
                 return '<div class="item-card"><div><span class="pill" style="border-color:' + (sub ? sub.color : 'var(--accent)') + ';color:' + (sub ? sub.color : 'var(--accent)') + ';">' + esc(sub ? sub.name : 'Đề') + ' ' + esc(ex.grade || '11') + ' • ' + esc(ex.semester || 'HK1') + '</span> <strong>' + esc(ex.title) + '</strong>' + (ex.lastScore != null ? ' <span class="pill mono">Điểm: ' + esc(ex.lastScore) + '</span>' : '') + '<div class="muted">' + esc(ex.chapter || '') + ' • ' + (ex.mins || 45) + ' phút</div></div>' +
-                  '<div class="row"><button type="button" class="btn-primary btn-sm" data-ex-act="open" data-id="' + ex.id + '">Làm đề</button><button type="button" class="btn-sm" data-ex-act="wb" data-id="' + ex.id + '">Bảng trắng</button><button type="button" class="btn-danger btn-sm" data-ex-act="del" data-id="' + ex.id + '">Xóa</button></div></div>';
+                  '<div class="row"><button type="button" class="btn-primary btn-sm" data-ex-act="open" data-id="' + ex.id + '">Làm đề</button><button type="button" class="btn-sm" data-ex-act="doc" data-id="' + ex.id + '">Đọc &amp; Ghi chú</button><button type="button" class="btn-sm" data-ex-act="wb" data-id="' + ex.id + '">Bảng trắng</button><button type="button" class="btn-danger btn-sm" data-ex-act="del" data-id="' + ex.id + '">Xóa</button></div></div>';
               }).join('');
         }
       };
@@ -2521,7 +2641,7 @@
         },
         render: function () {
           const exams = window.AppState.exams || [], opts = exams.map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + '</option>'; }).join('');
-          ['chat-exam-select', 'ai-clone-select', 'lock-exam-pick', 'wb-exam-pick'].forEach(function (id) {
+          ['chat-exam-select', 'ai-clone-select', 'lock-exam-pick', 'wb-exam-pick', 'doc-exam-pick'].forEach(function (id) {
             const el = document.getElementById(id); if (!el) return; const prev = el.value;
             el.innerHTML = (id !== 'ai-clone-select' ? '<option value="">-- Chọn đề từ Kho --</option>' : '') + opts; if (prev) el.value = prev;
           });
@@ -2645,6 +2765,387 @@
           document.getElementById('wb-saved-list').innerHTML = !list.length ? '<div class="muted">Chưa có bài giảng nào được lưu.</div>' : list.map(function (b) {
             return '<div class="item-card"><div><strong>' + esc(b.title) + '</strong><div class="muted">' + new Date(b.updatedAt || Date.now()).toLocaleString('vi-VN') + '</div></div><div class="row"><button type="button" class="btn-primary btn-sm" data-wb-load="' + b.id + '">Mở lại</button><button type="button" class="btn-danger btn-sm" data-wb-del="' + b.id + '">Xóa</button></div></div>';
           }).join('');
+        }
+      };
+
+      /* 9B. TRÌNH ĐỌC & TƯƠNG TÁC PDF / ĐỀ CƯƠNG / PHIẾU BÀI TẬP (PDF.JS + STYLUS PALM REJECTION + OCCLUSION MASK) */
+      window.AppModules.DocReader = {
+        docKey: 'ex_sample_1', docTitle: 'Đề mẫu Toán 11', sourceType: 'exam', // 'pdf' | 'image' | 'exam'
+        pdfDoc: null, imgObj: null, examPages: [], pageNum: 1, totalPages: 1, zoom: 1.0,
+        tool: 'pen', color: '#38BDF8', size: 3, palmReject: true, studyMode: false,
+        activePointerId: null, drawing: false, curStroke: null, dragRect: null, openNoteId: '',
+        undoStack: [], redoStack: [], bgCv: null, bgCtx: null, inkCv: null, inkCtx: null,
+
+        getPageData: function () {
+          if (!window.AppState.docAnnotations) window.AppState.docAnnotations = {};
+          if (!window.AppState.docAnnotations[this.docKey]) window.AppState.docAnnotations[this.docKey] = {};
+          const pk = 'p' + this.pageNum;
+          const p = window.AppState.docAnnotations[this.docKey][pk];
+          if (!p) {
+            window.AppState.docAnnotations[this.docKey][pk] = { strokes: [], highlights: [], notes: [], masks: [] };
+          } else {
+            if (!Array.isArray(p.strokes)) p.strokes = [];
+            if (!Array.isArray(p.highlights)) p.highlights = [];
+            if (!Array.isArray(p.notes)) p.notes = [];
+            if (!Array.isArray(p.masks)) p.masks = [];
+          }
+          return window.AppState.docAnnotations[this.docKey][pk];
+        },
+        snapshotPage: function () { return JSON.stringify(this.getPageData()); },
+        pushHistory: function () {
+          this.undoStack.push(this.snapshotPage());
+          if (this.undoStack.length > 25) this.undoStack.shift();
+          this.redoStack = [];
+        },
+        commitAnnotations: function () {
+          window.AppState.updatedAt = Date.now();
+          window.AppModules.Sync.saveLocal();
+          window.AppModules.Sync.schedulePush();
+        },
+        undo: function () {
+          if (!this.undoStack.length) return;
+          this.redoStack.push(this.snapshotPage());
+          window.AppState.docAnnotations[this.docKey]['p' + this.pageNum] = JSON.parse(this.undoStack.pop());
+          this.redrawInk(); this.renderOverlays(); this.commitAnnotations();
+        },
+        redo: function () {
+          if (!this.redoStack.length) return;
+          this.undoStack.push(this.snapshotPage());
+          window.AppState.docAnnotations[this.docKey]['p' + this.pageNum] = JSON.parse(this.redoStack.pop());
+          this.redrawInk(); this.renderOverlays(); this.commitAnnotations();
+        },
+        setStatus: function (msg, isErr) { window.AppModules.AI.setStatus('doc-status', msg, isErr); },
+        loadPdfFile: async function (file) {
+          if (!file) return;
+          if (typeof window.pdfjsLib === 'undefined') { this.setStatus('Thư viện PDF.js đang tải, vui lòng thử lại sau 2 giây.', true); return; }
+          try {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+            this.setStatus('Đang mở file PDF "' + file.name + '"...', false);
+            const buf = await file.arrayBuffer();
+            this.pdfDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+            this.sourceType = 'pdf';
+            this.docKey = 'pdf_' + file.name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) + '_' + this.pdfDoc.numPages;
+            this.docTitle = file.name;
+            this.pageNum = 1; this.totalPages = this.pdfDoc.numPages; this.undoStack = []; this.redoStack = [];
+            this.setStatus('', false);
+            await this.renderPage();
+          } catch (e) { this.setStatus('Không thể đọc file PDF: ' + e.message, true); }
+        },
+        loadImageFile: async function (file) {
+          if (!file) return;
+          this.setStatus('Đang xử lý ảnh phiếu bài tập...', false);
+          try {
+            const img = await window.AppModules.Utils.compressImage(file, 1400, 0.85);
+            const el = new Image();
+            const self = this;
+            el.onload = function () {
+              self.imgObj = el; self.sourceType = 'image';
+              self.docKey = 'img_' + file.name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+              self.docTitle = file.name; self.pageNum = 1; self.totalPages = 1; self.undoStack = []; self.redoStack = [];
+              self.setStatus('', false); self.renderPage();
+            };
+            el.src = img.dataUrl;
+          } catch (e) { this.setStatus('Lỗi mở ảnh: ' + e.message, true); }
+        },
+        loadExam: function (ex) {
+          if (!ex) return;
+          this.sourceType = 'exam'; this.docKey = 'exam_' + ex.id; this.docTitle = ex.title;
+          const lines = (ex.title + '\n' + (ex.chapter ? (ex.chapter + '\n') : '') + '────────────────────────────\n\n' + (ex.content || '')).split('\n');
+          this.examPages = [];
+          for (let i = 0; i < lines.length; i += 28) this.examPages.push(lines.slice(i, i + 28));
+          if (!this.examPages.length) this.examPages = [['(Đề trống)']];
+          this.pageNum = 1; this.totalPages = this.examPages.length; this.undoStack = []; this.redoStack = [];
+          this.setStatus('', false);
+          this.renderPage();
+        },
+        renderPage: async function () {
+          document.getElementById('doc-title-lbl').textContent = this.docTitle + ' • Trang ' + this.pageNum + '/' + this.totalPages;
+          document.getElementById('doc-page-info').textContent = this.pageNum + ' / ' + this.totalPages;
+          document.getElementById('doc-zoom-lbl').textContent = Math.round(this.zoom * 100) + '%';
+          if (!this.bgCv || !this.bgCtx) return;
+
+          let w = Math.round(760 * this.zoom), h = Math.round(1020 * this.zoom);
+          if (this.sourceType === 'pdf' && this.pdfDoc) {
+            const page = await this.pdfDoc.getPage(this.pageNum);
+            const vp = page.getViewport({ scale: 1.35 * this.zoom });
+            w = Math.round(vp.width); h = Math.round(vp.height);
+            this.bgCv.width = w; this.bgCv.height = h;
+            this.inkCv.width = w; this.inkCv.height = h;
+            document.getElementById('doc-canvas-wrap').style.width = w + 'px';
+            document.getElementById('doc-canvas-wrap').style.height = h + 'px';
+            await page.render({ canvasContext: this.bgCtx, viewport: vp }).promise;
+          } else if (this.sourceType === 'image' && this.imgObj) {
+            const baseW = Math.min(820, this.imgObj.width || 800);
+            const sc = (baseW / Math.max(1, this.imgObj.width)) * this.zoom;
+            w = Math.round(this.imgObj.width * sc); h = Math.round(this.imgObj.height * sc);
+            this.bgCv.width = w; this.bgCv.height = h; this.inkCv.width = w; this.inkCv.height = h;
+            document.getElementById('doc-canvas-wrap').style.width = w + 'px';
+            document.getElementById('doc-canvas-wrap').style.height = h + 'px';
+            this.bgCtx.fillStyle = '#0F172A'; this.bgCtx.fillRect(0, 0, w, h);
+            this.bgCtx.drawImage(this.imgObj, 0, 0, w, h);
+          } else {
+            this.bgCv.width = w; this.bgCv.height = h; this.inkCv.width = w; this.inkCv.height = h;
+            document.getElementById('doc-canvas-wrap').style.width = w + 'px';
+            document.getElementById('doc-canvas-wrap').style.height = h + 'px';
+            this.bgCtx.fillStyle = '#0F172A'; this.bgCtx.fillRect(0, 0, w, h);
+            this.bgCtx.fillStyle = '#F8FAFC'; this.bgCtx.font = Math.round(16 * this.zoom) + 'px "Plus Jakarta Sans", sans-serif';
+            const lines = this.examPages[this.pageNum - 1] || [];
+            const lh = Math.round(28 * this.zoom), pad = Math.round(28 * this.zoom);
+            lines.forEach(function (ln, idx) { this.bgCtx.fillText(ln.slice(0, 95), pad, pad + (idx + 1) * lh); }.bind(this));
+          }
+          this.redrawInk();
+          this.renderOverlays();
+        },
+        redrawInk: function () {
+          if (!this.inkCtx || !this.inkCv) return;
+          const w = this.inkCv.width || 760, h = this.inkCv.height || 1020;
+          this.inkCtx.clearRect(0, 0, w, h);
+          const pd = this.getPageData();
+          const ctx = this.inkCtx;
+          (pd.strokes || []).forEach(function (st) {
+            if (!st.pts || st.pts.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = st.color || '#38BDF8';
+            ctx.lineWidth = (st.size || 3) * (w / 760);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.globalAlpha = st.alpha != null ? st.alpha : 1;
+            ctx.beginPath();
+            ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
+            for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0] * w, st.pts[i][1] * h);
+            ctx.stroke();
+            ctx.restore();
+          });
+          if (this.dragRect) {
+            const r = this.dragRect;
+            ctx.save();
+            ctx.fillStyle = this.tool === 'mask' ? 'rgba(56,189,248,0.28)' : (this.color + '44');
+            ctx.strokeStyle = this.color; ctx.lineWidth = 2;
+            ctx.fillRect(r.x * w, r.y * h, r.w * w, r.h * h);
+            ctx.strokeRect(r.x * w, r.y * h, r.w * w, r.h * h);
+            ctx.restore();
+          }
+        },
+        eraseAt: function (nx, ny, mode) {
+          const pd = this.getPageData();
+          const rad = (parseInt(document.getElementById('doc-size').value, 10) || 3) * 0.008 + 0.015;
+          const r2 = rad * rad;
+          let changed = false;
+          if (mode === 'eraser_stroke') {
+            const next = pd.strokes.filter(function (st) {
+              const hit = (st.pts || []).some(function (p) { const dx = p[0] - nx, dy = p[1] - ny; return dx * dx + dy * dy <= r2; });
+              if (hit) changed = true;
+              return !hit;
+            });
+            if (changed) pd.strokes = next;
+          } else {
+            const next = [];
+            pd.strokes.forEach(function (st) {
+              let seg = [];
+              (st.pts || []).forEach(function (p) {
+                const dx = p[0] - nx, dy = p[1] - ny;
+                if (dx * dx + dy * dy <= r2) {
+                  changed = true;
+                  if (seg.length >= 2) next.push(Object.assign({}, st, { pts: seg }));
+                  seg = [];
+                } else seg.push(p);
+              });
+              if (seg.length >= 2) next.push(Object.assign({}, st, { pts: seg }));
+            });
+            if (changed) pd.strokes = next;
+          }
+          if (changed) this.redrawInk();
+          return changed;
+        },
+        toggleStudyMode: function (force) {
+          this.studyMode = force !== undefined ? !!force : !this.studyMode;
+          const btn = document.getElementById('btn-doc-study-mode');
+          btn.textContent = this.studyMode ? 'Chế độ Tự Luyện: BẬT' : 'Chế độ Tự Luyện: TẮT';
+          btn.classList.toggle('btn-primary', this.studyMode);
+          if (this.studyMode) {
+            const pd = this.getPageData();
+            pd.masks.forEach(function (m) { m.revealed = false; });
+          }
+          this.renderOverlays();
+        },
+        renderOverlays: function () {
+          const layer = document.getElementById('doc-layer');
+          const pd = this.getPageData();
+          const self = this;
+          const hls = (pd.highlights || []).map(function (h) {
+            return '<div class="doc-hl-box" style="left:' + (h.x * 100).toFixed(2) + '%;top:' + (h.y * 100).toFixed(2) + '%;width:' + (h.w * 100).toFixed(2) + '%;height:' + (h.h * 100).toFixed(2) + '%;background:' + esc(h.color) + ';opacity:0.30;">' +
+              (!self.studyMode ? '<button type="button" class="doc-mask-del" data-doc-del-hl="' + h.id + '">✕</button>' : '') + '</div>';
+          }).join('');
+          const masks = (pd.masks || []).map(function (m) {
+            const rev = !!m.revealed;
+            return '<div class="doc-mask-box' + (rev ? ' is-revealed' : '') + '" data-doc-mask="' + m.id + '" style="left:' + (m.x * 100).toFixed(2) + '%;top:' + (m.y * 100).toFixed(2) + '%;width:' + (m.w * 100).toFixed(2) + '%;height:' + (m.h * 100).toFixed(2) + '%;">' +
+              '<span>' + (rev ? '' : (self.studyMode ? 'Chạm để mở đáp án' : 'Khung che đáp án')) + '</span>' +
+              (!self.studyMode ? '<button type="button" class="doc-mask-del" data-doc-del-mask="' + m.id + '">✕</button>' : '') + '</div>';
+          }).join('');
+          const notes = (pd.notes || []).map(function (n, idx) {
+            const isOpen = self.openNoteId === n.id;
+            return '<button type="button" class="doc-note-pin" data-doc-note="' + n.id + '" style="left:' + (n.x * 100).toFixed(2) + '%;top:' + (n.y * 100).toFixed(2) + '%;">#' + (idx + 1) + '</button>' +
+              (isOpen ? '<div class="doc-note-pop" style="left:' + Math.min(62, n.x * 100).toFixed(2) + '%;top:' + Math.min(72, n.y * 100 + 4).toFixed(2) + '%;"><div class="row-between" style="margin-bottom:4px;"><strong>Chú thích #' + (idx + 1) + '</strong><div class="row"><button type="button" class="btn-sm" data-doc-edit-note="' + n.id + '" style="min-height:26px;padding:0 7px;">Sửa</button><button type="button" class="btn-danger btn-sm" data-doc-del-note="' + n.id + '" style="min-height:26px;padding:0 7px;">✕</button></div></div><div class="math-box">' + esc(n.text) + '</div></div>' : '');
+          }).join('');
+          layer.innerHTML = hls + masks + notes;
+          window.AppModules.Utils.renderMath(layer);
+        },
+        exportPagePng: function () {
+          const w = (this.bgCv && this.bgCv.width) || 760, h = (this.bgCv && this.bgCv.height) || 1020;
+          const out = document.createElement('canvas'); out.width = w; out.height = h;
+          const g = out.getContext('2d');
+          g.fillStyle = '#0F172A'; g.fillRect(0, 0, w, h);
+          if (this.bgCv) g.drawImage(this.bgCv, 0, 0);
+          const pd = this.getPageData();
+          (pd.highlights || []).forEach(function (hl) { g.save(); g.globalAlpha = 0.3; g.fillStyle = hl.color || '#FACC15'; g.fillRect(hl.x * w, hl.y * h, hl.w * w, hl.h * h); g.restore(); });
+          if (this.inkCv) g.drawImage(this.inkCv, 0, 0);
+          (pd.masks || []).forEach(function (m) { if (!m.revealed) { g.save(); g.fillStyle = '#0F172A'; g.strokeStyle = '#38BDF8'; g.fillRect(m.x * w, m.y * h, m.w * w, m.h * h); g.strokeRect(m.x * w, m.y * h, m.w * w, m.h * h); g.restore(); } });
+          const dataUrl = out.toDataURL('image/png');
+          const a = document.createElement('a'); a.href = dataUrl; a.download = 'StudyWithFriend_Trang' + this.pageNum + '_' + localDateStr() + '.png';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          return dataUrl;
+        },
+        init: function () {
+          const self = this;
+          this.bgCv = document.getElementById('doc-bg-canvas'); this.bgCtx = this.bgCv.getContext ? this.bgCv.getContext('2d') : null;
+          this.inkCv = document.getElementById('doc-ink-canvas'); this.inkCtx = this.inkCv.getContext ? this.inkCv.getContext('2d') : null;
+
+          document.getElementById('doc-pdf-file').addEventListener('change', function () { const f = this.files && this.files[0]; if (f) self.loadPdfFile(f); this.value = ''; });
+          document.getElementById('doc-img-file').addEventListener('change', function () { const f = this.files && this.files[0]; if (f) self.loadImageFile(f); this.value = ''; });
+          document.getElementById('btn-doc-load-exam').addEventListener('click', function () {
+            const ex = (window.AppState.exams || []).find(function (x) { return x.id === document.getElementById('doc-exam-pick').value; });
+            if (ex) self.loadExam(ex);
+          });
+          document.getElementById('btn-doc-prev').addEventListener('click', function () { if (self.pageNum > 1) { self.pageNum--; self.undoStack = []; self.redoStack = []; self.renderPage(); } });
+          document.getElementById('btn-doc-next').addEventListener('click', function () { if (self.pageNum < self.totalPages) { self.pageNum++; self.undoStack = []; self.redoStack = []; self.renderPage(); } });
+          document.getElementById('btn-doc-zoom-in').addEventListener('click', function () { self.zoom = Math.min(2.2, +(self.zoom + 0.2).toFixed(2)); self.renderPage(); });
+          document.getElementById('btn-doc-zoom-out').addEventListener('click', function () { self.zoom = Math.max(0.6, +(self.zoom - 0.2).toFixed(2)); self.renderPage(); });
+
+          document.querySelectorAll('.doc-tool').forEach(function (b) {
+            b.addEventListener('click', function () {
+              self.tool = b.getAttribute('data-doc-tool');
+              document.querySelectorAll('.doc-tool').forEach(function (x) { x.classList.toggle('active', x === b); });
+            });
+          });
+          document.getElementById('doc-colors-bar').addEventListener('click', function (e) {
+            const sw = e.target.closest('button[data-doc-col]'); if (!sw) return;
+            self.color = sw.getAttribute('data-doc-col');
+            document.querySelectorAll('.doc-swatch').forEach(function (x) { x.classList.toggle('active', x === sw); });
+          });
+          document.getElementById('doc-size').addEventListener('input', function () { self.size = parseInt(this.value, 10) || 3; });
+          document.getElementById('btn-doc-palm').addEventListener('click', function () {
+            self.palmReject = !self.palmReject;
+            this.textContent = self.palmReject ? 'Chống tì tay: BẬT' : 'Chống tì tay: TẮT';
+          });
+          document.getElementById('btn-doc-study-mode').addEventListener('click', function () { self.toggleStudyMode(); });
+          document.getElementById('btn-doc-undo').addEventListener('click', function () { self.undo(); });
+          document.getElementById('btn-doc-redo').addEventListener('click', function () { self.redo(); });
+          document.getElementById('btn-doc-clear-page').addEventListener('click', function () {
+            self.pushHistory();
+            window.AppState.docAnnotations[self.docKey]['p' + self.pageNum] = { strokes: [], highlights: [], notes: [], masks: [] };
+            self.redrawInk(); self.renderOverlays(); self.commitAnnotations();
+          });
+          document.getElementById('btn-doc-export-png').addEventListener('click', function () { self.exportPagePng(); });
+
+          const normPos = function (ev) {
+            const r = self.inkCv.getBoundingClientRect();
+            return { x: Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))), y: Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height))) };
+          };
+          this.inkCv.addEventListener('pointerdown', function (ev) {
+            // Palm Rejection: bỏ qua tì lòng bàn tay hoặc ngón tay thứ 2 khi đang viết
+            if (self.palmReject && self.activePointerId !== null && self.activePointerId !== ev.pointerId) return;
+            if (self.palmReject && ev.pointerType === 'touch' && ((ev.width && ev.width > 28) || (ev.height && ev.height > 28))) return;
+            ev.preventDefault();
+            self.activePointerId = ev.pointerId;
+            if (self.inkCv.setPointerCapture) { try { self.inkCv.setPointerCapture(ev.pointerId); } catch (e) {} }
+            const p = normPos(ev);
+
+            if (self.tool === 'note') {
+              const txt = prompt('Nhập chú thích / lời giải chi tiết (hỗ trợ KaTeX $...$):');
+              self.activePointerId = null;
+              if (!txt || !txt.trim()) return;
+              self.pushHistory();
+              const id = uid('nt');
+              self.getPageData().notes.push({ id: id, x: p.x, y: p.y, text: txt.trim() });
+              self.openNoteId = id; self.renderOverlays(); self.commitAnnotations();
+              return;
+            }
+            self.drawing = true;
+            if (self.tool === 'highlight' || self.tool === 'mask') {
+              self.dragRect = { sx: p.x, sy: p.y, x: p.x, y: p.y, w: 0, h: 0 };
+              return;
+            }
+            if (self.tool === 'eraser_stroke' || self.tool === 'eraser_point') {
+              self.pushHistory(); self.eraseAt(p.x, p.y, self.tool);
+              return;
+            }
+            self.pushHistory();
+            self.curStroke = {
+              color: self.color,
+              size: self.tool === 'highlighter' ? self.size * 4 : self.size,
+              alpha: self.tool === 'highlighter' ? 0.30 : 1,
+              pts: [[+p.x.toFixed(4), +p.y.toFixed(4)]]
+            };
+            self.getPageData().strokes.push(self.curStroke);
+          });
+          this.inkCv.addEventListener('pointermove', function (ev) {
+            if (!self.drawing || (self.palmReject && ev.pointerId !== self.activePointerId)) return;
+            ev.preventDefault();
+            const p = normPos(ev);
+            if (self.tool === 'highlight' || self.tool === 'mask') {
+              const r = self.dragRect;
+              r.x = Math.min(r.sx, p.x); r.y = Math.min(r.sy, p.y);
+              r.w = Math.abs(p.x - r.sx); r.h = Math.abs(p.y - r.sy);
+              self.redrawInk(); return;
+            }
+            if (self.tool === 'eraser_stroke' || self.tool === 'eraser_point') { self.eraseAt(p.x, p.y, self.tool); return; }
+            if (self.curStroke) { self.curStroke.pts.push([+p.x.toFixed(4), +p.y.toFixed(4)]); self.redrawInk(); }
+          });
+          ['pointerup', 'pointercancel'].forEach(function (evName) {
+            self.inkCv.addEventListener(evName, function (ev) {
+              if (self.activePointerId !== null && ev.pointerId !== self.activePointerId) return;
+              self.activePointerId = null;
+              if (!self.drawing) return;
+              self.drawing = false;
+              if ((self.tool === 'highlight' || self.tool === 'mask') && self.dragRect) {
+                const r = self.dragRect; self.dragRect = null;
+                if (r.w > 0.015 && r.h > 0.01) {
+                  self.pushHistory();
+                  if (self.tool === 'highlight') self.getPageData().highlights.push({ id: uid('hl'), x: r.x, y: r.y, w: r.w, h: r.h, color: self.color });
+                  else self.getPageData().masks.push({ id: uid('mk'), x: r.x, y: r.y, w: r.w, h: r.h, revealed: false });
+                  self.renderOverlays();
+                }
+                self.redrawInk();
+              }
+              self.curStroke = null;
+              self.commitAnnotations();
+            });
+          });
+
+          document.getElementById('doc-layer').addEventListener('click', function (e) {
+            const delHl = e.target.closest('button[data-doc-del-hl]');
+            if (delHl) { self.pushHistory(); const pd = self.getPageData(); pd.highlights = pd.highlights.filter(function (x) { return x.id !== delHl.getAttribute('data-doc-del-hl'); }); self.renderOverlays(); self.commitAnnotations(); return; }
+            const delMk = e.target.closest('button[data-doc-del-mask]');
+            if (delMk) { self.pushHistory(); const pd = self.getPageData(); pd.masks = pd.masks.filter(function (x) { return x.id !== delMk.getAttribute('data-doc-del-mask'); }); self.renderOverlays(); self.commitAnnotations(); return; }
+            const mkBox = e.target.closest('[data-doc-mask]');
+            if (mkBox) {
+              const id = mkBox.getAttribute('data-doc-mask');
+              const m = self.getPageData().masks.find(function (x) { return x.id === id; });
+              if (m) { m.revealed = !m.revealed; self.renderOverlays(); }
+              return;
+            }
+            const pin = e.target.closest('button[data-doc-note]');
+            if (pin) { const id = pin.getAttribute('data-doc-note'); self.openNoteId = self.openNoteId === id ? '' : id; self.renderOverlays(); return; }
+            const edN = e.target.closest('button[data-doc-edit-note]');
+            if (edN) {
+              const n = self.getPageData().notes.find(function (x) { return x.id === edN.getAttribute('data-doc-edit-note'); });
+              if (n) { const nv = prompt('Sửa chú thích KaTeX:', n.text); if (nv && nv.trim()) { self.pushHistory(); n.text = nv.trim(); self.renderOverlays(); self.commitAnnotations(); } }
+              return;
+            }
+            const delN = e.target.closest('button[data-doc-del-note]');
+            if (delN) { self.pushHistory(); const pd = self.getPageData(); pd.notes = pd.notes.filter(function (x) { return x.id !== delN.getAttribute('data-doc-del-note'); }); self.openNoteId = ''; self.renderOverlays(); self.commitAnnotations(); }
+          });
+
+          if (window.AppState.exams && window.AppState.exams[0]) this.loadExam(window.AppState.exams[0]);
         }
       };
 
@@ -2850,6 +3351,7 @@
           window.AppModules.ExamVault.init();
           window.AppModules.AI.init();
           window.AppModules.Whiteboard.init();
+          window.AppModules.DocReader.init();
           window.AppModules.Settings.init();
           this.renderAll();
 
