@@ -364,6 +364,45 @@
     @keyframes pingPulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.18); } }
     @media (max-width: 900px) { .wb-split { grid-template-columns: 1fr; } }
 
+    /* ZOOM PRESENTATION TAB MODE (?view=zoom-board) */
+    .wb-curtain {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 15;
+      background: rgba(10, 15, 28, 0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 3px solid var(--accent); display: flex; align-items: flex-start; justify-content: center;
+      pointer-events: auto;
+    }
+    .wb-curtain-handle {
+      margin-top: -16px; padding: 4px 14px; border-radius: 999px; cursor: ns-resize; touch-action: none;
+      background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); user-select: none;
+    }
+    .zm-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; margin-bottom: 8px; border-radius: 14px;
+      background: var(--glass-strong); border: 1px solid var(--border-hi);
+    }
+    .zm-fab {
+      display: none; position: fixed; right: 16px; bottom: 16px; z-index: 9000;
+      width: 48px; min-height: 48px; padding: 0; border-radius: 50%;
+      background: var(--accent); color: var(--accent-ink); border: 2px solid #fff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); font-weight: 800;
+    }
+    body.zoom-mode { overflow: hidden; height: 100dvh; }
+    body.zoom-mode .sidebar, body.zoom-mode .bottom-bar, body.zoom-mode .topbar,
+    body.zoom-mode .ctx-bar, body.zoom-mode #remind-banner, body.zoom-mode #auth-overlay,
+    body.zoom-mode #wb-footer-lists, body.zoom-mode #wb-normal-head { display: none !important; }
+    body.zoom-mode .main-area { max-width: 100vw; width: 100vw; height: 100dvh; padding: 8px; margin: 0; overflow: hidden; }
+    body.zoom-mode #view-whiteboard { display: block !important; height: 100%; }
+    body.zoom-mode #view-whiteboard > .glass { height: 100%; margin: 0; padding: 10px; display: flex; flex-direction: column; border-radius: 14px; }
+    body.zoom-mode .zm-bar { display: flex; }
+    body.zoom-mode .wb-split { flex: 1; min-height: 0; align-items: stretch; }
+    body.zoom-mode .wb-problem-pane { max-height: 100%; }
+    body.zoom-mode .wb-stage { height: calc(100dvh - 235px); max-height: none; }
+    body.zoom-mode.zoom-ui-hidden .zm-bar, body.zoom-mode.zoom-ui-hidden .wb-toolbar,
+    body.zoom-mode.zoom-ui-hidden .wb-slide-bar, body.zoom-mode.zoom-ui-hidden #wb-status { display: none !important; }
+    body.zoom-mode.zoom-ui-hidden .wb-stage { height: calc(100dvh - 36px); }
+    body.zoom-mode.zoom-ui-hidden .zm-fab { display: inline-flex; }
+
     /* INTERACTIVE PDF / WORKSHEET DOC READER */
     .doc-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .doc-tool.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -1202,17 +1241,37 @@
         </div>
       </section>
 
-      <!-- TAB 4: BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD) -->
+      <!-- TAB 4: BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD + ZOOM TAB MODE) -->
       <section id="view-whiteboard" class="view">
         <div class="glass">
+          <!-- THANH ĐIỀU KHIỂN CHUYÊN DỤNG CHO TAB ZOOM (?view=zoom-board) -->
+          <div id="wb-zoom-bar" class="zm-bar">
+            <div class="row">
+              <strong style="color:var(--accent);">ZOOM PRESENTATION</strong>
+              <input type="text" id="zm-board-id" placeholder="Board ID..." style="width:120px; min-height:36px; text-transform:uppercase;">
+              <button type="button" id="btn-zm-connect" class="btn-primary btn-sm">Kết nối</button>
+              <button type="button" id="btn-zm-copy" class="btn-sm">Copy Link mời bạn</button>
+            </div>
+            <div class="row">
+              <select id="zm-bg-mode" style="width:auto; min-height:36px;" title="Nền tương phản chống mờ Zoom">
+                <option value="dark">Bảng đen phấn trắng</option>
+                <option value="white">Nền trắng tinh (Chiếu đề)</option>
+                <option value="grid">Nền ô ly Toán học</option>
+              </select>
+              <button type="button" id="btn-zm-curtain" class="btn-sm">Màn che từng bước</button>
+              <button type="button" id="btn-zm-hide-ui" class="btn-sm">Ẩn công cụ (H)</button>
+            </div>
+          </div>
+
           <!-- THANH PHÒNG GIẢNG BÀI THỜI GIAN THỰC -->
-          <div class="row-between" style="margin-bottom:10px;">
+          <div id="wb-normal-head" class="row-between" style="margin-bottom:10px;">
             <div>
               <h2 style="margin:0;"><svg class="ico"><use href="#ic-board"/></svg> Bảng Trắng Giảng Bài Trực Tuyến</h2>
               <div class="muted" id="wb-live-badge">Chế độ cá nhân • Bấm "Tạo bảng giảng Live" để giảng thời gian thực cho bạn bè.</div>
             </div>
             <div class="row">
-              <button type="button" id="btn-wb-host" class="btn-primary btn-sm">+ Tạo bảng giảng Live</button>
+              <button type="button" id="btn-wb-open-zoom" class="btn-primary btn-sm">Mở Tab Giảng Zoom ↗</button>
+              <button type="button" id="btn-wb-host" class="btn-sm">+ Tạo bảng giảng Live</button>
               <input type="text" id="wb-join-id" placeholder="Mã bảng (BRD...)" style="width:130px; min-height:38px; text-transform:uppercase;">
               <button type="button" id="btn-wb-join" class="btn-sm">Vào xem giảng</button>
               <button type="button" id="btn-wb-disconnect" class="btn-danger btn-sm hidden">Rời Live</button>
@@ -1305,12 +1364,15 @@
                 <canvas id="wb-canvas" class="wb-canvas"></canvas>
                 <canvas id="wb-laser-canvas" class="wb-laser-canvas"></canvas>
                 <div id="wb-overlays" class="wb-overlays"></div>
+                <div id="wb-curtain" class="wb-curtain hidden" style="top:55%;">
+                  <div id="wb-curtain-handle" class="wb-curtain-handle">⇅ Kéo mở màn che lời giải</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="grid-2">
+        <div id="wb-footer-lists" class="grid-2">
           <div class="glass">
             <h3>Bài Giảng Đã Lưu (Có Xem Lại Từng Bước)</h3>
             <div id="wb-saved-list"></div>
@@ -1440,6 +1502,9 @@
       </section>
     </main>
   </div>
+
+  <!-- NÚT NỔI HIỆN LẠI THANH CÔNG CỤ KHI ĐANG ẨN TRONG TAB ZOOM (PHÍM H) -->
+  <button type="button" id="btn-zm-show-ui" class="zm-fab" title="Hiện lại thanh công cụ (Phím H)">H</button>
 
   <!-- MOBILE BOTTOM TAB BAR -->
   <nav class="bottom-bar" id="mobile-bottom-bar">
@@ -3824,9 +3889,10 @@
         }
       };
 
-      /* 9. BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD) */
+      /* 9. BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD + ZOOM TAB MODE) */
       window.AppModules.Whiteboard = {
         boardId: '', role: 'local', // 'local' | 'host' | 'viewer'
+        zoomMode: false, zoomUiHidden: false, bgMode: 'dark', curtainOn: false, curtainTop: 0.55, bc: null,
         followPresenter: true, confusedMode: false, pollId: null, syncTimer: null, laserPushTs: 0,
         tool: 'pen', drawing: false, curStroke: null, laserPts: [], laserRaf: 0, replayTimer: null,
         problemTitle: 'Bài giảng mới', problemText: '', problemImg: '',
@@ -3837,6 +3903,73 @@
         ],
         activeIdx: 0, pings: [], undoStack: [], redoStack: [],
         cv: null, ctx: null, lcv: null, lctx: null,
+
+        broadcastLocal: function (kind, extra) {
+          const msg = Object.assign({ kind: kind || 'board', boardId: this.boardId, ts: Date.now() }, extra || { board: this.serializeBoard() });
+          try { if (this.bc) this.bc.postMessage(msg); } catch (e) {}
+          if (msg.kind === 'board') {
+            try { localStorage.setItem('swf_zoom_board_snapshot', JSON.stringify(msg)); } catch (e) {}
+          }
+        },
+        openZoomTab: async function () {
+          if (!this.boardId) {
+            if (window.AppState.user) await this.startHostLive();
+            else { this.boardId = 'BRD' + Math.floor(100 + Math.random() * 900); this.role = 'host'; }
+          }
+          this.broadcastLocal('board');
+          const base = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : location.href.split('?')[0]);
+          const url = base + '?view=zoom-board&boardId=' + encodeURIComponent(this.boardId);
+          window.open(url, '_blank', 'noopener');
+          return url;
+        },
+        enterZoomMode: function (bId) {
+          this.zoomMode = true;
+          document.body.classList.add('zoom-mode');
+          window.AppModules.Core.switchView('view-whiteboard');
+          // Nét tối thiểu 3px chống mờ khi chia sẻ màn hình Zoom
+          const szEl = document.getElementById('wb-size');
+          if (szEl && parseInt(szEl.value, 10) < 3) szEl.value = '3';
+          if (bId) {
+            this.boardId = bId;
+            document.getElementById('zm-board-id').value = bId;
+            document.getElementById('wb-join-id').value = bId;
+            // Đọc tức thì snapshot cục bộ nếu mở từ cùng máy
+            try {
+              const snap = JSON.parse(localStorage.getItem('swf_zoom_board_snapshot') || 'null');
+              if (snap && snap.board && (!snap.boardId || snap.boardId === bId)) this.applyRemoteBoard(snap.board, true);
+            } catch (e) {}
+            this.joinViewerLive(bId);
+          }
+          setTimeout(function () { window.AppModules.Whiteboard.resizeCanvas(); }, 60);
+        },
+        setBgMode: function (mode, silent) {
+          this.bgMode = (mode === 'white' || mode === 'grid') ? mode : 'dark';
+          const sel = document.getElementById('zm-bg-mode');
+          if (sel) sel.value = this.bgMode;
+          if (this.bgMode !== 'dark' && document.getElementById('wb-color').value.toLowerCase() === '#f8fafc') {
+            document.getElementById('wb-color').value = '#1D4ED8';
+          }
+          this.redrawSlide();
+          if (!silent) { this.broadcastLocal('board'); this.scheduleLivePush(); }
+        },
+        toggleCurtain: function (force, silent) {
+          this.curtainOn = force !== undefined ? !!force : !this.curtainOn;
+          const el = document.getElementById('wb-curtain');
+          el.classList.toggle('hidden', !this.curtainOn);
+          el.style.top = Math.round(this.curtainTop * 100) + '%';
+          document.getElementById('btn-zm-curtain').textContent = this.curtainOn ? 'Tắt màn che' : 'Màn che từng bước';
+          if (!silent) { this.broadcastLocal('board'); this.scheduleLivePush(); }
+        },
+        toggleZoomUi: function (force) {
+          if (!this.zoomMode) return;
+          this.zoomUiHidden = force !== undefined ? !!force : !this.zoomUiHidden;
+          document.body.classList.toggle('zoom-ui-hidden', this.zoomUiHidden);
+          if (this.zoomUiHidden) {
+            this.tool = 'laser';
+            document.querySelectorAll('.wb-tool').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-wb-tool') === 'laser'); });
+          }
+          setTimeout(function () { window.AppModules.Whiteboard.resizeCanvas(); }, 40);
+        },
 
         curSlide: function () {
           if (!this.slides.length) this.slides.push({ id: uid('sl'), title: 'Slide 1: Phân tích đề', strokes: [], shapes: [], chips: [] });
@@ -3871,6 +4004,9 @@
             problemText: this.problemText,
             problemImg: this.problemImg,
             activeIdx: this.activeIdx,
+            bgMode: this.bgMode,
+            curtainOn: this.curtainOn,
+            curtainTop: this.curtainTop,
             slides: this.slides,
             updatedAt: Date.now()
           };
@@ -3881,6 +4017,9 @@
           this.problemTitle = bd.problemTitle || this.problemTitle;
           this.problemText = bd.problemText || '';
           this.problemImg = bd.problemImg || '';
+          if (bd.bgMode) this.setBgMode(bd.bgMode, true);
+          if (typeof bd.curtainTop === 'number') this.curtainTop = Math.max(0.05, Math.min(0.95, bd.curtainTop));
+          if (typeof bd.curtainOn === 'boolean') this.toggleCurtain(bd.curtainOn, true);
           if ((this.followPresenter || forceIdx) && typeof bd.activeIdx === 'number') {
             this.activeIdx = Math.max(0, Math.min(this.slides.length - 1, bd.activeIdx));
           }
@@ -3899,21 +4038,24 @@
           this.renderOverlays();
         },
         scheduleLivePush: function () {
-          if (this.role !== 'host' || !this.boardId) return;
+          this.broadcastLocal('board');
+          if (!this.boardId || (this.role !== 'host' && !this.zoomMode)) return;
           if (this.syncTimer) clearTimeout(this.syncTimer);
           const self = this;
           this.syncTimer = setTimeout(function () { self.pushLiveBoard(); }, 220);
         },
         pushLiveBoard: async function () {
-          if (this.role !== 'host' || !this.boardId) return;
+          if (!this.boardId || (this.role !== 'host' && !this.zoomMode)) return;
           try { await window.AppModules.Sync.fbPatch('studywithfriend/boards/' + this.boardId, this.serializeBoard()); } catch (e) {}
         },
         pushLaserLive: function () {
-          if (this.role !== 'host' || !this.boardId) return;
-          const now = Date.now(); if (now - this.laserPushTs < 240) return;
-          this.laserPushTs = now;
+          const now = Date.now();
           const w = (this.lcv && this.lcv.width) || 900, h = (this.lcv && this.lcv.height) || 470;
           const pts = this.laserPts.slice(-18).map(function (p) { return [+(p.x / w).toFixed(4), +(p.y / h).toFixed(4)]; });
+          this.broadcastLocal('laser', { laser: { t: now, pts: pts } });
+          if (this.role !== 'host' || !this.boardId) return;
+          if (now - this.laserPushTs < 240) return;
+          this.laserPushTs = now;
           window.AppModules.Sync.fbPut('studywithfriend/boards/' + this.boardId + '/laser', { t: now, pts: pts }).catch(function () {});
         },
         startHostLive: async function () {
@@ -3960,7 +4102,7 @@
                 self.renderOverlays();
               }
             } catch (e) {}
-          }, 900);
+          }, 800);
         },
         disconnectLive: function () {
           if (this.pollId) { clearInterval(this.pollId); this.pollId = null; }
@@ -4035,10 +4177,19 @@
         redrawSlide: function (limitSteps) {
           if (!this.ctx || !this.cv) return;
           const w = this.cv.width || 900, h = this.cv.height || 470, ctx = this.ctx;
-          ctx.fillStyle = '#0B1120'; ctx.fillRect(0, 0, w, h);
-          // Lưới chấm mờ chuyên nghiệp
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
-          for (let gx = 24; gx < w; gx += 32) for (let gy = 24; gy < h; gy += 32) ctx.fillRect(gx, gy, 1.5, 1.5);
+          if (this.bgMode === 'white') {
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+          } else if (this.bgMode === 'grid') {
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+            ctx.save(); ctx.strokeStyle = 'rgba(37, 99, 235, 0.14)'; ctx.lineWidth = 1;
+            for (let gx = 28; gx < w; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+            for (let gy = 28; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#0B1120'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            for (let gx = 24; gx < w; gx += 32) for (let gy = 24; gy < h; gy += 32) ctx.fillRect(gx, gy, 1.5, 1.5);
+          }
           const sl = this.curSlide(), self = this;
           const shapes = sl.shapes || [], strokes = sl.strokes || [];
           const maxSh = limitSteps != null ? Math.min(shapes.length, limitSteps) : shapes.length;
@@ -4181,7 +4332,62 @@
           this.ctx = this.cv.getContext ? this.cv.getContext('2d') : null; this.lctx = this.lcv.getContext ? this.lcv.getContext('2d') : null;
           if (this.cv) { this.cv.width = 900; this.cv.height = 470; this.lcv.width = 900; this.lcv.height = 470; }
 
+          document.getElementById('btn-wb-open-zoom').addEventListener('click', function () { self.openZoomTab(); });
           document.getElementById('btn-wb-host').addEventListener('click', function () { self.startHostLive(); });
+          document.getElementById('btn-zm-connect').addEventListener('click', function () { self.joinViewerLive(document.getElementById('zm-board-id').value); });
+          document.getElementById('btn-zm-copy').addEventListener('click', function () {
+            const id = self.boardId || document.getElementById('zm-board-id').value.trim();
+            const base = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : location.href.split('?')[0]);
+            const link = base + '?board=' + encodeURIComponent(id || '');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+            self.setStatus('Đã sao chép link mời bạn cùng vào bảng: ' + link, false);
+          });
+          document.getElementById('zm-bg-mode').addEventListener('change', function () { self.setBgMode(this.value); });
+          document.getElementById('btn-zm-curtain').addEventListener('click', function () { self.toggleCurtain(); });
+          document.getElementById('btn-zm-hide-ui').addEventListener('click', function () { self.toggleZoomUi(true); });
+          document.getElementById('btn-zm-show-ui').addEventListener('click', function () { self.toggleZoomUi(false); });
+
+          // Kéo màn che lời giải từng bước (Step Curtain) bằng Pointer Events
+          let draggingCurtain = false;
+          document.getElementById('wb-curtain-handle').addEventListener('pointerdown', function (ev) { ev.preventDefault(); draggingCurtain = true; });
+          document.addEventListener('pointermove', function (ev) {
+            if (!draggingCurtain) return;
+            const r = self.cv.getBoundingClientRect(); if (r.height <= 0) return;
+            self.curtainTop = Math.max(0.05, Math.min(0.95, (ev.clientY - r.top) / r.height));
+            document.getElementById('wb-curtain').style.top = Math.round(self.curtainTop * 100) + '%';
+          });
+          document.addEventListener('pointerup', function () { if (draggingCurtain) { draggingCurtain = false; self.broadcastLocal('board'); self.scheduleLivePush(); } });
+
+          // Phím tắt H ẩn/hiện thanh công cụ trong Tab Zoom
+          document.addEventListener('keydown', function (ev) {
+            if (!self.zoomMode || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            const tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (String(ev.key || '').toLowerCase() === 'h') { ev.preventDefault(); self.toggleZoomUi(); }
+          });
+
+          // Đồng bộ tức thì 0ms qua BroadcastChannel + sự kiện storage
+          const handleSyncMsg = function (msg) {
+            if (!msg || typeof msg !== 'object') return;
+            if (self.boardId && msg.boardId && msg.boardId !== self.boardId) return;
+            if (msg.kind === 'board' && msg.board) self.applyRemoteBoard(msg.board, true);
+            else if (msg.kind === 'laser' && msg.laser && Array.isArray(msg.laser.pts)) {
+              const w = (self.lcv && self.lcv.width) || 900, h = (self.lcv && self.lcv.height) || 470, now = Date.now();
+              self.laserPts = msg.laser.pts.map(function (p, i) { return { x: p[0] * w, y: p[1] * h, t: now - (msg.laser.pts.length - i) * 18, brk: i === 0 }; });
+              if (!self.laserRaf) self.drawLaserLoop();
+            }
+          };
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              this.bc = new BroadcastChannel('swf_zoom_board_sync');
+              this.bc.onmessage = function (ev) { handleSyncMsg(ev.data); };
+            }
+          } catch (e) {}
+          window.addEventListener('storage', function (ev) {
+            if (ev.key === 'swf_zoom_board_snapshot' && ev.newValue) {
+              try { handleSyncMsg(JSON.parse(ev.newValue)); } catch (e) {}
+            }
+          });
           document.getElementById('btn-wb-join').addEventListener('click', function () { self.joinViewerLive(); });
           document.getElementById('btn-wb-disconnect').addEventListener('click', function () { self.disconnectLive(); });
           document.getElementById('btn-wb-invite').addEventListener('click', function () { self.inviteFriend(); });
@@ -4347,10 +4553,17 @@
             if (op) { const b = (window.AppState.user && window.AppState.user.sharedLessons || []).find(function (x) { return x.id === op.getAttribute('data-wb-open-sh'); }); if (b) self.applyRemoteBoard(b, true); }
           });
 
-          // Tự động mở bảng giảng nếu vào từ link ?board=BRD...
+          // Định tuyến URL: ?view=zoom-board&boardId=... hoặc ?board=BRD...
           try {
-            const m = String(location.search || '').match(/[?&]board=([A-Za-z0-9_-]+)/);
-            if (m && m[1]) { document.getElementById('wb-join-id').value = m[1].toUpperCase(); window.AppModules.Core.switchView('view-whiteboard'); }
+            const qs = String(location.search || '');
+            const isZoom = /[?&]view=zoom-board\b/i.test(qs);
+            const mb = qs.match(/[?&](?:boardId|board)=([A-Za-z0-9_-]+)/i);
+            if (isZoom) {
+              this.enterZoomMode(mb ? mb[1].toUpperCase() : '');
+            } else if (mb && mb[1]) {
+              document.getElementById('wb-join-id').value = mb[1].toUpperCase();
+              window.AppModules.Core.switchView('view-whiteboard');
+            }
           } catch (e) {}
 
           this.renderProblemPane(); this.renderSlideTabs(); this.redrawSlide(); this.renderOverlays();
