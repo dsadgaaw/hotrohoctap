@@ -321,11 +321,21 @@
     .pomo-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .pomo-clock { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
 
-    /* WHITEBOARD */
-    .wb-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    /* LIVE TUTORING WHITEBOARD (SPLIT MODE + SLIDES + LASER 1.2s + CONFUSED PING) */
+    .wb-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .wb-tool.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .wb-split { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .wb-split.is-full { grid-template-columns: 1fr; }
+    .wb-problem-pane {
+      padding: 12px; border-radius: 16px; background: var(--input-bg);
+      border: 1px solid var(--border-hi); max-height: 540px; overflow-y: auto;
+    }
+    .wb-problem-img { width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; border: 1px solid var(--border); }
+    .wb-slide-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .wb-slide-tab { min-height: 36px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+    .wb-slide-tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .wb-stage {
-      position: relative; width: 100%; height: 480px; max-height: 62dvh;
+      position: relative; width: 100%; height: 470px; max-height: 62dvh;
       border-radius: 16px; overflow: hidden; border: 1px solid var(--border-hi);
       background: #0B1120; touch-action: none; user-select: none;
     }
@@ -335,13 +345,24 @@
     .wb-chip {
       position: absolute; pointer-events: auto; cursor: move; touch-action: none;
       max-width: 85%; padding: 8px 12px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.88); color: #F8FAFC; border: 1px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); font-size: 14px;
+      background: rgba(15, 23, 42, 0.90); color: #F8FAFC; border: 1px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48); font-size: 14px;
     }
     .wb-chip-del {
       position: absolute; top: -9px; right: -9px; width: 22px; min-height: 22px; padding: 0;
       border-radius: 50%; background: var(--danger); color: #fff; border: none; font-size: 11px;
     }
+    .wb-ping {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+      width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--danger);
+      background: rgba(251, 113, 133, 0.22); animation: pingPulse 1.1s ease-in-out infinite;
+    }
+    .wb-ping-tag {
+      position: absolute; top: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+      padding: 2px 8px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+    }
+    @keyframes pingPulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.18); } }
+    @media (max-width: 900px) { .wb-split { grid-template-columns: 1fr; } }
 
     /* INTERACTIVE PDF / WORKSHEET DOC READER */
     .doc-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -1181,47 +1202,123 @@
         </div>
       </section>
 
-      <!-- TAB 4: BẢNG TRẮNG GIẢNG BÀI -->
+      <!-- TAB 4: BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD) -->
       <section id="view-whiteboard" class="view">
         <div class="glass">
+          <!-- THANH PHÒNG GIẢNG BÀI THỜI GIAN THỰC -->
           <div class="row-between" style="margin-bottom:10px;">
-            <h2 style="margin:0;"><svg class="ico"><use href="#ic-board"/></svg> Bảng Trắng Giảng Bài &amp; Giải Đề</h2>
+            <div>
+              <h2 style="margin:0;"><svg class="ico"><use href="#ic-board"/></svg> Bảng Trắng Giảng Bài Trực Tuyến</h2>
+              <div class="muted" id="wb-live-badge">Chế độ cá nhân • Bấm "Tạo bảng giảng Live" để giảng thời gian thực cho bạn bè.</div>
+            </div>
             <div class="row">
-              <input type="text" id="wb-title" placeholder="Tên bài giảng..." value="Bài giảng mới" style="width:170px; min-height:38px;">
-              <button type="button" id="btn-wb-save" class="btn-sm">Lưu bài</button>
-              <button type="button" id="btn-wb-export" class="btn-primary btn-sm">Xuất ảnh PNG</button>
+              <button type="button" id="btn-wb-host" class="btn-primary btn-sm">+ Tạo bảng giảng Live</button>
+              <input type="text" id="wb-join-id" placeholder="Mã bảng (BRD...)" style="width:130px; min-height:38px; text-transform:uppercase;">
+              <button type="button" id="btn-wb-join" class="btn-sm">Vào xem giảng</button>
+              <button type="button" id="btn-wb-disconnect" class="btn-danger btn-sm hidden">Rời Live</button>
             </div>
           </div>
+
           <div class="wb-toolbar">
-            <button type="button" class="btn-sm wb-tool active" data-wb-tool="pen"><svg class="ico"><use href="#ic-pen"/></svg> Bút vẽ</button>
-            <button type="button" class="btn-sm wb-tool" data-wb-tool="highlighter">Dạ quang</button>
-            <button type="button" class="btn-sm wb-tool" data-wb-tool="eraser">Tẩy</button>
-            <button type="button" class="btn-sm wb-tool" data-wb-tool="laser">Laser tự mờ</button>
-            <input type="color" id="wb-color" value="#38BDF8" style="width:44px; min-height:38px; padding:3px;">
-            <input type="range" id="wb-size" min="2" max="24" value="3" style="width:92px; min-height:36px;">
-            <button type="button" id="btn-wb-undo" class="btn-sm">Hoàn tác</button>
-            <button type="button" id="btn-wb-clear" class="btn-danger btn-sm">Xóa bảng</button>
+            <select id="wb-invite-friend" style="width:auto; min-width:150px; min-height:38px;"></select>
+            <button type="button" id="btn-wb-invite" class="btn-sm">Mời bạn vào xem giảng</button>
+            <button type="button" id="btn-wb-follow" class="btn-sm hidden">Theo dõi Host: BẬT</button>
+            <button type="button" id="btn-wb-confused" class="btn-danger btn-sm">Khoanh vùng chưa hiểu ❓</button>
+            <button type="button" id="btn-wb-toggle-split" class="btn-sm">Ẩn/Hiện khung Đề bài</button>
+            <button type="button" id="btn-wb-replay" class="btn-sm">▶ Xem lại từng bước</button>
+            <button type="button" id="btn-wb-save-send" class="btn-primary btn-sm">Lưu &amp; Gửi bạn</button>
+            <button type="button" id="btn-wb-export" class="btn-sm">Xuất trọn bộ PNG</button>
           </div>
-          <div class="wb-toolbar">
-            <input type="text" id="wb-katex-input" placeholder="Nhập công thức KaTeX..." style="flex:1; min-width:200px; min-height:38px;">
-            <button type="button" id="btn-wb-add-katex" class="btn-sm">+ Chèn KaTeX</button>
-            <label class="file-btn">
-              <svg class="ico"><use href="#ic-camera"/></svg> Tải ảnh đề
-              <input type="file" id="wb-img-file" accept="image/*" class="hidden">
-            </label>
-            <select id="wb-exam-pick" style="width:auto; min-width:170px; min-height:38px;"></select>
-            <button type="button" id="btn-wb-load-exam" class="btn-primary btn-sm">Lấy đề từ Kho đề</button>
+          <div id="wb-status" class="status-bar hidden"></div>
+
+          <!-- BỐ CỤC CHIA ĐÔI MÀN HÌNH GIẢNG BÀI (SPLIT TEACHING MODE) -->
+          <div id="wb-split" class="wb-split">
+            <!-- TRÁI / TRÊN: KHUNG ĐỀ BÀI CỐ ĐỊNH -->
+            <div id="wb-problem-pane" class="wb-problem-pane">
+              <div class="row-between" style="margin-bottom:8px;">
+                <strong style="font-size:13.5px;">Khung Đề Bài Đối Chiếu</strong>
+                <label class="file-btn" style="min-height:34px; padding:0 8px;">
+                  <svg class="ico"><use href="#ic-camera"/></svg> Ảnh đề
+                  <input type="file" id="wb-img-file" accept="image/*" class="hidden">
+                </label>
+              </div>
+              <div class="row" style="margin-bottom:8px;">
+                <select id="wb-exam-pick" style="flex:1; min-height:38px;"></select>
+                <button type="button" id="btn-wb-load-exam" class="btn-primary btn-sm">Lấy từ Kho</button>
+              </div>
+              <input type="text" id="wb-title" placeholder="Tên bài giảng..." value="Bài giảng mới" style="margin-bottom:8px; min-height:38px;">
+              <img id="wb-problem-img" class="wb-problem-img hidden" alt="Ảnh đề bài">
+              <div id="wb-problem-text" class="math-box muted" style="font-size:13px;">Chọn đề từ Kho Đề hoặc tải ảnh đề bài để cả hai cùng đối chiếu khi giảng.</div>
+            </div>
+
+            <!-- PHẢI / DƯỚI: SLIDE BÀI GIẢNG TỪNG BƯỚC & BỘ CÔNG CỤ TRÌNH BÀY -->
+            <div>
+              <!-- THANH SLIDE BÀI GIẢNG -->
+              <div class="wb-slide-bar" id="wb-slide-tabs"></div>
+              <div class="wb-toolbar">
+                <input type="text" id="wb-slide-title" placeholder="Tiêu đề Slide..." style="flex:1; min-width:180px; min-height:38px;">
+                <button type="button" id="btn-wb-add-slide" class="btn-sm">+ Thêm Slide</button>
+                <button type="button" id="btn-wb-del-slide" class="btn-danger btn-sm">Xóa Slide</button>
+              </div>
+
+              <!-- BỘ CÔNG CỤ BÚT VẼ / LASER / TẨY / HÌNH CHUẨN -->
+              <div class="wb-toolbar">
+                <button type="button" class="btn-sm wb-tool active" data-wb-tool="pen"><svg class="ico"><use href="#ic-pen"/></svg> Bút vẽ</button>
+                <button type="button" class="btn-sm wb-tool" data-wb-tool="highlighter">Dạ quang</button>
+                <button type="button" class="btn-sm wb-tool" data-wb-tool="eraser">Tẩy nét</button>
+                <button type="button" class="btn-sm wb-tool" data-wb-tool="laser">Laser 1.2s</button>
+                <input type="color" id="wb-color" value="#38BDF8" style="width:42px; min-height:38px; padding:3px;" title="Màu bút">
+                <input type="range" id="wb-size" min="2" max="18" value="3" style="width:82px; min-height:36px;" title="Độ dày nét">
+                <button type="button" id="btn-wb-undo" class="btn-sm">Hoàn tác</button>
+                <button type="button" id="btn-wb-redo" class="btn-sm">Làm lại</button>
+                <button type="button" id="btn-wb-clear" class="btn-danger btn-sm">Xóa Slide</button>
+              </div>
+
+              <!-- CHÈN HÌNH MINH HỌA CHUẨN -->
+              <div class="wb-toolbar" id="wb-shapes-bar">
+                <span class="muted">Hình chuẩn:</span>
+                <button type="button" class="btn-sm" data-wb-shape="oxy">Trục Oxy</button>
+                <button type="button" class="btn-sm" data-wb-shape="circle">Đường tròn</button>
+                <button type="button" class="btn-sm" data-wb-shape="triangle">Tam giác</button>
+                <button type="button" class="btn-sm" data-wb-shape="rect">Hình CN</button>
+                <button type="button" class="btn-sm" data-wb-shape="arrow">Mũi tên →</button>
+                <button type="button" class="btn-sm" data-wb-shape="answer_box">Khung đáp án</button>
+              </div>
+
+              <!-- THANH GÕ CÔNG THỨC KATEX NHANH -->
+              <div class="wb-toolbar">
+                <input type="text" id="wb-katex-input" placeholder="Gõ công thức KaTeX..." style="flex:1; min-width:170px; min-height:38px;">
+                <button type="button" id="btn-wb-add-katex" class="btn-primary btn-sm">+ Thả lên bảng</button>
+              </div>
+              <div class="wb-toolbar" id="wb-katex-quick">
+                <button type="button" class="btn-sm mono" data-kx="\frac{a}{b}">a/b</button>
+                <button type="button" class="btn-sm mono" data-kx="\sqrt{x}">√x</button>
+                <button type="button" class="btn-sm mono" data-kx="\lim_{x \to 0}">lim</button>
+                <button type="button" class="btn-sm mono" data-kx="\int_{a}^{b}">∫</button>
+                <button type="button" class="btn-sm mono" data-kx="\vec{a}">v⃗</button>
+                <button type="button" class="btn-sm mono" data-kx="\Rightarrow">⇒</button>
+                <button type="button" class="btn-sm mono" data-kx="\Leftrightarrow">⇔</button>
+                <button type="button" class="btn-sm mono" data-kx="\pi">π</button>
+              </div>
+
+              <div id="wb-stage" class="wb-stage">
+                <canvas id="wb-canvas" class="wb-canvas"></canvas>
+                <canvas id="wb-laser-canvas" class="wb-laser-canvas"></canvas>
+                <div id="wb-overlays" class="wb-overlays"></div>
+              </div>
+            </div>
           </div>
-          <div id="wb-stage" class="wb-stage">
-            <canvas id="wb-canvas" class="wb-canvas"></canvas>
-            <canvas id="wb-laser-canvas" class="wb-laser-canvas"></canvas>
-            <div id="wb-overlays" class="wb-overlays"></div>
-          </div>
-          <div id="wb-status" class="muted" style="margin-top:8px;">Kéo ngón tay hoặc chuột để vẽ (khóa cuộn trang tự động).</div>
         </div>
-        <div class="glass">
-          <h3>Bài Giảng Đã Lưu</h3>
-          <div id="wb-saved-list"></div>
+
+        <div class="grid-2">
+          <div class="glass">
+            <h3>Bài Giảng Đã Lưu (Có Xem Lại Từng Bước)</h3>
+            <div id="wb-saved-list"></div>
+          </div>
+          <div class="glass">
+            <h3>Lời Mời Xem Giảng &amp; Bài Giảng Bạn Gửi</h3>
+            <div id="wb-invites-list"></div>
+          </div>
         </div>
       </section>
 
@@ -1911,6 +2008,8 @@
               u.friends = Array.isArray(remoteUser.friends) ? remoteUser.friends : (remoteUser.friends ? Object.keys(remoteUser.friends) : []);
               u.friendRequests = Array.isArray(remoteUser.friendRequests) ? remoteUser.friendRequests : (remoteUser.friendRequests ? Object.keys(remoteUser.friendRequests) : []);
               u.sharedExams = remoteUser.sharedExams ? (Array.isArray(remoteUser.sharedExams) ? remoteUser.sharedExams : Object.values(remoteUser.sharedExams)) : [];
+              u.boardInvites = Array.isArray(remoteUser.boardInvites) ? remoteUser.boardInvites : [];
+              u.sharedLessons = Array.isArray(remoteUser.sharedLessons) ? remoteUser.sharedLessons : [];
               // Tự nhập các ca học nhóm đã chốt từ bạn bè vào Lịch tuần
               const gList = Array.isArray(remoteUser.groupSessions) ? remoteUser.groupSessions : [];
               gList.forEach(function (gs) {
@@ -2471,19 +2570,14 @@
         pushBoardToRoom: async function () {
           if (!this.roomId) { this.setRoomStatus('Hãy tạo hoặc tham gia phòng trước khi đồng bộ Bảng trắng.', true); return; }
           const wb = window.AppModules.Whiteboard;
-          let img = ''; try { if (wb.cv && wb.cv.toDataURL) img = wb.cv.toDataURL('image/jpeg', 0.45); } catch (e) {}
-          await window.AppModules.Sync.fbPut('studywithfriend/rooms/' + this.roomId + '/board', { imageDataUrl: img.length < 90000 ? img : '', overlays: wb.overlays || [], updatedAt: Date.now() });
-          this.setRoomStatus('Đã đẩy Bảng trắng hiện tại lên phòng ' + this.roomId + '!', false);
+          await window.AppModules.Sync.fbPut('studywithfriend/rooms/' + this.roomId + '/board', wb.serializeBoard());
+          this.setRoomStatus('Đã đẩy trọn bộ Slide Bảng trắng lên phòng ' + this.roomId + '!', false);
         },
         pullBoardFromRoom: async function () {
           if (!this.roomId) { this.setRoomStatus('Hãy vào phòng trước.', true); return; }
           const bd = await window.AppModules.Sync.fbGet('studywithfriend/rooms/' + this.roomId + '/board');
           if (!bd) { this.setRoomStatus('Phòng chưa có Bảng trắng nào được đẩy lên.', true); return; }
-          const wb = window.AppModules.Whiteboard;
-          wb.clearBoard();
-          if (bd.imageDataUrl) wb.drawImageOntoBoard(bd.imageDataUrl);
-          wb.overlays = Array.isArray(bd.overlays) ? bd.overlays : [];
-          wb.renderOverlays();
+          window.AppModules.Whiteboard.applyRemoteBoard(bd, true);
           window.AppModules.Core.switchView('view-whiteboard');
         },
 
@@ -3730,116 +3824,557 @@
         }
       };
 
-      /* 9. BẢNG TRẮNG GIẢNG BÀI */
+      /* 9. BẢNG TRẮNG GIẢNG BÀI TRỰC TUYẾN CHO BẠN BÈ (LIVE TUTORING WHITEBOARD) */
       window.AppModules.Whiteboard = {
-        tool: 'pen', drawing: false, undoStack: [], laserPts: [], laserRaf: 0, overlays: [], cv: null, ctx: null, lcv: null, lctx: null,
+        boardId: '', role: 'local', // 'local' | 'host' | 'viewer'
+        followPresenter: true, confusedMode: false, pollId: null, syncTimer: null, laserPushTs: 0,
+        tool: 'pen', drawing: false, curStroke: null, laserPts: [], laserRaf: 0, replayTimer: null,
+        problemTitle: 'Bài giảng mới', problemText: '', problemImg: '',
+        slides: [
+          { id: 'sl_1', title: 'Slide 1: Đặt điều kiện & Phân tích đề', strokes: [], shapes: [], chips: [] },
+          { id: 'sl_2', title: 'Slide 2: Biến đổi chi tiết', strokes: [], shapes: [], chips: [] },
+          { id: 'sl_3', title: 'Slide 3: Kết luận & Bẫy cần tránh', strokes: [], shapes: [], chips: [] }
+        ],
+        activeIdx: 0, pings: [], undoStack: [], redoStack: [],
+        cv: null, ctx: null, lcv: null, lctx: null,
+
+        curSlide: function () {
+          if (!this.slides.length) this.slides.push({ id: uid('sl'), title: 'Slide 1: Phân tích đề', strokes: [], shapes: [], chips: [] });
+          if (this.activeIdx >= this.slides.length) this.activeIdx = this.slides.length - 1;
+          const s = this.slides[this.activeIdx];
+          if (!Array.isArray(s.strokes)) s.strokes = [];
+          if (!Array.isArray(s.shapes)) s.shapes = [];
+          if (!Array.isArray(s.chips)) s.chips = [];
+          return s;
+        },
+        setStatus: function (msg, isErr) { window.AppModules.AI.setStatus('wb-status', msg, isErr); },
+        snapshotSlide: function () { return JSON.stringify(this.curSlide()); },
+        pushUndo: function () { this.undoStack.push(this.snapshotSlide()); if (this.undoStack.length > 20) this.undoStack.shift(); this.redoStack = []; },
+        undo: function () {
+          if (!this.undoStack.length) return;
+          this.redoStack.push(this.snapshotSlide());
+          this.slides[this.activeIdx] = JSON.parse(this.undoStack.pop());
+          this.redrawSlide(); this.renderOverlays(); this.scheduleLivePush();
+        },
+        redo: function () {
+          if (!this.redoStack.length) return;
+          this.undoStack.push(this.snapshotSlide());
+          this.slides[this.activeIdx] = JSON.parse(this.redoStack.pop());
+          this.redrawSlide(); this.renderOverlays(); this.scheduleLivePush();
+        },
+        serializeBoard: function () {
+          return {
+            boardId: this.boardId,
+            host: window.AppState.user ? window.AppState.user.username : 'host',
+            hostName: window.AppState.user ? window.AppState.user.displayName : 'Người giảng',
+            problemTitle: document.getElementById('wb-title').value.trim() || this.problemTitle,
+            problemText: this.problemText,
+            problemImg: this.problemImg,
+            activeIdx: this.activeIdx,
+            slides: this.slides,
+            updatedAt: Date.now()
+          };
+        },
+        applyRemoteBoard: function (bd, forceIdx) {
+          if (!bd || typeof bd !== 'object') return;
+          if (Array.isArray(bd.slides) && bd.slides.length) this.slides = bd.slides;
+          this.problemTitle = bd.problemTitle || this.problemTitle;
+          this.problemText = bd.problemText || '';
+          this.problemImg = bd.problemImg || '';
+          if ((this.followPresenter || forceIdx) && typeof bd.activeIdx === 'number') {
+            this.activeIdx = Math.max(0, Math.min(this.slides.length - 1, bd.activeIdx));
+          }
+          if (bd.pings && typeof bd.pings === 'object') {
+            const now = Date.now();
+            this.pings = Object.values(bd.pings).filter(function (p) { return p && (now - (p.t || 0) < 60000); });
+          } else { this.pings = []; }
+          if (this.role === 'viewer' && bd.laser && Array.isArray(bd.laser.pts) && (Date.now() - (bd.laser.t || 0) < 1600)) {
+            const w = (this.lcv && this.lcv.width) || 900, h = (this.lcv && this.lcv.height) || 470, now = Date.now();
+            this.laserPts = bd.laser.pts.map(function (p, i) { return { x: p[0] * w, y: p[1] * h, t: now - (bd.laser.pts.length - i) * 18, brk: i === 0 }; });
+            if (!this.laserRaf) this.drawLaserLoop();
+          }
+          this.renderProblemPane();
+          this.renderSlideTabs();
+          this.redrawSlide();
+          this.renderOverlays();
+        },
+        scheduleLivePush: function () {
+          if (this.role !== 'host' || !this.boardId) return;
+          if (this.syncTimer) clearTimeout(this.syncTimer);
+          const self = this;
+          this.syncTimer = setTimeout(function () { self.pushLiveBoard(); }, 220);
+        },
+        pushLiveBoard: async function () {
+          if (this.role !== 'host' || !this.boardId) return;
+          try { await window.AppModules.Sync.fbPatch('studywithfriend/boards/' + this.boardId, this.serializeBoard()); } catch (e) {}
+        },
+        pushLaserLive: function () {
+          if (this.role !== 'host' || !this.boardId) return;
+          const now = Date.now(); if (now - this.laserPushTs < 240) return;
+          this.laserPushTs = now;
+          const w = (this.lcv && this.lcv.width) || 900, h = (this.lcv && this.lcv.height) || 470;
+          const pts = this.laserPts.slice(-18).map(function (p) { return [+(p.x / w).toFixed(4), +(p.y / h).toFixed(4)]; });
+          window.AppModules.Sync.fbPut('studywithfriend/boards/' + this.boardId + '/laser', { t: now, pts: pts }).catch(function () {});
+        },
+        startHostLive: async function () {
+          const u = window.AppState.user; if (!u) { window.AppModules.Auth.openAuth(); return ''; }
+          const code = 'BRD' + Math.floor(100 + Math.random() * 900);
+          this.boardId = code; this.role = 'host'; this.pings = [];
+          document.getElementById('wb-join-id').value = code;
+          await window.AppModules.Sync.fbPut('studywithfriend/boards/' + code, Object.assign(this.serializeBoard(), { pings: {}, laser: null }));
+          document.getElementById('wb-live-badge').textContent = 'LIVE HOST • Mã bảng giảng: ' + code + ' (đang đồng bộ thời gian thực)';
+          document.getElementById('btn-wb-disconnect').classList.remove('hidden');
+          document.getElementById('btn-wb-follow').classList.add('hidden');
+          this.setStatus('Đã mở bảng giảng trực tuyến ' + code + '! Bấm "Mời bạn vào xem giảng" để gửi lời mời.', false);
+          this.startLivePolling();
+          return code;
+        },
+        joinViewerLive: async function (codeRaw) {
+          const code = String(codeRaw || document.getElementById('wb-join-id').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          if (!code) { this.setStatus('Hãy nhập mã bảng giảng (VD: BRD123).', true); return false; }
+          const bd = await window.AppModules.Sync.fbGet('studywithfriend/boards/' + code);
+          if (!bd) { this.setStatus('Không tìm thấy bảng giảng ' + code + '.', true); return false; }
+          this.boardId = code; this.role = 'viewer'; this.followPresenter = true;
+          document.getElementById('wb-live-badge').textContent = 'ĐANG XEM GIẢNG • Mã: ' + code + ' (Host: ' + (bd.hostName || 'Bạn học') + ')';
+          document.getElementById('btn-wb-disconnect').classList.remove('hidden');
+          document.getElementById('btn-wb-follow').classList.remove('hidden');
+          document.getElementById('btn-wb-follow').textContent = 'Theo dõi Host: BẬT';
+          this.applyRemoteBoard(bd, true);
+          this.setStatus('Đã kết nối xem giảng từ ' + (bd.hostName || 'Host') + '! Bấm "Khoanh vùng chưa hiểu ❓" nếu cần hỏi chỗ nào.', false);
+          this.startLivePolling();
+          return true;
+        },
+        startLivePolling: function () {
+          if (this.pollId) clearInterval(this.pollId);
+          const self = this;
+          this.pollId = setInterval(async function () {
+            if (!self.boardId) return;
+            try {
+              const bd = await window.AppModules.Sync.fbGet('studywithfriend/boards/' + self.boardId);
+              if (!bd) return;
+              if (self.role === 'viewer') {
+                self.applyRemoteBoard(bd, false);
+              } else if (self.role === 'host') {
+                const now = Date.now();
+                self.pings = bd.pings && typeof bd.pings === 'object' ? Object.values(bd.pings).filter(function (p) { return p && (now - (p.t || 0) < 60000); }) : [];
+                self.renderOverlays();
+              }
+            } catch (e) {}
+          }, 900);
+        },
+        disconnectLive: function () {
+          if (this.pollId) { clearInterval(this.pollId); this.pollId = null; }
+          this.boardId = ''; this.role = 'local'; this.pings = []; this.confusedMode = false;
+          document.getElementById('wb-live-badge').textContent = 'Chế độ cá nhân • Bấm "Tạo bảng giảng Live" để giảng thời gian thực.';
+          document.getElementById('btn-wb-disconnect').classList.add('hidden');
+          document.getElementById('btn-wb-follow').classList.add('hidden');
+          this.renderOverlays();
+          this.setStatus('Đã ngắt kết nối phiên giảng trực tuyến.', false);
+        },
+        inviteFriend: async function () {
+          const u = window.AppState.user; if (!u) return;
+          if (!this.boardId) await this.startHostLive();
+          const link = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : location.href.split('?')[0]) + '?board=' + this.boardId;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+          const fn = document.getElementById('wb-invite-friend').value;
+          if (fn) {
+            try {
+              const prof = await window.AppModules.Sync.fbGet('studywithfriend/users/' + fn);
+              const invs = (prof && Array.isArray(prof.boardInvites)) ? prof.boardInvites : [];
+              invs.unshift({ id: uid('binv'), boardId: this.boardId, fromName: u.displayName, title: document.getElementById('wb-title').value.trim() || 'Bài giảng trực tuyến', at: localDateTimeStr() });
+              await window.AppModules.Sync.fbPatch('studywithfriend/users/' + fn, { boardInvites: invs.slice(0, 12) });
+              this.setStatus('Đã gửi lời mời xem bảng ' + this.boardId + ' tới @' + fn + ' và copy link mời!', false);
+              return;
+            } catch (e) {}
+          }
+          this.setStatus('Đã sao chép mã & link bảng giảng: ' + link, false);
+        },
+        sendConfusedPing: async function (nx, ny) {
+          const u = window.AppState.user;
+          const ping = { id: uid('pg'), x: +nx.toFixed(4), y: +ny.toFixed(4), by: u ? u.displayName : 'Bạn học', t: Date.now() };
+          this.pings.push(ping);
+          this.renderOverlays();
+          if (this.boardId) {
+            try { await window.AppModules.Sync.fbPut('studywithfriend/boards/' + this.boardId + '/pings/' + ping.id, ping); } catch (e) {}
+          }
+          this.confusedMode = false;
+          document.getElementById('btn-wb-confused').textContent = 'Khoanh vùng chưa hiểu ❓';
+          this.setStatus('Đã khoanh vùng chưa hiểu — vòng tròn đỏ đang nhấp nháy trên màn hình Người giảng!', false);
+        },
+        addStandardShape: function (type) {
+          this.pushUndo();
+          const col = document.getElementById('wb-color').value || '#38BDF8';
+          const sl = this.curSlide();
+          const off = (sl.shapes.length % 4) * 0.04;
+          sl.shapes.push({ id: uid('sh'), type: type, x: 0.25 + off, y: 0.20 + off, w: 0.36, h: 0.38, color: col });
+          this.redrawSlide(); this.scheduleLivePush();
+        },
+        drawShapeOnCtx: function (ctx, sh, w, h) {
+          const x = sh.x * w, y = sh.y * h, sw = sh.w * w, shH = sh.h * h;
+          ctx.save(); ctx.strokeStyle = sh.color || '#38BDF8'; ctx.fillStyle = sh.color || '#38BDF8'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          if (sh.type === 'oxy') {
+            const cx = x + sw / 2, cy = y + shH / 2;
+            ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x + sw, cy); ctx.moveTo(cx, y + shH); ctx.lineTo(cx, y); ctx.stroke();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillText('x', x + sw - 10, cy - 6); ctx.fillText('y', cx + 8, y + 12); ctx.fillText('O', cx - 14, cy + 14);
+          } else if (sh.type === 'circle') {
+            ctx.beginPath(); ctx.arc(x + sw / 2, y + shH / 2, Math.min(sw, shH) / 2, 0, Math.PI * 2); ctx.stroke();
+          } else if (sh.type === 'triangle') {
+            ctx.beginPath(); ctx.moveTo(x + sw / 2, y); ctx.lineTo(x, y + shH); ctx.lineTo(x + sw, y + shH); ctx.closePath(); ctx.stroke();
+          } else if (sh.type === 'rect') {
+            ctx.strokeRect(x, y, sw, shH);
+          } else if (sh.type === 'arrow') {
+            const ay = y + shH / 2;
+            ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x + sw, ay); ctx.lineTo(x + sw - 12, ay - 8); ctx.moveTo(x + sw, ay); ctx.lineTo(x + sw - 12, ay + 8); ctx.stroke();
+          } else if (sh.type === 'answer_box') {
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.14)'; ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3;
+            ctx.fillRect(x, y, sw, shH * 0.45); ctx.strokeRect(x, y, sw, shH * 0.45);
+            ctx.fillStyle = '#34D399'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('ĐÁP ÁN', x + 10, y + 20);
+          }
+          ctx.restore();
+        },
+        redrawSlide: function (limitSteps) {
+          if (!this.ctx || !this.cv) return;
+          const w = this.cv.width || 900, h = this.cv.height || 470, ctx = this.ctx;
+          ctx.fillStyle = '#0B1120'; ctx.fillRect(0, 0, w, h);
+          // Lưới chấm mờ chuyên nghiệp
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          for (let gx = 24; gx < w; gx += 32) for (let gy = 24; gy < h; gy += 32) ctx.fillRect(gx, gy, 1.5, 1.5);
+          const sl = this.curSlide(), self = this;
+          const shapes = sl.shapes || [], strokes = sl.strokes || [];
+          const maxSh = limitSteps != null ? Math.min(shapes.length, limitSteps) : shapes.length;
+          for (let i = 0; i < maxSh; i++) this.drawShapeOnCtx(ctx, shapes[i], w, h);
+          const maxSt = limitSteps != null ? Math.max(0, Math.min(strokes.length, limitSteps - shapes.length)) : strokes.length;
+          for (let i = 0; i < maxSt; i++) {
+            const st = strokes[i]; if (!st.pts || st.pts.length < 2) continue;
+            ctx.save(); ctx.strokeStyle = st.color || '#38BDF8'; ctx.lineWidth = (st.size || 3) * (w / 900);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = st.alpha != null ? st.alpha : 1;
+            ctx.beginPath(); ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
+            for (let j = 1; j < st.pts.length; j++) ctx.lineTo(st.pts[j][0] * w, st.pts[j][1] * h);
+            ctx.stroke(); ctx.restore();
+          }
+        },
         resizeCanvas: function () {
           if (!this.cv || !this.cv.getBoundingClientRect) return;
           const r = this.cv.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
-          const w = Math.round(r.width), h = Math.round(r.height); if (this.cv.width === w && this.cv.height === h) return;
-          let snap = null; try { if (this.cv.width > 0 && this.cv.toDataURL) snap = this.cv.toDataURL(); } catch (e) {}
-          this.cv.width = w; this.cv.height = h; this.lcv.width = w; this.lcv.height = h;
-          this.ctx.fillStyle = '#0B1120'; this.ctx.fillRect(0, 0, w, h);
-          if (snap) { const img = new Image(), self = this; img.onload = function () { self.ctx.drawImage(img, 0, 0); }; img.src = snap; }
+          const w = Math.round(r.width), h = Math.round(r.height);
+          if (this.cv.width !== w || this.cv.height !== h) {
+            this.cv.width = w; this.cv.height = h; this.lcv.width = w; this.lcv.height = h;
+          }
+          this.redrawSlide();
         },
-        pushUndo: function () { try { if (this.cv && this.cv.toDataURL) { this.undoStack.push(this.cv.toDataURL('image/png')); if (this.undoStack.length > 15) this.undoStack.shift(); } } catch (e) {} },
-        undo: function () { if (!this.undoStack.length || !this.ctx) return; const p = this.undoStack.pop(), img = new Image(), self = this; img.onload = function () { self.ctx.clearRect(0, 0, self.cv.width, self.cv.height); self.ctx.drawImage(img, 0, 0); }; img.src = p; },
-        clearBoard: function () { this.pushUndo(); if (this.ctx) { this.ctx.fillStyle = '#0B1120'; this.ctx.fillRect(0, 0, this.cv.width || 900, this.cv.height || 480); } this.overlays = []; this.renderOverlays(); },
         drawLaserLoop: function () {
-          const self = this; if (!this.lctx) return; const now = Date.now();
-          this.laserPts = this.laserPts.filter(function (p) { return now - p.t < 650; });
-          this.lctx.clearRect(0, 0, this.lcv.width || 900, this.lcv.height || 480);
+          const self = this; if (!this.lctx) return;
+          const now = Date.now(), FADE_MS = 1200;
+          this.laserPts = this.laserPts.filter(function (p) { return now - p.t < FADE_MS; });
+          this.lctx.clearRect(0, 0, this.lcv.width || 900, this.lcv.height || 470);
           for (let i = 1; i < this.laserPts.length; i++) {
             const p0 = this.laserPts[i - 1], p1 = this.laserPts[i]; if (p1.brk) continue;
-            const a = Math.max(0, 1 - (now - p1.t) / 650);
-            this.lctx.save(); this.lctx.strokeStyle = 'rgba(251,113,133,' + a.toFixed(2) + ')'; this.lctx.lineWidth = 4; this.lctx.lineCap = 'round';
+            const a = Math.max(0, 1 - (now - p1.t) / FADE_MS);
+            this.lctx.save(); this.lctx.strokeStyle = 'rgba(251, 113, 133, ' + a.toFixed(2) + ')';
+            this.lctx.shadowColor = '#FB7185'; this.lctx.shadowBlur = 14; this.lctx.lineWidth = 4.5; this.lctx.lineCap = 'round';
             this.lctx.beginPath(); this.lctx.moveTo(p0.x, p0.y); this.lctx.lineTo(p1.x, p1.y); this.lctx.stroke(); this.lctx.restore();
           }
-          if (this.laserPts.length) this.laserRaf = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : function (f) { return setTimeout(f, 16); })(function () { self.drawLaserLoop(); });
-          else this.laserRaf = 0;
+          if (this.laserPts.length) {
+            const tip = this.laserPts[this.laserPts.length - 1];
+            this.lctx.save(); this.lctx.fillStyle = '#FFFFFF'; this.lctx.shadowColor = '#FB7185'; this.lctx.shadowBlur = 16;
+            this.lctx.beginPath(); this.lctx.arc(tip.x, tip.y, 4.5, 0, Math.PI * 2); this.lctx.fill(); this.lctx.restore();
+            this.laserRaf = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : function (f) { return setTimeout(f, 16); })(function () { self.drawLaserLoop(); });
+          } else this.laserRaf = 0;
         },
-        addOverlayChip: function (text, isFormula) {
-          if (!String(text || '').trim()) return;
-          this.overlays.push({ id: uid('ov'), text: isFormula ? ('$' + text.replace(/^\$+|\$+$/g, '') + '$') : text, x: 18, y: 18 + (this.overlays.length % 5) * 44 });
-          this.renderOverlays();
+        addKatexChip: function (expr) {
+          const clean = String(expr || '').trim(); if (!clean) return;
+          this.pushUndo();
+          const sl = this.curSlide();
+          sl.chips.push({ id: uid('kx'), text: '$' + clean.replace(/^\$+|\$+$/g, '') + '$', x: 0.08, y: 0.08 + (sl.chips.length % 5) * 0.12 });
+          this.renderOverlays(); this.scheduleLivePush();
         },
-        loadExamOntoBoard: function (ex) { if (!ex) return; document.getElementById('wb-title').value = ex.title; this.addOverlayChip(ex.title + '\n' + (ex.content || '').slice(0, 650), false); },
-        drawImageOntoBoard: function (dataUrl) {
-          if (!dataUrl || !this.ctx) return; this.pushUndo();
-          const img = new Image(), self = this;
-          img.onload = function () { const cw = self.cv.width || 900, ch = self.cv.height || 480, sc = Math.min((cw - 24) / img.width, (ch - 24) / img.height, 1); self.ctx.drawImage(img, (cw - img.width * sc) / 2, 12, img.width * sc, img.height * sc); };
-          img.src = dataUrl;
+        loadExamOntoBoard: function (ex) {
+          if (!ex) return;
+          this.problemTitle = ex.title;
+          this.problemText = ex.title + '\n' + (ex.chapter ? (ex.chapter + '\n') : '') + '\n' + (ex.content || '');
+          document.getElementById('wb-title').value = ex.title;
+          this.renderProblemPane(); this.scheduleLivePush();
+        },
+        renderProblemPane: function () {
+          document.getElementById('wb-title').value = this.problemTitle;
+          const img = document.getElementById('wb-problem-img');
+          if (this.problemImg) { img.src = this.problemImg; img.classList.remove('hidden'); } else img.classList.add('hidden');
+          const txt = document.getElementById('wb-problem-text');
+          txt.textContent = this.problemText || 'Chọn đề từ Kho Đề hoặc tải ảnh đề bài để cả hai cùng đối chiếu khi giảng.';
+          window.AppModules.Utils.renderMath(txt);
+        },
+        renderSlideTabs: function () {
+          const self = this;
+          document.getElementById('wb-slide-tabs').innerHTML = this.slides.map(function (s, i) {
+            return '<button type="button" class="wb-slide-tab' + (i === self.activeIdx ? ' active' : '') + '" data-wb-slide="' + i + '">' + esc(s.title || ('Slide ' + (i + 1))) + '</button>';
+          }).join('');
+          document.getElementById('wb-slide-title').value = this.curSlide().title || '';
         },
         renderOverlays: function () {
-          const box = document.getElementById('wb-overlays');
-          box.innerHTML = this.overlays.map(function (ov) { return '<div class="wb-chip math-box" data-ov-id="' + ov.id + '" style="left:' + ov.x + 'px;top:' + ov.y + 'px;"><button type="button" class="wb-chip-del" data-ov-del="' + ov.id + '">✕</button>' + esc(ov.text) + '</div>'; }).join('');
+          const box = document.getElementById('wb-overlays'), sl = this.curSlide();
+          const chipsHtml = (sl.chips || []).map(function (ch) {
+            return '<div class="wb-chip math-box" data-ov-id="' + ch.id + '" style="left:' + (ch.x * 100).toFixed(2) + '%;top:' + (ch.y * 100).toFixed(2) + '%;">' +
+              '<button type="button" class="wb-chip-del" data-ov-del="' + ch.id + '">✕</button>' + esc(ch.text) + '</div>';
+          }).join('');
+          const pingsHtml = (this.pings || []).map(function (pg) {
+            return '<div class="wb-ping" data-ping-del="' + pg.id + '" style="left:' + (pg.x * 100).toFixed(2) + '%;top:' + (pg.y * 100).toFixed(2) + '%;"><span class="wb-ping-tag">❓ ' + esc(pg.by) + '</span></div>';
+          }).join('');
+          box.innerHTML = chipsHtml + pingsHtml;
           window.AppModules.Utils.renderMath(box);
         },
-        exportPng: function () {
-          const c = document.createElement('canvas'), w = (this.cv && this.cv.width) || 900, h = (this.cv && this.cv.height) || 480;
-          c.width = w; c.height = h; const g = c.getContext('2d');
-          g.fillStyle = '#0B1120'; g.fillRect(0, 0, w, h); if (this.cv) g.drawImage(this.cv, 0, 0);
-          g.fillStyle = '#F8FAFC'; g.font = '15px sans-serif';
-          this.overlays.forEach(function (ov) { String(ov.text || '').split('\n').slice(0, 12).forEach(function (ln, idx) { g.fillText(ln.slice(0, 90), ov.x + 8, ov.y + 20 + idx * 20); }); });
-          const dataUrl = c.toDataURL('image/png'), a = document.createElement('a'); a.href = dataUrl; a.download = 'StudyWithFriend_BangTrang_' + localDateStr() + '.png';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a); return dataUrl;
+        replaySlide: function () {
+          if (this.replayTimer) { clearInterval(this.replayTimer); this.replayTimer = null; }
+          const sl = this.curSlide(), total = (sl.shapes || []).length + (sl.strokes || []).length;
+          if (!total) { this.setStatus('Slide này chưa có nét vẽ/hình nào để xem lại.', false); return; }
+          let step = 0; const self = this;
+          this.setStatus('Đang phát lại từng bước (' + total + ' bước)...', false);
+          this.redrawSlide(0);
+          this.replayTimer = setInterval(function () {
+            step++; self.redrawSlide(step);
+            if (step >= total) { clearInterval(self.replayTimer); self.replayTimer = null; self.setStatus('Đã phát lại xong toàn bộ Slide!', false); }
+          }, 260);
         },
-        saveBoard: function () {
+        exportAllPng: function () {
+          const prevIdx = this.activeIdx, urls = [];
+          const w = (this.cv && this.cv.width) || 900, h = (this.cv && this.cv.height) || 470;
+          for (let i = 0; i < this.slides.length; i++) {
+            this.activeIdx = i; this.redrawSlide();
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const g = c.getContext('2d');
+            if (this.cv) g.drawImage(this.cv, 0, 0);
+            g.fillStyle = '#38BDF8'; g.font = 'bold 15px sans-serif'; g.fillText(this.slides[i].title || ('Slide ' + (i + 1)), 14, 24);
+            g.fillStyle = '#F8FAFC'; g.font = '14px sans-serif';
+            (this.slides[i].chips || []).forEach(function (ch) { g.fillText(ch.text, ch.x * w + 8, ch.y * h + 18); });
+            const du = c.toDataURL('image/png'); urls.push(du);
+            const a = document.createElement('a'); a.href = du; a.download = 'StudyWithFriend_Slide' + (i + 1) + '_' + localDateStr() + '.png';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          }
+          this.activeIdx = prevIdx; this.redrawSlide();
+          return urls;
+        },
+        saveAndSendLesson: async function () {
           const title = document.getElementById('wb-title').value.trim() || ('Bài giảng ' + localDateStr());
-          let thumb = ''; try { if (this.cv && this.cv.toDataURL) thumb = this.cv.toDataURL('image/jpeg', 0.45); } catch (e) {}
-          const ovs = this.overlays.slice();
-          window.AppState.update(function (s) { s.whiteboards.unshift({ id: uid('wb'), title: title, updatedAt: Date.now(), imageDataUrl: thumb.length < 90000 ? thumb : '', overlays: ovs }); if (s.whiteboards.length > 20) s.whiteboards.length = 20; });
+          const lesson = {
+            id: uid('wb'), title: title, updatedAt: Date.now(),
+            problemTitle: title, problemText: this.problemText, problemImg: this.problemImg,
+            slides: JSON.parse(JSON.stringify(this.slides)),
+            fromName: window.AppState.user ? window.AppState.user.displayName : 'Bạn'
+          };
+          window.AppState.update(function (s) { s.whiteboards.unshift(lesson); if (s.whiteboards.length > 15) s.whiteboards.length = 15; });
+          const fn = document.getElementById('wb-invite-friend').value;
+          if (fn) {
+            try {
+              const prof = await window.AppModules.Sync.fbGet('studywithfriend/users/' + fn);
+              const list = (prof && Array.isArray(prof.sharedLessons)) ? prof.sharedLessons : [];
+              list.unshift(lesson);
+              await window.AppModules.Sync.fbPatch('studywithfriend/users/' + fn, { sharedLessons: list.slice(0, 12) });
+              this.setStatus('Đã lưu bài giảng "' + title + '" và gửi bản xem lại (Replay) tới @' + fn + '!', false);
+              return lesson;
+            } catch (e) {}
+          }
+          this.setStatus('Đã lưu trọn bộ ' + this.slides.length + ' Slide bài giảng "' + title + '"!', false);
+          return lesson;
         },
         init: function () {
           const self = this;
           this.cv = document.getElementById('wb-canvas'); this.lcv = document.getElementById('wb-laser-canvas');
           this.ctx = this.cv.getContext ? this.cv.getContext('2d') : null; this.lctx = this.lcv.getContext ? this.lcv.getContext('2d') : null;
-          if (this.cv) { this.cv.width = 900; this.cv.height = 480; this.lcv.width = 900; this.lcv.height = 480; }
-          if (this.ctx) { this.ctx.fillStyle = '#0B1120'; this.ctx.fillRect(0, 0, 900, 480); }
-          document.querySelectorAll('.wb-tool').forEach(function (b) { b.addEventListener('click', function () { self.tool = b.getAttribute('data-wb-tool'); document.querySelectorAll('.wb-tool').forEach(function (x) { x.classList.toggle('active', x === b); }); }); });
+          if (this.cv) { this.cv.width = 900; this.cv.height = 470; this.lcv.width = 900; this.lcv.height = 470; }
+
+          document.getElementById('btn-wb-host').addEventListener('click', function () { self.startHostLive(); });
+          document.getElementById('btn-wb-join').addEventListener('click', function () { self.joinViewerLive(); });
+          document.getElementById('btn-wb-disconnect').addEventListener('click', function () { self.disconnectLive(); });
+          document.getElementById('btn-wb-invite').addEventListener('click', function () { self.inviteFriend(); });
+          document.getElementById('btn-wb-follow').addEventListener('click', function () {
+            self.followPresenter = !self.followPresenter;
+            this.textContent = self.followPresenter ? 'Theo dõi Host: BẬT' : 'Theo dõi Host: TẮT';
+          });
+          document.getElementById('btn-wb-confused').addEventListener('click', function () {
+            self.confusedMode = !self.confusedMode;
+            this.textContent = self.confusedMode ? 'Chạm vào chỗ chưa hiểu trên bảng...' : 'Khoanh vùng chưa hiểu ❓';
+          });
+          document.getElementById('btn-wb-toggle-split').addEventListener('click', function () {
+            document.getElementById('wb-problem-pane').classList.toggle('hidden');
+            document.getElementById('wb-split').classList.toggle('is-full');
+            setTimeout(function () { self.resizeCanvas(); }, 40);
+          });
+          document.getElementById('btn-wb-replay').addEventListener('click', function () { self.replaySlide(); });
+          document.getElementById('btn-wb-save-send').addEventListener('click', function () { self.saveAndSendLesson(); });
+          document.getElementById('btn-wb-export').addEventListener('click', function () { self.exportAllPng(); });
+
+          document.getElementById('wb-img-file').addEventListener('change', function () {
+            const f = this.files && this.files[0]; if (!f) return;
+            window.AppModules.Utils.compressImage(f, 900, 0.72, 78000).then(function (img) {
+              self.problemImg = img.dataUrl; self.renderProblemPane(); self.scheduleLivePush();
+            }).catch(function () {}); this.value = '';
+          });
+          document.getElementById('btn-wb-load-exam').addEventListener('click', function () {
+            const ex = (window.AppState.exams || []).find(function (x) { return x.id === document.getElementById('wb-exam-pick').value; });
+            if (ex) self.loadExamOntoBoard(ex);
+          });
+
+          document.getElementById('wb-slide-tabs').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-wb-slide]'); if (!b) return;
+            self.activeIdx = parseInt(b.getAttribute('data-wb-slide'), 10) || 0;
+            self.undoStack = []; self.redoStack = [];
+            self.renderSlideTabs(); self.redrawSlide(); self.renderOverlays(); self.scheduleLivePush();
+          });
+          document.getElementById('wb-slide-title').addEventListener('input', function () {
+            self.curSlide().title = this.value; self.renderSlideTabs(); self.scheduleLivePush();
+          });
+          document.getElementById('btn-wb-add-slide').addEventListener('click', function () {
+            const n = self.slides.length + 1;
+            self.slides.push({ id: uid('sl'), title: 'Slide ' + n + ': Bước ' + n, strokes: [], shapes: [], chips: [] });
+            self.activeIdx = self.slides.length - 1; self.undoStack = []; self.redoStack = [];
+            self.renderSlideTabs(); self.redrawSlide(); self.renderOverlays(); self.scheduleLivePush();
+          });
+          document.getElementById('btn-wb-del-slide').addEventListener('click', function () {
+            if (self.slides.length <= 1) return;
+            self.slides.splice(self.activeIdx, 1); self.activeIdx = Math.max(0, self.activeIdx - 1);
+            self.renderSlideTabs(); self.redrawSlide(); self.renderOverlays(); self.scheduleLivePush();
+          });
+
+          document.querySelectorAll('.wb-tool').forEach(function (b) {
+            b.addEventListener('click', function () {
+              self.tool = b.getAttribute('data-wb-tool');
+              document.querySelectorAll('.wb-tool').forEach(function (x) { x.classList.toggle('active', x === b); });
+            });
+          });
           document.getElementById('btn-wb-undo').addEventListener('click', function () { self.undo(); });
-          document.getElementById('btn-wb-clear').addEventListener('click', function () { self.clearBoard(); });
-          document.getElementById('btn-wb-save').addEventListener('click', function () { self.saveBoard(); });
-          document.getElementById('btn-wb-export').addEventListener('click', function () { self.exportPng(); });
-          document.getElementById('btn-wb-add-katex').addEventListener('click', function () { const inp = document.getElementById('wb-katex-input'), v = inp.value.trim(); if (!v) return; inp.value = ''; self.addOverlayChip(v, true); });
-          document.getElementById('wb-img-file').addEventListener('change', function () { const f = this.files && this.files[0]; if (!f) return; window.AppModules.Utils.compressImage(f, 1024, 0.78).then(function (img) { self.drawImageOntoBoard(img.dataUrl); }).catch(function () {}); this.value = ''; });
-          document.getElementById('btn-wb-load-exam').addEventListener('click', function () { const ex = (window.AppState.exams || []).find(function (x) { return x.id === document.getElementById('wb-exam-pick').value; }); if (ex) self.loadExamOntoBoard(ex); });
-          const getPos = function (ev) { const r = self.cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * ((self.cv.width || 900) / Math.max(1, r.width)), y: (ev.clientY - r.top) * ((self.cv.height || 480) / Math.max(1, r.height)) }; };
+          document.getElementById('btn-wb-redo').addEventListener('click', function () { self.redo(); });
+          document.getElementById('btn-wb-clear').addEventListener('click', function () {
+            self.pushUndo(); const sl = self.curSlide(); sl.strokes = []; sl.shapes = []; sl.chips = [];
+            self.redrawSlide(); self.renderOverlays(); self.scheduleLivePush();
+          });
+          document.getElementById('wb-shapes-bar').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-wb-shape]'); if (b) self.addStandardShape(b.getAttribute('data-wb-shape'));
+          });
+          document.getElementById('wb-katex-quick').addEventListener('click', function (e) {
+            const b = e.target.closest('button[data-kx]'); if (!b) return;
+            const inp = document.getElementById('wb-katex-input');
+            inp.value = (inp.value ? (inp.value + ' ') : '') + b.getAttribute('data-kx'); inp.focus();
+          });
+          document.getElementById('btn-wb-add-katex').addEventListener('click', function () {
+            const inp = document.getElementById('wb-katex-input'); self.addKatexChip(inp.value); inp.value = '';
+          });
+
+          const normPos = function (ev) {
+            const r = self.cv.getBoundingClientRect();
+            return { x: Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))), y: Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height))) };
+          };
+          const eraseNear = function (nx, ny) {
+            const sl = self.curSlide(), r2 = 0.0012; let chg = false;
+            sl.strokes = sl.strokes.filter(function (st) {
+              const hit = (st.pts || []).some(function (p) { const dx = p[0] - nx, dy = p[1] - ny; return dx * dx + dy * dy <= r2; });
+              if (hit) chg = true; return !hit;
+            });
+            sl.shapes = sl.shapes.filter(function (sh) {
+              const hit = nx >= sh.x && nx <= sh.x + sh.w && ny >= sh.y && ny <= sh.y + sh.h;
+              if (hit) chg = true; return !hit;
+            });
+            if (chg) self.redrawSlide();
+          };
           this.cv.addEventListener('pointerdown', function (ev) {
-            ev.preventDefault(); self.resizeCanvas(); if (self.cv.setPointerCapture) { try { self.cv.setPointerCapture(ev.pointerId); } catch (e) {} }
-            self.drawing = true; const p = getPos(ev);
-            if (self.tool === 'laser') { self.laserPts.push({ x: p.x, y: p.y, t: Date.now(), brk: true }); if (!self.laserRaf) self.drawLaserLoop(); return; }
-            self.pushUndo(); const sz = parseInt(document.getElementById('wb-size').value, 10) || 3, col = document.getElementById('wb-color').value || '#38BDF8';
-            self.ctx.save(); self.ctx.lineCap = 'round'; self.ctx.lineJoin = 'round';
-            if (self.tool === 'eraser') { self.ctx.strokeStyle = '#0B1120'; self.ctx.lineWidth = sz * 5; self.ctx.globalAlpha = 1; }
-            else if (self.tool === 'highlighter') { self.ctx.strokeStyle = col; self.ctx.lineWidth = sz * 4; self.ctx.globalAlpha = 0.28; }
-            else { self.ctx.strokeStyle = col; self.ctx.lineWidth = sz; self.ctx.globalAlpha = 1; }
-            self.ctx.beginPath(); self.ctx.moveTo(p.x, p.y);
+            ev.preventDefault(); self.resizeCanvas();
+            const p = normPos(ev);
+            if (self.confusedMode) { self.sendConfusedPing(p.x, p.y); return; }
+            if (self.cv.setPointerCapture) { try { self.cv.setPointerCapture(ev.pointerId); } catch (e) {} }
+            self.drawing = true;
+            if (self.tool === 'laser') {
+              self.laserPts.push({ x: p.x * self.cv.width, y: p.y * self.cv.height, t: Date.now(), brk: true });
+              if (!self.laserRaf) self.drawLaserLoop(); self.pushLaserLive(); return;
+            }
+            self.pushUndo();
+            if (self.tool === 'eraser') { eraseNear(p.x, p.y); return; }
+            const sz = parseInt(document.getElementById('wb-size').value, 10) || 3, col = document.getElementById('wb-color').value || '#38BDF8';
+            self.curStroke = { color: col, size: self.tool === 'highlighter' ? sz * 4 : sz, alpha: self.tool === 'highlighter' ? 0.30 : 1, pts: [[+p.x.toFixed(4), +p.y.toFixed(4)]] };
+            self.curSlide().strokes.push(self.curStroke);
           });
           this.cv.addEventListener('pointermove', function (ev) {
-            if (!self.drawing) return; ev.preventDefault(); const p = getPos(ev);
-            if (self.tool === 'laser') { self.laserPts.push({ x: p.x, y: p.y, t: Date.now(), brk: false }); if (!self.laserRaf) self.drawLaserLoop(); return; }
-            self.ctx.lineTo(p.x, p.y); self.ctx.stroke();
+            if (!self.drawing) return; ev.preventDefault();
+            const p = normPos(ev);
+            if (self.tool === 'laser') {
+              self.laserPts.push({ x: p.x * self.cv.width, y: p.y * self.cv.height, t: Date.now(), brk: false });
+              if (!self.laserRaf) self.drawLaserLoop(); self.pushLaserLive(); return;
+            }
+            if (self.tool === 'eraser') { eraseNear(p.x, p.y); return; }
+            if (self.curStroke) { self.curStroke.pts.push([+p.x.toFixed(4), +p.y.toFixed(4)]); self.redrawSlide(); }
           });
-          ['pointerup', 'pointercancel'].forEach(function (ev) { self.cv.addEventListener(ev, function () { if (self.drawing && self.tool !== 'laser' && self.ctx) self.ctx.restore(); self.drawing = false; }); });
-          let dragOv = null, dx = 0, dy = 0; const ovBox = document.getElementById('wb-overlays');
+          ['pointerup', 'pointercancel'].forEach(function (evName) {
+            self.cv.addEventListener(evName, function () {
+              if (!self.drawing) return; self.drawing = false; self.curStroke = null;
+              if (self.tool !== 'laser') self.scheduleLivePush();
+            });
+          });
+
+          // Kéo thả thẻ KaTeX & đóng vòng tròn chưa hiểu
+          let dragChip = null, dOx = 0, dOy = 0; const ovBox = document.getElementById('wb-overlays');
           ovBox.addEventListener('pointerdown', function (ev) {
-            const del = ev.target.closest('button[data-ov-del]'); if (del) { self.overlays = self.overlays.filter(function (x) { return x.id !== del.getAttribute('data-ov-del'); }); self.renderOverlays(); return; }
+            const pDel = ev.target.closest('[data-ping-del]');
+            if (pDel) {
+              const pid = pDel.getAttribute('data-ping-del');
+              self.pings = self.pings.filter(function (x) { return x.id !== pid; }); self.renderOverlays();
+              if (self.boardId) window.AppModules.Sync.fbPut('studywithfriend/boards/' + self.boardId + '/pings/' + pid, null).catch(function () {});
+              return;
+            }
+            const del = ev.target.closest('button[data-ov-del]');
+            if (del) { self.pushUndo(); const sl = self.curSlide(); sl.chips = sl.chips.filter(function (x) { return x.id !== del.getAttribute('data-ov-del'); }); self.renderOverlays(); self.scheduleLivePush(); return; }
             const chip = ev.target.closest('.wb-chip'); if (!chip) return;
-            dragOv = self.overlays.find(function (x) { return x.id === chip.getAttribute('data-ov-id'); }); if (dragOv) { dx = ev.clientX - dragOv.x; dy = ev.clientY - dragOv.y; }
+            dragChip = self.curSlide().chips.find(function (x) { return x.id === chip.getAttribute('data-ov-id'); });
+            const r = self.cv.getBoundingClientRect();
+            if (dragChip && r.width > 0) { dOx = (ev.clientX - r.left) / r.width - dragChip.x; dOy = (ev.clientY - r.top) / r.height - dragChip.y; }
           });
-          document.addEventListener('pointermove', function (ev) { if (!dragOv) return; dragOv.x = Math.max(0, ev.clientX - dx); dragOv.y = Math.max(0, ev.clientY - dy); const el = ovBox.querySelector('[data-ov-id="' + dragOv.id + '"]'); if (el) { el.style.left = dragOv.x + 'px'; el.style.top = dragOv.y + 'px'; } });
-          document.addEventListener('pointerup', function () { dragOv = null; });
+          document.addEventListener('pointermove', function (ev) {
+            if (!dragChip) return;
+            const r = self.cv.getBoundingClientRect(); if (r.width <= 0) return;
+            dragChip.x = Math.max(0, Math.min(0.88, (ev.clientX - r.left) / r.width - dOx));
+            dragChip.y = Math.max(0, Math.min(0.88, (ev.clientY - r.top) / r.height - dOy));
+            const el = ovBox.querySelector('[data-ov-id="' + dragChip.id + '"]');
+            if (el) { el.style.left = (dragChip.x * 100).toFixed(2) + '%'; el.style.top = (dragChip.y * 100).toFixed(2) + '%'; }
+          });
+          document.addEventListener('pointerup', function () { if (dragChip) { dragChip = null; self.scheduleLivePush(); } });
+
           document.getElementById('wb-saved-list').addEventListener('click', function (e) {
-            const ld = e.target.closest('button[data-wb-load]'); if (ld) { const b = (window.AppState.whiteboards || []).find(function (x) { return x.id === ld.getAttribute('data-wb-load'); }); if (b) { self.clearBoard(); document.getElementById('wb-title').value = b.title; if (b.imageDataUrl) self.drawImageOntoBoard(b.imageDataUrl); self.overlays = Array.isArray(b.overlays) ? b.overlays.slice() : []; self.renderOverlays(); } return; }
-            const dl = e.target.closest('button[data-wb-del]'); if (dl) window.AppState.update(function (s) { s.whiteboards = s.whiteboards.filter(function (x) { return x.id !== dl.getAttribute('data-wb-del'); }); });
+            const ld = e.target.closest('button[data-wb-load]');
+            if (ld) { const b = (window.AppState.whiteboards || []).find(function (x) { return x.id === ld.getAttribute('data-wb-load'); }); if (b) self.applyRemoteBoard(b, true); return; }
+            const dl = e.target.closest('button[data-wb-del]');
+            if (dl) window.AppState.update(function (s) { s.whiteboards = s.whiteboards.filter(function (x) { return x.id !== dl.getAttribute('data-wb-del'); }); });
           });
+          document.getElementById('wb-invites-list').addEventListener('click', function (e) {
+            const jn = e.target.closest('button[data-wb-join-inv]');
+            if (jn) { self.joinViewerLive(jn.getAttribute('data-wb-join-inv')); return; }
+            const op = e.target.closest('button[data-wb-open-sh]');
+            if (op) { const b = (window.AppState.user && window.AppState.user.sharedLessons || []).find(function (x) { return x.id === op.getAttribute('data-wb-open-sh'); }); if (b) self.applyRemoteBoard(b, true); }
+          });
+
+          // Tự động mở bảng giảng nếu vào từ link ?board=BRD...
+          try {
+            const m = String(location.search || '').match(/[?&]board=([A-Za-z0-9_-]+)/);
+            if (m && m[1]) { document.getElementById('wb-join-id').value = m[1].toUpperCase(); window.AppModules.Core.switchView('view-whiteboard'); }
+          } catch (e) {}
+
+          this.renderProblemPane(); this.renderSlideTabs(); this.redrawSlide(); this.renderOverlays();
         },
         render: function () {
+          const u = window.AppState.user, frs = (u && u.friends) || [];
+          const invSel = document.getElementById('wb-invite-friend'), prev = invSel.value;
+          invSel.innerHTML = '<option value="">-- Chọn bạn mời / gửi bài --</option>' + frs.map(function (f) { return '<option value="' + esc(f) + '">@' + esc(f) + '</option>'; }).join('');
+          if (prev) invSel.value = prev;
+
           const list = window.AppState.whiteboards || [];
           document.getElementById('wb-saved-list').innerHTML = !list.length ? '<div class="muted">Chưa có bài giảng nào được lưu.</div>' : list.map(function (b) {
-            return '<div class="item-card"><div><strong>' + esc(b.title) + '</strong><div class="muted">' + new Date(b.updatedAt || Date.now()).toLocaleString('vi-VN') + '</div></div><div class="row"><button type="button" class="btn-primary btn-sm" data-wb-load="' + b.id + '">Mở lại</button><button type="button" class="btn-danger btn-sm" data-wb-del="' + b.id + '">Xóa</button></div></div>';
+            const cnt = Array.isArray(b.slides) ? b.slides.length : 1;
+            return '<div class="item-card"><div><strong>' + esc(b.title) + '</strong><div class="muted">' + cnt + ' Slide • ' + new Date(b.updatedAt || Date.now()).toLocaleString('vi-VN') + '</div></div><div class="row"><button type="button" class="btn-primary btn-sm" data-wb-load="' + b.id + '">Mở &amp; Xem lại</button><button type="button" class="btn-danger btn-sm" data-wb-del="' + b.id + '">Xóa</button></div></div>';
           }).join('');
+
+          const invs = (u && u.boardInvites) || [], shLes = (u && u.sharedLessons) || [];
+          const invHtml = invs.map(function (iv) {
+            return '<div class="item-card"><div><span class="pill" style="border-color:var(--accent);color:var(--accent);">LIVE ' + esc(iv.boardId) + '</span> <strong>' + esc(iv.title) + '</strong><div class="muted">Từ ' + esc(iv.fromName) + ' • ' + esc(iv.at || '') + '</div></div><button type="button" class="btn-primary btn-sm" data-wb-join-inv="' + esc(iv.boardId) + '">Vào xem giảng</button></div>';
+          }).join('');
+          const shHtml = shLes.map(function (ls) {
+            return '<div class="item-card"><div><span class="pill">Replay</span> <strong>' + esc(ls.title) + '</strong><div class="muted">Từ ' + esc(ls.fromName || 'Bạn học') + ' • ' + ((ls.slides && ls.slides.length) || 1) + ' Slide</div></div><button type="button" class="btn-sm" data-wb-open-sh="' + ls.id + '">Mở bài giảng</button></div>';
+          }).join('');
+          document.getElementById('wb-invites-list').innerHTML = (invHtml + shHtml) || '<div class="muted">Chưa có lời mời xem giảng hoặc bài giảng nào bạn bè gửi.</div>';
         }
       };
 
