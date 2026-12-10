@@ -388,6 +388,48 @@
       color: var(--text); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); pointer-events: auto;
     }
 
+    /* WEEKLY TIME-BLOCKING, CHRONOTYPE & EXAM COUNTDOWN */
+    .tb-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .tb-task-chip {
+      padding: 9px 11px; border-radius: 12px; margin-bottom: 7px;
+      background: var(--input-bg); border: 1px solid var(--border-hi);
+      cursor: grab; touch-action: none; user-select: none;
+    }
+    .tb-task-chip:active { cursor: grabbing; }
+    .tb-drag-ghost {
+      position: fixed; z-index: 9998; pointer-events: none; padding: 8px 12px;
+      border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+      font-weight: 800; font-size: 12.5px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -50%);
+    }
+    .tb-week-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--input-bg); }
+    .tb-week-grid { display: grid; grid-template-columns: 48px repeat(7, minmax(110px, 1fr)); min-width: 820px; }
+    .tb-head {
+      padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 800;
+      border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .tb-time-col { position: relative; height: 612px; border-right: 1px solid var(--border); }
+    .tb-hour-lbl { position: absolute; left: 4px; font-size: 10.5px; color: var(--muted); font-family: var(--mono); transform: translateY(-6px); }
+    .tb-day-col {
+      position: relative; height: 612px; border-right: 1px solid var(--border);
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 35px, rgba(255,255,255,0.05) 35px, rgba(255,255,255,0.05) 36px);
+    }
+    .tb-day-col.is-drop-hover { background-color: rgba(56, 189, 248, 0.12); }
+    .tb-block {
+      position: absolute; left: 3px; right: 3px; border-radius: 9px; padding: 4px 6px;
+      font-size: 11px; line-height: 1.25; overflow: hidden; cursor: pointer;
+      background: rgba(56, 189, 248, 0.22); border: 1px solid var(--accent); color: var(--text);
+    }
+    .tb-block.is-fixed { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); cursor: default; }
+    .tb-block.is-missed { background: rgba(251, 113, 133, 0.22); border-color: var(--danger); }
+    .tb-block.is-done { background: rgba(52, 211, 153, 0.20); border-color: var(--ok); opacity: 0.72; }
+    .energy-bar-track { width: 100%; height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 5px; }
+    .energy-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.35s ease; }
+    .prog-track { width: 100%; height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 8px 0; }
+    .prog-fill { height: 100%; border-radius: 99px; background: var(--ok); transition: width 0.35s ease; }
+    @media (max-width: 900px) { .tb-layout { grid-template-columns: 1fr; } }
+
     .day-chip { min-width: 40px; min-height: 36px; padding: 0 8px; font-size: 12px; }
     .day-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
@@ -582,8 +624,28 @@
         </div>
       </section>
 
-      <!-- TAB 2: TẬP TRUNG (POMODORO & DANH SÁCH PHIÊN HỌC HÔM NAY) -->
+      <!-- TAB 2: TẬP TRUNG & QUẢN LÝ THỜI GIAN THÔNG MINH (4 PHÂN MỤC) -->
       <section id="view-focus" class="view">
+        <div class="seg-bar" data-seg-group="focus">
+          <button type="button" class="seg-btn active" data-seg-target="focus-sub-today"><svg class="ico"><use href="#ic-clock"/></svg> Pomodoro &amp; Hôm Nay</button>
+          <button type="button" class="seg-btn" data-seg-target="focus-sub-week"><svg class="ico"><use href="#ic-board"/></svg> Lịch Tuần &amp; Kéo Thả</button>
+          <button type="button" class="seg-btn" data-seg-target="focus-sub-chrono"><svg class="ico"><use href="#ic-sparkles"/></svg> Năng Lượng &amp; Nhịp Sinh Học</button>
+          <button type="button" class="seg-btn" data-seg-target="focus-sub-examplan"><svg class="ico"><use href="#ic-bell"/></svg> Ôn Thi Đếm Ngược</button>
+        </div>
+
+        <!-- 2.1 POMODORO & HÔM NAY -->
+        <div id="focus-sub-today" class="sub-panel active">
+        <!-- THẺ ĐÁNH GIÁ NHANH NĂNG LƯỢNG SAU MỖI CA HỌC (1-5) -->
+        <div id="energy-rate-card" class="status-bar hidden">
+          <span>Vừa xong phiên học! Đánh giá mức độ tỉnh táo / tập trung của bạn lúc này:</span>
+          <div class="row" id="energy-rate-btns">
+            <button type="button" class="btn-sm" data-en-rate="1">1 😴</button>
+            <button type="button" class="btn-sm" data-en-rate="2">2 😐</button>
+            <button type="button" class="btn-sm" data-en-rate="3">3 🙂</button>
+            <button type="button" class="btn-sm" data-en-rate="4">4 ⚡</button>
+            <button type="button" class="btn-primary btn-sm" data-en-rate="5">5 🔥</button>
+          </div>
+        </div>
         <div class="grid-2">
           <div class="glass" style="text-align:center;">
             <div class="row-between" style="margin-bottom:6px;">
@@ -660,6 +722,91 @@
             </div>
           </form>
           <div id="today-queue-list"></div>
+        </div>
+        </div>
+
+        <!-- 2.2 TIME-BLOCKING KÉO THẢ TRÊN LỊCH TUẦN & AUTO-RESCHEDULE -->
+        <div id="focus-sub-week" class="sub-panel">
+          <div class="glass">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;"><svg class="ico"><use href="#ic-clock"/></svg> Lịch Tuần Time-Blocking (Kéo Thả 15–30p) &amp; Tự Dời Lịch</h2>
+                <div class="muted">Kéo trực tiếp việc hoặc phiếu bài tập bên trái thả vào khung giờ trống trên lịch tuần (mượt cả cảm ứng lẫn chuột).</div>
+              </div>
+              <div class="row">
+                <label class="row" style="cursor:pointer;"><input type="checkbox" id="tb-auto-eod" checked style="width:18px; min-height:18px;"> Tự dời ca lỡ cuối ngày</label>
+                <button type="button" id="btn-tb-autoreschedule" class="btn-primary btn-sm"><svg class="ico"><use href="#ic-sparkles"/></svg> Tự động dời lịch thông minh</button>
+                <button type="button" id="btn-tb-ics" class="btn-sm">Xuất lịch tuần (.ics)</button>
+              </div>
+            </div>
+            <div id="tb-status" class="status-bar hidden"></div>
+
+            <div class="tb-layout">
+              <div>
+                <h3>Việc cần làm &amp; Phiếu bài tập</h3>
+                <form id="form-tb-task" style="margin-bottom:10px;">
+                  <div class="field"><input type="text" id="tb-t-title" placeholder="Tên bài tập / phiếu..." required></div>
+                  <div class="grid-2">
+                    <div class="field" style="margin:0;"><select id="tb-t-subj"></select></div>
+                    <div class="field" style="margin:0;"><select id="tb-t-mins"><option value="30">30 phút</option><option value="45" selected>45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option></select></div>
+                  </div>
+                  <div class="row" style="margin-top:6px;">
+                    <input type="date" id="tb-t-due" style="flex:1; min-height:38px;" title="Hạn nộp (tùy chọn)">
+                    <button type="submit" class="btn-primary btn-sm">+ Thêm</button>
+                  </div>
+                </form>
+                <div id="tb-task-list"></div>
+              </div>
+
+              <div class="tb-week-wrap">
+                <div id="tb-week-grid" class="tb-week-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.3 THEO DÕI NĂNG LƯỢNG THEO KHUNG GIỜ (CHRONOTYPE ANALYTICS) -->
+        <div id="focus-sub-chrono" class="sub-panel">
+          <div class="grid-2">
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-sparkles"/></svg> Phân Tích Nhịp Sinh Học (Chronotype)</h2>
+              <div class="status-bar" id="chrono-badge-box">Chưa đủ dữ liệu — hãy chấm điểm tập trung 1–5 sau mỗi ca học!</div>
+              <div id="chrono-advice" class="muted" style="margin-bottom:12px;">Hệ thống sẽ tự nhận diện bạn là "Chim sơn ca" hay "Cú đêm" và gợi ý khung giờ vàng xếp môn khó.</div>
+              <div id="chrono-bars"></div>
+            </div>
+            <div class="glass">
+              <h2><svg class="ico"><use href="#ic-clock"/></svg> Chấm Nhanh Mức Tập Trung Hiện Tại</h2>
+              <p class="muted" style="margin:0 0 10px;">Ghi nhận độ tỉnh táo hiện tại của bạn để biểu đồ nhịp sinh học chính xác hơn:</p>
+              <div class="row" id="chrono-quick-rate" style="margin-bottom:12px;">
+                <button type="button" class="btn-sm" data-en-rate="1">1 • Buồn ngủ</button>
+                <button type="button" class="btn-sm" data-en-rate="2">2 • Hơi mệt</button>
+                <button type="button" class="btn-sm" data-en-rate="3">3 • Bình thường</button>
+                <button type="button" class="btn-sm" data-en-rate="4">4 • Tỉnh táo</button>
+                <button type="button" class="btn-primary btn-sm" data-en-rate="5">5 • Siêu tập trung</button>
+              </div>
+              <div id="chrono-log-summary" class="muted"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.4 KẾ HOẠCH ÔN THI ĐẾM NGƯỢC (EXAM COUNTDOWN + % ĐỀ CƯƠNG) -->
+        <div id="focus-sub-examplan" class="sub-panel">
+          <div class="glass">
+            <h2><svg class="ico"><use href="#ic-bell"/></svg> Kế Hoạch Ôn Thi Đếm Ngược &amp; Tiến Độ Đề Cương</h2>
+            <form id="form-exam-plan" style="margin-bottom:14px;">
+              <div class="grid-3">
+                <div class="field"><label>Tên kỳ thi</label><input type="text" id="ep-title" placeholder="VD: Thi cuối kỳ Toán 11" required></div>
+                <div class="field"><label>Môn học</label><select id="ep-subj"></select></div>
+                <div class="field"><label>Ngày thi</label><input type="date" id="ep-date" required></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Giờ thi</label><input type="time" id="ep-time" value="07:30"></div>
+                <div class="field"><label>Các chương / phiếu đề cương cần ôn (cách nhau dấu phẩy)</label><input type="text" id="ep-items" placeholder="VD: Chương I Lượng giác, Chương II Dãy số, Đề thử 1, Đề thử 2" required></div>
+              </div>
+              <button type="submit" class="btn-primary btn-sm">+ Tạo kế hoạch ôn thi</button>
+            </form>
+            <div id="exam-plan-list"></div>
+          </div>
         </div>
       </section>
 
@@ -1350,6 +1497,15 @@
           ],
           whiteboards: [],
           docAnnotations: {},
+          tbTasks: [
+            { id: 'tbt_1', title: 'Phiếu bài tập Lượng giác 11', subjectId: 'sub_math', mins: 45, dueDate: localDateStr(), done: false },
+            { id: 'tbt_2', title: 'Đề cương Dao động cơ', subjectId: 'sub_phys', mins: 45, dueDate: '', done: false }
+          ],
+          weekBlocks: [],
+          energyLogs: [],
+          examPlans: [],
+          dismissedAlerts: {},
+          autoRescheduleEod: true,
           studyContext: { subjectId: 'sub_math', grade: '11', semester: 'HK1', chapter: '' },
           settings: {
             firebaseDbUrl: DEFAULT_FB_URL,
@@ -1536,6 +1692,8 @@
             updatedAt: Number(s.updatedAt) || Date.now(),
             pomodoro: s.pomodoro, todaySessions: s.todaySessions, fixedSchedule: s.fixedSchedule,
             exams: s.exams, whiteboards: s.whiteboards, docAnnotations: s.docAnnotations || {},
+            tbTasks: s.tbTasks || [], weekBlocks: s.weekBlocks || [], energyLogs: (s.energyLogs || []).slice(-120),
+            examPlans: s.examPlans || [], dismissedAlerts: s.dismissedAlerts || {}, autoRescheduleEod: s.autoRescheduleEod !== false,
             studyContext: s.studyContext, settings: safeSettings
           };
         },
@@ -1561,6 +1719,12 @@
           window.AppState.exams = Array.isArray(inc.exams) ? inc.exams : d.exams;
           window.AppState.whiteboards = Array.isArray(inc.whiteboards) ? inc.whiteboards.slice(0, 20) : [];
           window.AppState.docAnnotations = (inc.docAnnotations && typeof inc.docAnnotations === 'object') ? inc.docAnnotations : {};
+          window.AppState.tbTasks = Array.isArray(inc.tbTasks) ? inc.tbTasks : d.tbTasks;
+          window.AppState.weekBlocks = Array.isArray(inc.weekBlocks) ? inc.weekBlocks : [];
+          window.AppState.energyLogs = Array.isArray(inc.energyLogs) ? inc.energyLogs.slice(-120) : [];
+          window.AppState.examPlans = Array.isArray(inc.examPlans) ? inc.examPlans : [];
+          window.AppState.dismissedAlerts = (inc.dismissedAlerts && typeof inc.dismissedAlerts === 'object') ? inc.dismissedAlerts : {};
+          window.AppState.autoRescheduleEod = inc.autoRescheduleEod !== false;
           window.AppState.studyContext = Object.assign({}, d.studyContext, inc.studyContext || {});
           const incSet = inc.settings || {};
           window.AppState.settings = Object.assign({}, d.settings, incSet, {
@@ -2109,6 +2273,7 @@
               s.pomodoro.completedToday++;
               if (sid) { const it = (s.todaySessions || []).find(function (x) { return x.id === sid; }); if (it) it.done = true; }
             });
+            document.getElementById('energy-rate-card').classList.remove('hidden');
           }
         },
         openFocusLock: function () {
@@ -2232,7 +2397,7 @@
           });
           document.getElementById('today-queue-list').addEventListener('click', function (e) {
             const r = e.target.closest('button[data-qs-run]'); if (r) { const it = (window.AppState.todaySessions || []).find(function (x) { return x.id === r.getAttribute('data-qs-run'); }); if (it) self.loadSessionIntoPomodoro(it, true); return; }
-            const d = e.target.closest('button[data-qs-done]'); if (d) { window.AppState.update(function (s) { const it = s.todaySessions.find(function (x) { return x.id === d.getAttribute('data-qs-done'); }); if (it) it.done = !it.done; }); return; }
+            const d = e.target.closest('button[data-qs-done]'); if (d) { window.AppState.update(function (s) { const it = s.todaySessions.find(function (x) { return x.id === d.getAttribute('data-qs-done'); }); if (it) { it.done = !it.done; if (it.done) document.getElementById('energy-rate-card').classList.remove('hidden'); } }); return; }
             const x = e.target.closest('button[data-qs-del]'); if (x) { window.AppState.update(function (s) { s.todaySessions = s.todaySessions.filter(function (q) { return q.id !== x.getAttribute('data-qs-del'); }); }); }
           });
           this.renderClock();
@@ -2249,6 +2414,356 @@
                 const tag = it.type === 'break' ? 'Nghỉ ngơi' : (it.type === 'fixed' ? 'Cố định' : (sub ? sub.name : 'Học tập'));
                 return '<div class="' + cls + '"><div style="flex:1;min-width:200px;"><div class="row" style="margin-bottom:3px;"><strong class="mono" style="color:var(--accent);">' + esc(it.start) + '–' + esc(it.end) + '</strong><span class="pill">' + esc(tag) + ' • ' + (it.mins || 45) + 'p</span></div><div style="font-weight:700;">' + esc(it.title) + '</div></div>' +
                   '<div class="row"><button type="button" class="btn-primary btn-sm" data-qs-run="' + it.id + '">Chạy Pomodoro</button><button type="button" class="btn-sm" data-qs-done="' + it.id + '">' + (it.done ? 'Bỏ tích' : 'Xong') + '</button><button type="button" class="btn-danger btn-sm" data-qs-del="' + it.id + '">✕</button></div></div>';
+              }).join('');
+        }
+      };
+
+      /* 6B. QUẢN LÝ THỜI GIAN THÔNG MINH (TIME-BLOCKING POINTER DND, AUTO-RESCHEDULE, CHRONOTYPE, EXAM COUNTDOWN, CROSS-DEVICE SYNC) */
+      window.AppModules.TimeManager = {
+        dayOrder: [1, 2, 3, 4, 5, 6, 0],
+        dayLabels: { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7', 0: 'CN' },
+        START_HOUR: 6, END_HOUR: 23, PX_PER_HOUR: 36,
+        dragging: null, ghostEl: null,
+
+        getTimeSlotKey: function (hour) {
+          if (hour >= 5 && hour < 12) return 'morning';
+          if (hour >= 12 && hour < 18) return 'afternoon';
+          if (hour >= 18 && hour < 22) return 'evening';
+          return 'late';
+        },
+        logEnergy: function (score, customHour) {
+          const h = customHour != null ? customHour : new Date().getHours();
+          const sc = Math.min(5, Math.max(1, parseInt(score, 10) || 3));
+          window.AppState.update(function (s) {
+            if (!Array.isArray(s.energyLogs)) s.energyLogs = [];
+            s.energyLogs.push({ ts: Date.now(), hour: h, slot: window.AppModules.TimeManager.getTimeSlotKey(h), score: sc });
+            if (s.energyLogs.length > 120) s.energyLogs.shift();
+          });
+          document.getElementById('energy-rate-card').classList.add('hidden');
+        },
+        analyzeChronotype: function () {
+          const logs = window.AppState.energyLogs || [];
+          const buckets = {
+            morning: { label: 'Sáng sớm (05:00–11:59)', sum: 0, cnt: 0, avg: 0 },
+            afternoon: { label: 'Buổi chiều (12:00–17:59)', sum: 0, cnt: 0, avg: 0 },
+            evening: { label: 'Buổi tối (18:00–21:59)', sum: 0, cnt: 0, avg: 0 },
+            late: { label: 'Đêm muộn (22:00–04:59)', sum: 0, cnt: 0, avg: 0 }
+          };
+          logs.forEach(function (l) {
+            const k = l.slot || window.AppModules.TimeManager.getTimeSlotKey(l.hour);
+            if (buckets[k]) { buckets[k].sum += Number(l.score) || 3; buckets[k].cnt++; }
+          });
+          let bestKey = 'morning', bestAvg = 0;
+          Object.keys(buckets).forEach(function (k) {
+            if (buckets[k].cnt) {
+              buckets[k].avg = +(buckets[k].sum / buckets[k].cnt).toFixed(2);
+              if (buckets[k].avg > bestAvg) { bestAvg = buckets[k].avg; bestKey = k; }
+            }
+          });
+          let badge = 'Chưa đủ dữ liệu', advice = 'Hãy đánh giá 1–5 sau mỗi phiên Pomodoro để nhận diện nhịp sinh học của bạn.';
+          if (logs.length >= 1) {
+            const mAvg = buckets.morning.avg, nAvg = Math.max(buckets.evening.avg, buckets.late.avg);
+            if (mAvg >= nAvg && mAvg > 0) {
+              badge = 'Chim sơn ca (Tỉnh táo buổi sáng)';
+              advice = 'Khung giờ vàng của bạn là Sáng sớm (' + mAvg + '/5). Nên ưu tiên xếp Toán, Vật lí và đề khó vào buổi sáng!';
+            } else if (nAvg > mAvg) {
+              badge = 'Cú đêm (Tập trung cao buổi tối)';
+              advice = 'Khung giờ vàng của bạn là ' + buckets[bestKey].label + ' (' + bestAvg + '/5). Hãy xếp các môn tư duy nặng vào buổi tối!';
+            } else {
+              badge = 'Nhịp sinh học cân bằng';
+              advice = 'Năng lượng của bạn ổn định nhất vào ' + buckets[bestKey].label + ' (' + bestAvg + '/5).';
+            }
+          }
+          return { buckets: buckets, bestKey: bestKey, bestAvg: bestAvg, badge: badge, advice: advice, total: logs.length };
+        },
+        getBusyIntervals: function (dayNum, excludeBlockId) {
+          const shifts = (window.AppState.fixedSchedule.shifts || []).filter(function (x) { return Number(x.day) === Number(dayNum); })
+            .map(function (x) { return { s: hmToMin(x.start), e: hmToMin(x.end) }; });
+          const blocks = (window.AppState.weekBlocks || []).filter(function (b) { return Number(b.day) === Number(dayNum) && b.id !== excludeBlockId && b.status !== 'missed'; })
+            .map(function (b) { return { s: hmToMin(b.start), e: hmToMin(b.start) + (b.mins || 45) }; });
+          // Chừa giờ ăn trưa (11:45-13:15) & ăn tối (18:00-19:00)
+          return shifts.concat(blocks).concat([{ s: 705, e: 795 }, { s: 1080, e: 1140 }]).sort(function (a, b) { return a.s - b.s; });
+        },
+        findFreeSlot: function (dayNum, mins, bedtimeMin) {
+          const busy = this.getBusyIntervals(dayNum);
+          let cur = 7 * 60;
+          const cap = bedtimeMin || 23 * 60;
+          for (let i = 0; i < busy.length; i++) {
+            const b = busy[i];
+            if (cur + mins <= b.s) return cur;
+            cur = Math.max(cur, b.e + 10);
+          }
+          if (cur + mins <= cap) return cur;
+          return -1;
+        },
+        autoReschedule: function () {
+          const now = new Date(), todayDay = now.getDay(), nowMin = now.getHours() * 60 + now.getMinutes();
+          const bedMin = hmToMin((document.getElementById('ai-sched-bedtime') && document.getElementById('ai-sched-bedtime').value) || '23:00');
+          const missed = (window.AppState.weekBlocks || []).filter(function (b) {
+            if (b.status === 'done') return false;
+            if (b.status === 'missed') return true;
+            return Number(b.day) === todayDay && (hmToMin(b.start) + (b.mins || 45)) < nowMin;
+          });
+          if (!missed.length) {
+            window.AppModules.AI.setStatus('tb-status', 'Không có ca học nào bị lỡ hoặc quá giờ cần dời lịch!', false);
+            return 0;
+          }
+          const totalMins = missed.reduce(function (acc, b) { return acc + (b.mins || 45); }, 0);
+          let moved = 0;
+          const self = this;
+          window.AppState.update(function (s) {
+            missed.forEach(function (blk) {
+              const dur = Math.max(30, blk.mins || 45);
+              for (let offset = 1; offset <= 6; offset++) {
+                const targetDay = (todayDay + offset) % 7;
+                const freeStart = self.findFreeSlot(targetDay, dur, bedMin);
+                if (freeStart !== -1) {
+                  blk.day = targetDay;
+                  blk.start = minToHm(freeStart);
+                  blk.status = 'scheduled';
+                  moved++;
+                  break;
+                }
+              }
+            });
+          });
+          window.AppModules.AI.setStatus('tb-status', 'Đã tự động dời ' + moved + '/' + missed.length + ' ca tồn đọng (tổng ' + totalMins + ' phút) vào khung giờ trống các ngày kế tiếp!', false);
+          return moved;
+        },
+        placeBlock: function (dayNum, startMin, item) {
+          const snapped = Math.max(this.START_HOUR * 60, Math.min(this.END_HOUR * 60 - 30, Math.round(startMin / 15) * 15));
+          const mins = Math.max(15, parseInt(item.mins, 10) || 45);
+          window.AppState.update(function (s) {
+            s.weekBlocks.push({
+              id: uid('wbk'), day: Number(dayNum), start: minToHm(snapped), mins: mins,
+              title: item.title, subjectId: item.subjectId || '', taskId: item.taskId || '', status: 'scheduled'
+            });
+          });
+          window.AppModules.AI.setStatus('tb-status', 'Đã thả "' + item.title + '" vào ' + this.dayLabels[dayNum] + ' lúc ' + minToHm(snapped) + ' (' + mins + 'p).', false);
+        },
+        syncExamPlanProgressBySubject: function (subjectId) {
+          if (!subjectId) return;
+          (window.AppState.examPlans || []).forEach(function (ep) {
+            if (ep.subjectId === subjectId && Array.isArray(ep.items)) {
+              const next = ep.items.find(function (it) { return !it.done; });
+              if (next) next.done = true;
+            }
+          });
+        },
+        exportWeekIcs: function () {
+          const dc = { 0: 'SU', 1: 'MO', 2: 'TU', 3: 'WE', 4: 'TH', 5: 'FR', 6: 'SA' };
+          const td = localDateStr().replace(/-/g, '');
+          const evs = (window.AppState.weekBlocks || []).map(function (b) {
+            const s = b.start.replace(':', '') + '00', e = minToHm(hmToMin(b.start) + (b.mins || 45)).replace(':', '') + '00';
+            return ['BEGIN:VEVENT', 'UID:' + b.id + '@swf', 'DTSTART:' + td + 'T' + s, 'DTEND:' + td + 'T' + e, 'RRULE:FREQ=WEEKLY;BYDAY=' + (dc[b.day] || 'MO'), 'SUMMARY:StudyWithFriend - ' + b.title, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Sắp đến giờ học!', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+          });
+          const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StudyWithFriend//Week//VI'].concat(evs).concat(['END:VCALENDAR']).join('\r\n');
+          const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
+          a.href = url; a.download = 'StudyWithFriend_LichTuan.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          return ics;
+        },
+        init: function () {
+          const self = this;
+          // 1-tap Energy rating (cả banner sau Pomodoro lẫn tab Chronotype)
+          ['energy-rate-btns', 'chrono-quick-rate'].forEach(function (id) {
+            document.getElementById(id).addEventListener('click', function (e) {
+              const b = e.target.closest('button[data-en-rate]'); if (b) self.logEnergy(b.getAttribute('data-en-rate'));
+            });
+          });
+          document.getElementById('tb-auto-eod').addEventListener('change', function () {
+            const on = this.checked; window.AppState.update(function (s) { s.autoRescheduleEod = on; });
+          });
+          document.getElementById('btn-tb-autoreschedule').addEventListener('click', function () { self.autoReschedule(); });
+          document.getElementById('btn-tb-ics').addEventListener('click', function () { self.exportWeekIcs(); });
+
+          document.getElementById('form-tb-task').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const title = document.getElementById('tb-t-title').value.trim(); if (!title) return;
+            window.AppState.update(function (s) {
+              s.tbTasks.unshift({
+                id: uid('tbt'), title: title, subjectId: document.getElementById('tb-t-subj').value,
+                mins: parseInt(document.getElementById('tb-t-mins').value, 10) || 45,
+                dueDate: document.getElementById('tb-t-due').value || '', done: false
+              });
+            });
+            document.getElementById('tb-t-title').value = '';
+          });
+
+          // Pointer Events Drag & Drop (mượt cả iPhone/iPad cảm ứng & chuột PC)
+          document.getElementById('tb-task-list').addEventListener('pointerdown', function (ev) {
+            const del = ev.target.closest('button[data-tbt-del]');
+            if (del) { window.AppState.update(function (s) { s.tbTasks = s.tbTasks.filter(function (x) { return x.id !== del.getAttribute('data-tbt-del'); }); }); return; }
+            const chip = ev.target.closest('.tb-task-chip'); if (!chip) return;
+            ev.preventDefault();
+            self.dragging = {
+              title: chip.getAttribute('data-drag-title'),
+              subjectId: chip.getAttribute('data-drag-subj') || '',
+              mins: parseInt(chip.getAttribute('data-drag-mins'), 10) || 45,
+              taskId: chip.getAttribute('data-drag-id') || ''
+            };
+            const g = document.createElement('div'); g.className = 'tb-drag-ghost';
+            g.textContent = self.dragging.title + ' (' + self.dragging.mins + 'p)';
+            g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px';
+            document.body.appendChild(g); self.ghostEl = g;
+          });
+          document.addEventListener('pointermove', function (ev) {
+            if (!self.dragging || !self.ghostEl) return;
+            self.ghostEl.style.left = ev.clientX + 'px'; self.ghostEl.style.top = ev.clientY + 'px';
+            document.querySelectorAll('.tb-day-col').forEach(function (col) {
+              const r = col.getBoundingClientRect();
+              col.classList.toggle('is-drop-hover', ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom);
+            });
+          });
+          document.addEventListener('pointerup', function (ev) {
+            if (!self.dragging) return;
+            const item = self.dragging; self.dragging = null;
+            if (self.ghostEl) { document.body.removeChild(self.ghostEl); self.ghostEl = null; }
+            let dropped = false;
+            document.querySelectorAll('.tb-day-col').forEach(function (col) {
+              col.classList.remove('is-drop-hover');
+              const r = col.getBoundingClientRect();
+              if (!dropped && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                const relY = Math.max(0, ev.clientY - r.top);
+                const minsFromStart = (relY / self.PX_PER_HOUR) * 60;
+                self.placeBlock(parseInt(col.getAttribute('data-tb-day'), 10), self.START_HOUR * 60 + minsFromStart, item);
+                dropped = true;
+              }
+            });
+          });
+
+          // Click vào block trên Lịch tuần để Chạy Pomodoro / Xong / Bận đột xuất / Xóa
+          document.getElementById('tb-week-grid').addEventListener('click', function (e) {
+            const actBtn = e.target.closest('button[data-wbk-act]'); if (!actBtn) return;
+            const act = actBtn.getAttribute('data-wbk-act'), id = actBtn.getAttribute('data-wbk-id');
+            const blk = (window.AppState.weekBlocks || []).find(function (x) { return x.id === id; }); if (!blk) return;
+            if (act === 'run') {
+              window.AppModules.Core.switchSubTab('focus', 'focus-sub-today');
+              window.AppModules.Focus.loadSessionIntoPomodoro({ id: blk.id, title: blk.title, mins: blk.mins, subjectId: blk.subjectId, type: 'study' }, true);
+            } else if (act === 'done') {
+              window.AppState.update(function (s) {
+                blk.status = blk.status === 'done' ? 'scheduled' : 'done';
+                if (blk.status === 'done') { self.syncExamPlanProgressBySubject(blk.subjectId); document.getElementById('energy-rate-card').classList.remove('hidden'); }
+              });
+            } else if (act === 'missed') {
+              window.AppState.update(function (s) { blk.status = 'missed'; });
+              window.AppModules.AI.setStatus('tb-status', 'Đã đánh dấu bận đột xuất — bấm "Tự động dời lịch thông minh" để phân bổ lại!', false);
+            } else if (act === 'del') {
+              window.AppState.update(function (s) { s.weekBlocks = s.weekBlocks.filter(function (x) { return x.id !== id; }); });
+            }
+          });
+
+          // Kế hoạch ôn thi đếm ngược
+          document.getElementById('form-exam-plan').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const title = document.getElementById('ep-title').value.trim(), date = document.getElementById('ep-date').value;
+            const rawItems = document.getElementById('ep-items').value.trim();
+            if (!title || !date || !rawItems) return;
+            const items = rawItems.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (t) { return { id: uid('epi'), text: t, done: false }; });
+            window.AppState.update(function (s) {
+              s.examPlans.push({ id: uid('ep'), title: title, subjectId: document.getElementById('ep-subj').value, date: date, time: document.getElementById('ep-time').value || '07:30', items: items });
+            });
+            document.getElementById('ep-title').value = ''; document.getElementById('ep-items').value = '';
+          });
+          document.getElementById('exam-plan-list').addEventListener('click', function (e) {
+            const chk = e.target.closest('input[data-ep-item]');
+            if (chk) {
+              const epId = chk.getAttribute('data-ep-id'), itId = chk.getAttribute('data-ep-item');
+              window.AppState.update(function (s) {
+                const ep = s.examPlans.find(function (x) { return x.id === epId; });
+                const it = ep && ep.items.find(function (x) { return x.id === itId; });
+                if (it) it.done = chk.checked;
+              });
+              return;
+            }
+            const del = e.target.closest('button[data-ep-del]');
+            if (del) window.AppState.update(function (s) { s.examPlans = s.examPlans.filter(function (x) { return x.id !== del.getAttribute('data-ep-del'); }); });
+          });
+
+          // Tự động dời lịch cuối ngày (sau 22:00 nếu bật)
+          if (window.AppState.autoRescheduleEod && new Date().getHours() >= 22) this.autoReschedule();
+        },
+        render: function () {
+          const subjs = window.AppState.settings.subjects || [];
+          const subOpts = subjs.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
+          ['tb-t-subj', 'ep-subj'].forEach(function (id) { const el = document.getElementById(id), p = el.value; el.innerHTML = subOpts; if (p) el.value = p; });
+          document.getElementById('tb-auto-eod').checked = window.AppState.autoRescheduleEod !== false;
+
+          // Danh sách việc & phiếu kéo thả (gộp việc tự thêm + đề trong Kho)
+          const tasks = (window.AppState.tbTasks || []).concat((window.AppState.exams || []).slice(0, 5).map(function (ex) {
+            return { id: 'ex_' + ex.id, title: 'Phiếu: ' + ex.title, subjectId: ex.subjectId, mins: ex.mins || 45, dueDate: '', isExam: true };
+          }));
+          document.getElementById('tb-task-list').innerHTML = !tasks.length ? '<div class="muted">Chưa có việc nào.</div>' : tasks.map(function (t) {
+            const sub = subjs.find(function (s) { return s.id === t.subjectId; });
+            return '<div class="tb-task-chip" data-drag-id="' + esc(t.id) + '" data-drag-title="' + esc(t.title) + '" data-drag-subj="' + esc(t.subjectId || '') + '" data-drag-mins="' + (t.mins || 45) + '">' +
+              '<div class="row-between"><strong>' + esc(t.title) + '</strong>' + (!t.isExam ? '<button type="button" class="btn-danger btn-sm" data-tbt-del="' + t.id + '" style="min-height:24px;padding:0 6px;">✕</button>' : '') + '</div>' +
+              '<div class="muted">' + esc(sub ? sub.name : 'Chung') + ' • ' + (t.mins || 45) + 'p' + (t.dueDate ? (' • Hạn: ' + esc(t.dueDate)) : '') + '</div></div>';
+          }).join('');
+
+          // Render Lịch tuần 7 cột
+          const self = this;
+          const headHtml = '<div class="tb-head">Giờ</div>' + this.dayOrder.map(function (d) { return '<div class="tb-head">' + self.dayLabels[d] + '</div>'; }).join('');
+          let timeCol = '<div class="tb-time-col">';
+          for (let h = this.START_HOUR; h < this.END_HOUR; h++) {
+            timeCol += '<div class="tb-hour-lbl" style="top:' + ((h - this.START_HOUR) * this.PX_PER_HOUR) + 'px;">' + String(h).padStart(2, '0') + 'h</div>';
+          }
+          timeCol += '</div>';
+          const dayCols = this.dayOrder.map(function (d) {
+            const shifts = (window.AppState.fixedSchedule.shifts || []).filter(function (x) { return Number(x.day) === d; });
+            const blocks = (window.AppState.weekBlocks || []).filter(function (x) { return Number(x.day) === d; });
+            const shHtml = shifts.map(function (sh) {
+              const sM = hmToMin(sh.start), dur = Math.max(30, hmToMin(sh.end) - sM);
+              const top = Math.max(0, ((sM - self.START_HOUR * 60) / 60) * self.PX_PER_HOUR);
+              const hPx = Math.max(24, (dur / 60) * self.PX_PER_HOUR);
+              return '<div class="tb-block is-fixed" style="top:' + top.toFixed(1) + 'px;height:' + hPx.toFixed(1) + 'px;"><strong>' + esc(sh.start) + '</strong> ' + esc(sh.title) + '</div>';
+            }).join('');
+            const bkHtml = blocks.map(function (bk) {
+              const sM = hmToMin(bk.start), top = Math.max(0, ((sM - self.START_HOUR * 60) / 60) * self.PX_PER_HOUR);
+              const hPx = Math.max(38, ((bk.mins || 45) / 60) * self.PX_PER_HOUR);
+              const cls = 'tb-block' + (bk.status === 'done' ? ' is-done' : (bk.status === 'missed' ? ' is-missed' : ''));
+              return '<div class="' + cls + '" style="top:' + top.toFixed(1) + 'px;height:' + hPx.toFixed(1) + 'px;">' +
+                '<div><strong class="mono">' + esc(bk.start) + '</strong> ' + esc(bk.title) + '</div>' +
+                '<div class="row" style="gap:3px;margin-top:2px;">' +
+                  '<button type="button" class="btn-sm" data-wbk-act="run" data-wbk-id="' + bk.id + '" style="min-height:20px;padding:0 5px;font-size:10px;">▶</button>' +
+                  '<button type="button" class="btn-sm" data-wbk-act="done" data-wbk-id="' + bk.id + '" style="min-height:20px;padding:0 5px;font-size:10px;">✓</button>' +
+                  '<button type="button" class="btn-sm" data-wbk-act="missed" data-wbk-id="' + bk.id + '" style="min-height:20px;padding:0 5px;font-size:10px;">Bận</button>' +
+                  '<button type="button" class="btn-danger btn-sm" data-wbk-act="del" data-wbk-id="' + bk.id + '" style="min-height:20px;padding:0 5px;font-size:10px;">✕</button>' +
+                '</div></div>';
+            }).join('');
+            return '<div class="tb-day-col" data-tb-day="' + d + '">' + shHtml + bkHtml + '</div>';
+          }).join('');
+          document.getElementById('tb-week-grid').innerHTML = headHtml + timeCol + dayCols;
+
+          // Render Chronotype Analytics
+          const ch = this.analyzeChronotype();
+          document.getElementById('chrono-badge-box').textContent = 'Nhóm năng lượng của bạn: ' + ch.badge;
+          document.getElementById('chrono-advice').textContent = ch.advice;
+          document.getElementById('chrono-log-summary').textContent = 'Tổng số lượt đánh giá đã ghi nhận: ' + ch.total;
+          document.getElementById('chrono-bars').innerHTML = Object.keys(ch.buckets).map(function (k) {
+            const b = ch.buckets[k], pct = Math.round((b.avg / 5) * 100);
+            return '<div style="margin-bottom:10px;"><div class="row-between"><strong>' + esc(b.label) + '</strong><span class="mono">' + (b.cnt ? (b.avg + '/5 (' + b.cnt + ' lượt)') : 'Chưa có') + '</span></div>' +
+              '<div class="energy-bar-track"><div class="energy-bar-fill" style="width:' + pct + '%;' + (k === ch.bestKey && b.cnt ? 'background:var(--ok);' : '') + '"></div></div></div>';
+          }).join('');
+
+          // Render Exam Countdown Plans + % Progress
+          const plans = (window.AppState.examPlans || []).slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+          document.getElementById('exam-plan-list').innerHTML = !plans.length
+            ? '<div class="muted">Chưa có kế hoạch ôn thi nào. Hãy thêm kỳ thi và các chương đề cương cần ôn ở trên!</div>'
+            : plans.map(function (ep) {
+                const sub = subjs.find(function (s) { return s.id === ep.subjectId; });
+                const left = window.AppModules.Settings.daysUntil(ep.date);
+                const badge = left === null ? '' : (left < 0 ? 'Đã thi' : (left === 0 ? 'THI HÔM NAY!' : ('Còn ' + left + ' ngày')));
+                const col = left === null || left < 0 ? 'var(--muted)' : (left <= 3 ? 'var(--danger)' : (left <= 7 ? 'var(--warn)' : 'var(--ok)'));
+                const items = Array.isArray(ep.items) ? ep.items : [];
+                const doneCnt = items.filter(function (x) { return x.done; }).length;
+                const pct = items.length ? Math.round((doneCnt / items.length) * 100) : 0;
+                return '<div class="item-card" style="display:block;">' +
+                  '<div class="row-between"><div><span class="pill mono" style="border-color:' + col + ';color:' + col + ';">' + esc(badge) + '</span> <strong>' + esc(ep.title) + '</strong> <span class="pill">' + esc(sub ? sub.name : '') + '</span></div>' +
+                    '<div class="row"><strong class="mono">' + pct + '% (' + doneCnt + '/' + items.length + ')</strong><button type="button" class="btn-danger btn-sm" data-ep-del="' + ep.id + '">Xóa</button></div></div>' +
+                  '<div class="muted" style="margin-top:4px;">Ngày thi: ' + esc(ep.date) + ' lúc ' + esc(ep.time || '07:30') + '</div>' +
+                  '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;"></div></div>' +
+                  '<div class="row" style="gap:10px;margin-top:6px;">' + items.map(function (it) {
+                    return '<label class="row" style="cursor:pointer;font-size:13px;"><input type="checkbox" data-ep-id="' + ep.id + '" data-ep-item="' + it.id + '"' + (it.done ? ' checked' : '') + ' style="width:18px;min-height:18px;"> <span style="' + (it.done ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + esc(it.text) + '</span></label>';
+                  }).join('') + '</div></div>';
               }).join('');
         }
       };
@@ -3151,7 +3666,15 @@
 
       /* 10. CÀI ĐẶT, BÁO THỨC & NHẮC LỊCH */
       window.AppModules.Settings = {
-        firedKeys: {}, alarmAnswer: '', alarmLoop: null, activeRemindSession: null,
+        firedKeys: {}, alarmAnswer: '', alarmLoop: null, activeRemindSession: null, activeAlertKey: '',
+        dismissAlertSynced: function (key) {
+          if (!key) return;
+          this.firedKeys[key] = true;
+          window.AppState.update(function (s) {
+            if (!s.dismissedAlerts) s.dismissedAlerts = {};
+            s.dismissedAlerts[key] = Date.now();
+          });
+        },
         daysUntil: function (ymd) {
           const p = String(ymd || '').split('-').map(Number); if (p.length !== 3 || !p[0]) return null;
           const n = new Date(); return Math.round((new Date(p[0], p[1] - 1, p[2]).getTime() - new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()) / 86400000);
@@ -3173,19 +3696,43 @@
         },
         checkAlarmsAndReminders: function (nowDate) {
           const d = nowDate || new Date(), td = localDateStr(d), dn = d.getDay(), nowHm = minToHm(d.getHours() * 60 + d.getMinutes()), nowM = d.getHours() * 60 + d.getMinutes(), fs = window.AppState.fixedSchedule;
+          const dismissed = window.AppState.dismissedAlerts || {};
+          // Nếu thiết bị khác đã tắt chuông / đóng nhắc thì tự đồng bộ tắt trên máy này
+          if (this.activeAlertKey && dismissed[this.activeAlertKey]) {
+            document.getElementById('remind-banner').classList.add('hidden');
+            if (this.alarmLoop) { clearInterval(this.alarmLoop); this.alarmLoop = null; }
+            document.getElementById('alarm-overlay').classList.add('hidden');
+            this.activeAlertKey = '';
+          }
           if (fs.morningAlarm && fs.morningAlarm.enabled && (fs.morningAlarm.days || []).indexOf(dn) !== -1 && fs.morningAlarm.time === nowHm) {
-            const ak = 'al|' + td + '|' + nowHm; if (!this.firedKeys[ak]) { this.firedKeys[ak] = true; this.triggerMorningAlarm(); }
+            const ak = 'al|' + td + '|' + nowHm;
+            if (!this.firedKeys[ak] && !dismissed[ak]) { this.firedKeys[ak] = true; this.activeAlertKey = ak; this.triggerMorningAlarm(); }
           }
           if (fs.reminderEnabled) {
             const lead = Math.max(1, Number(fs.reminderLeadMins) || 10), self = this;
-            (window.AppState.todaySessions || []).forEach(function (sl) {
+            const slots = (window.AppState.todaySessions || []).concat((window.AppState.weekBlocks || []).filter(function (b) { return Number(b.day) === dn && b.status === 'scheduled'; }).map(function (b) {
+              return { id: b.id, start: b.start, mins: b.mins, title: b.title, subjectId: b.subjectId, type: 'study', done: false };
+            }));
+            slots.forEach(function (sl) {
               if (sl.done || sl.type === 'break') return;
               const diff = hmToMin(sl.start) - nowM, k = 'qs|' + td + '|' + sl.id;
-              if (diff >= 0 && diff <= lead && !self.firedKeys[k]) {
-                self.firedKeys[k] = true; self.activeRemindSession = sl;
-                document.getElementById('remind-banner-text').textContent = 'Sắp đến giờ (' + sl.start + '): ' + sl.title;
+              if (diff >= 0 && diff <= lead && !self.firedKeys[k] && !dismissed[k]) {
+                self.firedKeys[k] = true; self.activeAlertKey = k; self.activeRemindSession = sl;
+                document.getElementById('remind-banner-text').textContent = 'Sắp đến giờ học (' + sl.start + '): ' + sl.title + (diff > 0 ? (' — còn ' + diff + ' phút') : '');
                 document.getElementById('remind-banner').classList.remove('hidden');
                 window.AppModules.Utils.playBeep(740, 0.22, 2);
+                try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('StudyWithFriend', { body: 'Sắp đến giờ: ' + sl.title }); } catch (e) {}
+              }
+            });
+            // Cảnh báo hạn nộp bài tập hôm nay
+            (window.AppState.tbTasks || []).forEach(function (t) {
+              if (!t.dueDate || t.done) return;
+              const left = self.daysUntil(t.dueDate), dk = 'due|' + td + '|' + t.id;
+              if (left !== null && left >= 0 && left <= 1 && !self.firedKeys[dk] && !dismissed[dk]) {
+                self.firedKeys[dk] = true; self.activeAlertKey = dk;
+                document.getElementById('remind-banner-text').textContent = 'Cảnh báo hạn nộp bài (' + (left === 0 ? 'Hôm nay' : 'Ngày mai') + '): ' + t.title;
+                document.getElementById('remind-banner').classList.remove('hidden');
+                window.AppModules.Utils.playBeep(660, 0.22, 2);
               }
             });
           }
@@ -3205,6 +3752,7 @@
             if (document.getElementById('al-challenge-input').value.trim().toLowerCase() !== self.alarmAnswer) { document.getElementById('al-challenge-err').textContent = 'Chưa chính xác!'; return; }
             if (self.alarmLoop) { clearInterval(self.alarmLoop); self.alarmLoop = null; }
             document.getElementById('alarm-overlay').classList.add('hidden');
+            self.dismissAlertSynced(self.activeAlertKey);
           });
           document.getElementById('form-add-shift').addEventListener('submit', function (e) { e.preventDefault(); const st = document.getElementById('sh-start').value, en = document.getElementById('sh-end').value, t = document.getElementById('sh-title').value.trim(); if (!t || hmToMin(en) <= hmToMin(st)) return; window.AppState.update(function (s) { s.fixedSchedule.shifts.push({ id: uid('sh'), day: parseInt(document.getElementById('sh-day').value, 10), start: st, end: en, title: t }); }); document.getElementById('sh-title').value = ''; });
           document.getElementById('shift-list').addEventListener('click', function (e) { const d = e.target.closest('button[data-sh-del]'); if (d) window.AppState.update(function (s) { s.fixedSchedule.shifts = s.fixedSchedule.shifts.filter(function (x) { return x.id !== d.getAttribute('data-sh-del'); }); }); });
@@ -3212,7 +3760,10 @@
           document.getElementById('rem-lead-mins').addEventListener('change', function () { const v = parseInt(this.value, 10) || 10; window.AppState.update(function (s) { s.fixedSchedule.reminderLeadMins = v; }); });
           document.getElementById('btn-rem-notif').addEventListener('click', function () { if (typeof Notification !== 'undefined') Notification.requestPermission(); });
           document.getElementById('btn-remind-go-pomo').addEventListener('click', function () { document.getElementById('remind-banner').classList.add('hidden'); window.AppModules.Core.switchView('view-focus'); if (self.activeRemindSession) window.AppModules.Focus.loadSessionIntoPomodoro(self.activeRemindSession, true); });
-          document.getElementById('btn-remind-dismiss').addEventListener('click', function () { document.getElementById('remind-banner').classList.add('hidden'); });
+          document.getElementById('btn-remind-dismiss').addEventListener('click', function () {
+            document.getElementById('remind-banner').classList.add('hidden');
+            self.dismissAlertSynced(self.activeAlertKey);
+          });
           document.getElementById('form-add-exam-rem').addEventListener('submit', function (e) { e.preventDefault(); const t = document.getElementById('erem-title').value.trim(), dt = document.getElementById('erem-date').value; if (!t || !dt) return; window.AppState.update(function (s) { s.fixedSchedule.examReminders.push({ id: uid('erem'), title: t, date: dt, note: document.getElementById('erem-note').value.trim() }); }); document.getElementById('erem-title').value = ''; document.getElementById('erem-note').value = ''; });
           document.getElementById('exam-rem-list').addEventListener('click', function (e) { const d = e.target.closest('button[data-erem-del]'); if (d) window.AppState.update(function (s) { s.fixedSchedule.examReminders = s.fixedSchedule.examReminders.filter(function (x) { return x.id !== d.getAttribute('data-erem-del'); }); }); });
           document.getElementById('form-personalize').addEventListener('submit', function (e) {
@@ -3326,6 +3877,7 @@
           window.AppModules.Curriculum.render();
           window.AppModules.Social.render();
           window.AppModules.Focus.render();
+          window.AppModules.TimeManager.render();
           window.AppModules.ExamVault.render();
           window.AppModules.AI.render();
           window.AppModules.Whiteboard.render();
@@ -3348,6 +3900,7 @@
           window.AppModules.Curriculum.init();
           window.AppModules.Social.init();
           window.AppModules.Focus.init();
+          window.AppModules.TimeManager.init();
           window.AppModules.ExamVault.init();
           window.AppModules.AI.init();
           window.AppModules.Whiteboard.init();
